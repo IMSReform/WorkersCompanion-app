@@ -13343,7 +13343,7 @@ function isDriveAuthError(e){
 // pulls Drive first, and Object.assign(db.settings,remote) would otherwise
 // restore Drive's older value before the new one ever uploads (same bug as
 // aiEnabled/#1286). Snapshot before the assign, restore after.
-var KEEP_LOCAL_SETTING_KEYS=['hoursOff','showGemeentePlanning','showGpAbsences','orgStructureMode','fieldLabel','unionLabel','orgBothCountBoth','receiptQuality','calExportOn'];
+var KEEP_LOCAL_SETTING_KEYS=['hoursOff','showGemeentePlanning','showGpAbsences','showGpFootDots','orgStructureMode','fieldLabel','unionLabel','orgBothCountBoth','receiptQuality','calExportOn'];
 function _snapKeepLocal(){var o={};KEEP_LOCAL_SETTING_KEYS.forEach(function(k){if(db.settings&&db.settings[k]!==undefined)o[k]=db.settings[k];});return o;}
 function _restoreKeepLocal(o){Object.keys(o||{}).forEach(function(k){db.settings[k]=o[k];});}
 async function syncToDrive(forceOverwrite){if(!useGoogleDrive||!accessToken){saveLocal();pulseSsSaveStatus('ok',(LANG==='en'?'Saved locally · ':LANG==='es'?'Guardado localmente · ':LANG==='fr'?'Enregistré localement · ':LANG==='de'?'Lokal gespeichert · ':LANG==='it'?'Salvato in locale · ':'Lokaal opgeslagen · ')+new Date().toLocaleTimeString(getLocale(),{hour:'2-digit',minute:'2-digit'}));return;}setSyncStatus('info',LANG==='en'?'Saving…':LANG==='es'?'Guardando…':LANG==='fr'?'Sauvegarde…':LANG==='de'?'Speichern…':LANG==='it'?'Salvataggio…':'Opslaan…',true);try{await pullEncMetaFromDrive();if(!driveFileId){const l=await gapi.client.drive.files.list({spaces:'appDataFolder',q:`name='${DRIVE_FILE_NAME}'`,fields:'files(id)'});const f=l.result.files;if(f&&f.length)driveFileId=f[0].id;}if(driveFileId&&!forceOverwrite){var _pullOk=false;try{const rres=await fetch(`https://www.googleapis.com/drive/v3/files/${driveFileId}?alt=media`,{headers:{'Authorization':'Bearer '+accessToken}});if(rres.ok){const rdata=await deserializeDb(await rres.text());_pullOk=true;if(rdata&&rdata.entries){db.tombstones=mergeTombstones(db.tombstones,rdata.tombstones||[]);var _tE=tombIdsFor('entries',db.tombstones),_tP=tombIdsFor('planned',db.tombstones),_tT=tombIdsFor('todos',db.tombstones),_tPr=tombIdsFor('prayers',db.tombstones),_tPj=tombIdsFor('projects',db.tombstones),_tCs=tombIdsFor('customStudies',db.tombstones),_tCu=tombIdsFor('cursisten',db.tombstones),_tGp=tombIdsFor('gemeentePlanning',db.tombstones),_tCc=tombIdsFor('customCategories',db.tombstones);db.entries=mergeArraysById(db.entries,rdata.entries,_tE);db.cursisten=mergeArraysById(db.cursisten,rdata.cursisten||[],_tCu);db.churches=mergeArraysByValue(db.churches,rdata.churches||[]);db.planned=mergeArraysById(db.planned,rdata.planned||[],_tP);db.vacationDays=mergeArraysByValue(db.vacationDays,rdata.vacationDays||[]);db.todos=mergeArraysById(db.todos,rdata.todos||[],_tT);db.prayers=mergeArraysById(db.prayers,rdata.prayers||[],_tPr);db.projects=mergeArraysById(db.projects||[],rdata.projects||[],_tPj);db.customStudies=mergeArraysById(db.customStudies,rdata.customStudies||[],_tCs);db.approvals=mergeArraysById(db.approvals,rdata.approvals||[]);db.gemeentePlanning=mergeArraysById(db.gemeentePlanning||[],rdata.gemeentePlanning||[],_tGp);
@@ -29663,6 +29663,25 @@ function gemeentePlanningFootnotesForMonth(yr,mo){
     return end>=monthStart&&g.datumStart<=monthEnd;
   }).sort(function(a,b){return (a.datumStart||'').localeCompare(b.datumStart||'');});
 }
+// Reference-only red dot on calendar days covered by footnote-only church
+// planning items (showInDays===false) - opt-in via a checkbox in the full calendar.
+function fcFootDotsOn(){ return !!(db.settings&&db.settings.showGpFootDots)&&!!document.getElementById('full-cal-overlay'); }
+function gpFootnoteForDay(ds){
+  if(!ds) return [];
+  return gpVisibleAll().filter(function(g){
+    if(g.showInDays!==false||!g.datumStart) return false;
+    return ds>=g.datumStart&&ds<=(g.datumEind||g.datumStart);
+  });
+}
+function gpFootDotHtml(ds,style){
+  if(!fcFootDotsOn()||!gpFootnoteForDay(ds).length) return '';
+  return '<span title="'+tMap({nl:'Activiteit in voetnoot',en:'Activity in footnotes',es:'Actividad en notas'})+'" style="'+style+'width:7px;height:7px;border-radius:50%;background:#E74C3C;display:inline-block"></span>';
+}
+function fcToggleFootDots(on){
+  db.settings.showGpFootDots=!!on;
+  save();
+  fcRefreshFull();
+}
 function gpFootnoteDateLabel(item){
   if(!item||!item.datumStart)return'';
   try{
@@ -33358,6 +33377,9 @@ function renderFullCalHeader(){
       h+='<button type="button" class="btn sm" onclick="fcToggleGpVisibility()" style="padding:5px 9px;font-size:12px;flex-shrink:0;display:flex;align-items:center;gap:5px;'+(gpOn?'':'opacity:.5')+'"><span style="width:8px;height:8px;border-radius:50%;background:'+GEMEENTE_PLANNING_COLOR+';flex-shrink:0"></span>'+gpLbl+'</button>';
     }
     h+='</div>';
+    if((db.gemeentePlanning||[]).some(function(g){return g.showInDays===false;})){
+      h+='<label style="display:flex;align-items:center;gap:7px;padding:8px 12px 0;font-size:12px;color:var(--text2);cursor:pointer"><input type="checkbox" '+(db.settings.showGpFootDots?'checked ':'')+'onchange="fcToggleFootDots(this.checked)" style="width:15px;height:15px;margin:0"><span style="width:7px;height:7px;border-radius:50%;background:#E74C3C;display:inline-block"></span>'+tMap({nl:'Stip bij activiteiten in voetnoten (ter referentie)',en:'Dot for activities in footnotes (reference)',es:'Punto en días con actividades de las notas (referencia)',fr:'Point pour les activités en note',de:'Punkt bei Aktivitäten in Fußnoten',ro:'Punct pentru activități din note',it:'Punto per attività nelle note',pt:'Ponto para atividades nas notas'})+'</label>';
+    }
   }
   return h;
 }
@@ -33720,7 +33742,7 @@ function renderFcMonthSection(yr,mo){
     // of expanding an inline panel below the grid - gives month view the
     // tap-to-see-activities + tap-to-expand-detail behavior the user liked
     // in year view, without pushing the rest of the grid down.
-    h+='<div data-fc-ds="'+ds+'" onclick="fcOpenYearDayPopup(\''+ds+'\',this)" style="background:'+(isSel?'var(--brand-light)':'var(--bg)')+';min-height:76px;padding:4px;cursor:pointer;box-sizing:border-box;overflow:hidden">';
+    h+='<div data-fc-ds="'+ds+'" onclick="fcOpenYearDayPopup(\''+ds+'\',this)" style="position:relative;background:'+(isSel?'var(--brand-light)':'var(--bg)')+';min-height:76px;padding:4px;cursor:pointer;box-sizing:border-box;overflow:hidden">'+gpFootDotHtml(ds,'position:absolute;top:5px;right:5px;');
     h+='<div style="width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12.5px;'+(isToday?'background:var(--brand);color:#fff;font-weight:700':'color:var(--text)')+'">'+d+'</div>';
     h+=chips;
     if(extra>0)h+='<div style="font-size:9.5px;color:var(--text3);margin-top:2px">+'+extra+'</div>';
@@ -34370,7 +34392,7 @@ function renderFullCalWeek(){
   var h='<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:1px;background:var(--border);border:1px solid var(--border);border-radius:8px;overflow:hidden;box-sizing:border-box;width:100%">';
   days.forEach(function(d,i){
     var isToday=d.toDateString()===now.toDateString();
-    h+='<div data-fc-ds="'+ymdLocal(d)+'" style="background:var(--surface2);padding:6px 2px;text-align:center">';
+    h+='<div data-fc-ds="'+ymdLocal(d)+'" style="position:relative;background:var(--surface2);padding:6px 2px;text-align:center">'+gpFootDotHtml(ymdLocal(d),'position:absolute;top:4px;right:4px;');
     h+='<div style="font-size:10px;color:var(--text3);text-transform:uppercase">'+dayNames[i]+'</div>';
     h+='<div style="width:26px;height:26px;border-radius:50%;margin:2px auto 0;display:flex;align-items:center;justify-content:center;font-size:13.5px;'+(isToday?'background:var(--brand);color:#fff;font-weight:700':'color:var(--text)')+'">'+d.getDate()+'</div>';
     h+='</div>';
@@ -34489,6 +34511,7 @@ function renderMiniMonthGrid(yr,mo){
       var anyAccented=gpDay.some(function(g){return g.accented;});
       dots+='<span class="fc-year-dot" style="border-radius:50%;background:'+(anyAccented?GEMEENTE_PLANNING_COLOR:GEMEENTE_PLANNING_COLOR_MUTED)+';display:inline-block"></span>';
     })();
+    if(gpFootDotHtml(dateStr,'')) dots+='<span class="fc-year-dot" style="border-radius:50%;background:#E74C3C;display:inline-block"></span>';
     // Own click target per day, with stopPropagation, so tapping a single
     // day opens that day's activities in a popup instead of the whole
     // month wrapper's onclick (fcJumpMonth) firing and navigating away to
