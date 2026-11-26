@@ -9488,7 +9488,6 @@ function applyHomeFeatures(){
   }
   if(wraps[1])set(wraps[1],!uiFeat('todo'));
   set(document.getElementById('home-projects-wrap'),!uiFeat('projects'));
-  set(document.getElementById('nb-proyectos'),!uiFeat('projects'));
 }
 function renderUiModeSettings(){
   var title=document.getElementById('uimode-title');
@@ -15182,7 +15181,6 @@ let currentScreen='home';
 function navTo(screen){
   if(screen==='bijbelstudies'&&(db.settings.workRole==='kantoor'||!uiFeat('bible')))screen='home';
   if(screen==='cursisten'&&!uiFeat('contacts'))screen='home';
-  if(screen==='proyectos'&&!uiFeat('projects'))screen='home';
   if(screen==='voice'&&!uiVoiceOn())screen='log';
   if(screen==='home'&&!uiFeat('dashboard'))screen='log';
   if(screen==='log'&&!uiFeat('logform'))logMode='spreadsheet';
@@ -46271,7 +46269,9 @@ function renderProyectos(){
   var L1=tMap({nl:'Projecten',en:'Projects',es:'Proyectos',fr:'Projets',de:'Projekte',ro:'Proiecte',it:'Progetti',pt:'Projetos'});
   var L2=tMap({nl:'Roosters',en:'Schedules',es:'Cronogramas',fr:'Plannings',de:'Zeitpläne',ro:'Programe',it:'Cronoprogrammi',pt:'Cronogramas'});
   var h='<div style="display:flex;gap:6px;margin-bottom:12px">';
-  [['projects',L1],['crono',L2]].forEach(function(t){
+  var _tabs=uiFeat('projects')?[['projects',L1],['crono',L2]]:[['crono',L2]];
+  if(!uiFeat('projects')) _proyTab='crono';
+  _tabs.forEach(function(t){
     var act=_proyTab===t[0];
     h+='<button onclick="proyTab(\''+t[0]+'\')" style="flex:1;padding:9px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;border:1.5px solid '+(act?'var(--brand)':'var(--border)')+';background:'+(act?'var(--brand)':'var(--surface)')+';color:'+(act?'#fff':'var(--text3)')+'">'+t[1]+'</button>';
   });
