@@ -10940,6 +10940,50 @@ function ssOpenCellSuggest(inp,field,onPick){
   return handle;
 }
 
+// Calendar icon that appears while hovering a Datum cell (spreadsheet). One
+// floating button (not part of the cell) so it survives table re-renders and
+// never becomes a tab stop; clicking it opens the cell for editing and shows
+// the calendar. Typing/Tab flow in the cell itself is untouched.
+(function(){
+  if(window._ssCalFloatInit)return;window._ssCalFloatInit=true;
+  var btn=null,target=null,timer=null;
+  function mk(){
+    if(btn)return btn;
+    btn=document.createElement('button');
+    btn.type='button';btn.id='ss-cal-float';btn.tabIndex=-1;
+    btn.setAttribute('aria-label','Calendar');
+    btn.style.cssText='position:fixed;z-index:9000;width:22px;height:22px;padding:0;border:1px solid var(--border);border-radius:6px;background:var(--surface);color:var(--brand);cursor:pointer;display:none;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(0,0,0,.15)';
+    btn.innerHTML='<svg width="14" height="14"><use href="#ico-calendar"/></svg>';
+    btn.addEventListener('mousedown',function(e){e.preventDefault();e.stopPropagation();});
+    btn.addEventListener('mouseenter',function(){clearTimeout(timer);});
+    btn.addEventListener('mouseleave',function(){hideSoon();});
+    btn.addEventListener('click',function(e){
+      e.preventDefault();e.stopPropagation();
+      var t=target;if(!t)return;
+      if(!t._ssCal){t.click();}
+      if(t._ssCal)t._ssCal();
+    });
+    document.body.appendChild(btn);
+    return btn;
+  }
+  function hide(){if(btn)btn.style.display='none';target=null;}
+  function hideSoon(){clearTimeout(timer);timer=setTimeout(hide,200);}
+  function cellOf(n){return n&&n.closest?n.closest('#ss-body [data-field="datum"]'):null;}
+  document.addEventListener('mouseover',function(e){
+    var c=cellOf(e.target);
+    if(!c)return;
+    clearTimeout(timer);
+    var r=c.getBoundingClientRect();
+    if(r.width<40||r.bottom<0||r.top>window.innerHeight)return;
+    var b=mk();target=c;
+    b.style.left=(r.right-26)+'px';b.style.top=(r.top+(r.height-22)/2)+'px';b.style.display='flex';
+  });
+  document.addEventListener('mouseout',function(e){
+    if(cellOf(e.target)&&!(e.relatedTarget&&(cellOf(e.relatedTarget)===cellOf(e.target)||(btn&&btn.contains(e.relatedTarget)))))hideSoon();
+  });
+  window.addEventListener('scroll',hide,true);
+})();
+
 function ssEditCell(id,field,el){
   ssActiveRowId=id;
   ssActiveField=field;
@@ -11048,8 +11092,6 @@ function ssEditCell(id,field,el){
     calPop.style.cssText='position:fixed;z-index:99999;width:236px;padding:8px;background:var(--surface);color:var(--text);border:1.5px solid var(--brand);border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.2);font-size:12px;user-select:none';
     calPop.addEventListener('mousedown',function(e){e.preventDefault();e.stopPropagation();});
     calPop.addEventListener('click',function(e){e.stopPropagation();});
-    calPop.addEventListener('mouseenter',calCancelClose);
-    calPop.addEventListener('mouseleave',calSoonClose);
     var navBtn='width:28px;height:26px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text2);cursor:pointer;font-size:14px;line-height:1;padding:0';
     function draw(){
       var y=view.getFullYear(),m=view.getMonth(),h='';
@@ -11079,22 +11121,12 @@ function ssEditCell(id,field,el){
     var r=el.getBoundingClientRect(),ph=calPop.offsetHeight||260;
     calPop.style.left=Math.max(6,Math.min(r.left,window.innerWidth-calPop.offsetWidth-6))+'px';
     if(window.innerHeight-r.bottom>=ph+8||r.top<ph+8)calPop.style.top=(r.bottom+4)+'px';else calPop.style.top=(r.top-ph-4)+'px';
-    calOutside=function(e){if(calPop&&!calPop.contains(e.target)&&e.target!==calBtn&&!(calBtn&&calBtn.contains(e.target)))closeCal();};
+    calOutside=function(e){if(calPop&&!calPop.contains(e.target)&&!(e.target.closest&&e.target.closest('#ss-cal-float')))closeCal();};
     document.addEventListener('mousedown',calOutside,true);
   }
   if(field==='datum'){
-    el.style.position='relative';
-    inp.style.paddingRight='20px';
-    calBtn=document.createElement('button');
-    calBtn.type='button';calBtn.tabIndex=-1;
-    calBtn.setAttribute('aria-label',tMap({nl:'Kalender',en:'Calendar',es:'Calendario',fr:'Calendrier',de:'Kalender',ro:'Calendar',it:'Calendario',pt:'Calendário'}));
-    calBtn.style.cssText='position:absolute;right:2px;top:50%;transform:translateY(-50%);width:18px;height:18px;padding:0;border:none;background:transparent;color:var(--text3);cursor:pointer;display:flex;align-items:center;justify-content:center';
-    calBtn.innerHTML='<svg width="14" height="14"><use href="#ico-calendar"/></svg>';
-    calBtn.addEventListener('mousedown',function(e){e.preventDefault();e.stopPropagation();});
-    calBtn.addEventListener('mouseenter',openCal);
-    calBtn.addEventListener('mouseleave',calSoonClose);
-    calBtn.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();openCal();}); // tap fallback for touch screens (no hover)
-    el.appendChild(calBtn);
+    inp.style.paddingRight='22px';
+    el._ssCal=function(){if(calPop)closeCal();else openCal();};
   }
   if(needsSuggest){
     suggest=ssOpenCellSuggest(inp,field,function(){sv();});
@@ -11102,7 +11134,7 @@ function ssEditCell(id,field,el){
   }
 
   function sv(){
-    closeCal();
+    closeCal();el._ssCal=null;
     var nv=inp.value.trim();
     // Re-find the live record by id instead of trusting the `entry` object
     // captured when the cell was first opened. Background Drive sync polls
