@@ -11012,8 +11012,11 @@ function ssEditCell(id,field,el){
   // The icon is not a tab stop (tabindex -1) and every mousedown inside the
   // popover is cancelled, so the text input never loses focus (a blur would
   // commit and close the cell).
-  var calPop=null,calBtn=null,calOutside=null;
+  var calPop=null,calBtn=null,calOutside=null,calTimer=null;
+  function calCancelClose(){if(calTimer){clearTimeout(calTimer);calTimer=null;}}
+  function calSoonClose(){calCancelClose();calTimer=setTimeout(closeCal,250);}
   function closeCal(){
+    calCancelClose();
     if(calPop&&calPop.parentNode)calPop.parentNode.removeChild(calPop);
     calPop=null;
     if(calOutside){document.removeEventListener('mousedown',calOutside,true);calOutside=null;}
@@ -11037,13 +11040,16 @@ function ssEditCell(id,field,el){
     inp.focus();
   }
   function openCal(){
-    if(calPop){closeCal();return;}
+    calCancelClose();
+    if(calPop)return;
     var sel=calParse(),view=new Date(sel.getFullYear(),sel.getMonth(),1),today=new Date();
     var loc=LANG||'nl';
     calPop=document.createElement('div');
     calPop.style.cssText='position:fixed;z-index:99999;width:236px;padding:8px;background:var(--surface);color:var(--text);border:1.5px solid var(--brand);border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.2);font-size:12px;user-select:none';
     calPop.addEventListener('mousedown',function(e){e.preventDefault();e.stopPropagation();});
     calPop.addEventListener('click',function(e){e.stopPropagation();});
+    calPop.addEventListener('mouseenter',calCancelClose);
+    calPop.addEventListener('mouseleave',calSoonClose);
     var navBtn='width:28px;height:26px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text2);cursor:pointer;font-size:14px;line-height:1;padding:0';
     function draw(){
       var y=view.getFullYear(),m=view.getMonth(),h='';
@@ -11085,7 +11091,9 @@ function ssEditCell(id,field,el){
     calBtn.style.cssText='position:absolute;right:2px;top:50%;transform:translateY(-50%);width:18px;height:18px;padding:0;border:none;background:transparent;color:var(--text3);cursor:pointer;display:flex;align-items:center;justify-content:center';
     calBtn.innerHTML='<svg width="14" height="14"><use href="#ico-calendar"/></svg>';
     calBtn.addEventListener('mousedown',function(e){e.preventDefault();e.stopPropagation();});
-    calBtn.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();openCal();});
+    calBtn.addEventListener('mouseenter',openCal);
+    calBtn.addEventListener('mouseleave',calSoonClose);
+    calBtn.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();openCal();}); // tap fallback for touch screens (no hover)
     el.appendChild(calBtn);
   }
   if(needsSuggest){
