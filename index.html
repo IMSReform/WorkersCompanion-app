@@ -11006,12 +11006,95 @@ function ssEditCell(id,field,el){
   var orig=el.textContent;
   el.textContent='';el.appendChild(inp);inp.focus();
   inp.select();
+
+  // Optional calendar for the Datum cell. It is an EXTRA helper: the cell stays
+  // a plain text field, so Tab/Enter/arrows keep working exactly as before.
+  // The icon is not a tab stop (tabindex -1) and every mousedown inside the
+  // popover is cancelled, so the text input never loses focus (a blur would
+  // commit and close the cell).
+  var calPop=null,calBtn=null,calOutside=null;
+  function closeCal(){
+    if(calPop&&calPop.parentNode)calPop.parentNode.removeChild(calPop);
+    calPop=null;
+    if(calOutside){document.removeEventListener('mousedown',calOutside,true);calOutside=null;}
+  }
+  function calParse(){
+    var d=inp.value.replace(/\D/g,''),mdy=getDateFormat()==='mdy',y,m,dd;
+    if(d.length>=4){
+      var a=parseInt(d.slice(0,2),10),b=parseInt(d.slice(2,4),10);
+      if(mdy){m=a;dd=b;}else{dd=a;m=b;}
+      y=d.length>=8?parseInt(d.slice(4,8),10):(entry.datum?parseInt(entry.datum.slice(0,4),10):new Date().getFullYear());
+      var t=new Date(y,m-1,dd);
+      if(t.getFullYear()===y&&t.getMonth()===m-1&&t.getDate()===dd)return t;
+    }
+    if(entry.datum){var q=entry.datum.split('-');return new Date(+q[0],+q[1]-1,+q[2]);}
+    return new Date();
+  }
+  function calPick(dt){
+    var dd=String(dt.getDate()).padStart(2,'0'),mm=String(dt.getMonth()+1).padStart(2,'0');
+    inp.value=(getDateFormat()==='mdy'?mm+'-'+dd:dd+'-'+mm)+'-'+dt.getFullYear();
+    closeCal();
+    inp.focus();
+  }
+  function openCal(){
+    if(calPop){closeCal();return;}
+    var sel=calParse(),view=new Date(sel.getFullYear(),sel.getMonth(),1),today=new Date();
+    var loc=LANG||'nl';
+    calPop=document.createElement('div');
+    calPop.style.cssText='position:fixed;z-index:99999;width:236px;padding:8px;background:var(--surface);color:var(--text);border:1.5px solid var(--brand);border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.2);font-size:12px;user-select:none';
+    calPop.addEventListener('mousedown',function(e){e.preventDefault();e.stopPropagation();});
+    calPop.addEventListener('click',function(e){e.stopPropagation();});
+    var navBtn='width:28px;height:26px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text2);cursor:pointer;font-size:14px;line-height:1;padding:0';
+    function draw(){
+      var y=view.getFullYear(),m=view.getMonth(),h='';
+      var title='';try{title=view.toLocaleDateString(loc,{month:'long',year:'numeric'});}catch(e){title=(m+1)+'/'+y;}
+      h+='<div style="display:flex;align-items:center;gap:6px;margin-bottom:6px"><button type="button" tabindex="-1" data-cal="prev" style="'+navBtn+'">&lsaquo;</button><div style="flex:1;text-align:center;font-weight:800;text-transform:capitalize">'+title+'</div><button type="button" tabindex="-1" data-cal="next" style="'+navBtn+'">&rsaquo;</button></div>';
+      h+='<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center">';
+      for(var i=0;i<7;i++){var wn='';try{wn=new Date(2024,0,1+i).toLocaleDateString(loc,{weekday:'narrow'});}catch(e){wn='MTWTFSS'.charAt(i);}h+='<div style="font-size:10px;font-weight:700;color:var(--text3)">'+wn.toUpperCase()+'</div>';}
+      var lead=(new Date(y,m,1).getDay()+6)%7,dim=new Date(y,m+1,0).getDate(),k;
+      for(k=0;k<lead;k++)h+='<div></div>';
+      for(k=1;k<=dim;k++){
+        var isSel=(sel.getFullYear()===y&&sel.getMonth()===m&&sel.getDate()===k),isTod=(today.getFullYear()===y&&today.getMonth()===m&&today.getDate()===k);
+        h+='<button type="button" tabindex="-1" data-cal-day="'+k+'" style="height:28px;padding:0;border-radius:8px;cursor:pointer;font:inherit;font-size:12px;border:'+(isTod&&!isSel?'1.5px solid var(--brand)':'1px solid transparent')+';background:'+(isSel?'var(--brand)':'transparent')+';color:'+(isSel?'#fff':'var(--text)')+'">'+k+'</button>';
+      }
+      h+='</div><button type="button" tabindex="-1" data-cal="today" style="width:100%;margin-top:6px;padding:6px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--brand);font:inherit;font-size:12px;font-weight:700;cursor:pointer">'+tMap({nl:'Vandaag',en:'Today',es:'Hoy',fr:'Aujourd\'hui',de:'Heute',ro:'Astăzi',it:'Oggi',pt:'Hoje'})+'</button>';
+      calPop.innerHTML=h;
+    }
+    calPop.addEventListener('click',function(e){
+      var b=e.target.closest?e.target.closest('button'):null;if(!b)return;
+      var c=b.getAttribute('data-cal'),dn=b.getAttribute('data-cal-day');
+      if(c==='prev'){view=new Date(view.getFullYear(),view.getMonth()-1,1);draw();}
+      else if(c==='next'){view=new Date(view.getFullYear(),view.getMonth()+1,1);draw();}
+      else if(c==='today'){calPick(new Date());}
+      else if(dn){calPick(new Date(view.getFullYear(),view.getMonth(),parseInt(dn,10)));}
+    });
+    draw();
+    document.body.appendChild(calPop);
+    var r=el.getBoundingClientRect(),ph=calPop.offsetHeight||260;
+    calPop.style.left=Math.max(6,Math.min(r.left,window.innerWidth-calPop.offsetWidth-6))+'px';
+    if(window.innerHeight-r.bottom>=ph+8||r.top<ph+8)calPop.style.top=(r.bottom+4)+'px';else calPop.style.top=(r.top-ph-4)+'px';
+    calOutside=function(e){if(calPop&&!calPop.contains(e.target)&&e.target!==calBtn&&!(calBtn&&calBtn.contains(e.target)))closeCal();};
+    document.addEventListener('mousedown',calOutside,true);
+  }
+  if(field==='datum'){
+    el.style.position='relative';
+    inp.style.paddingRight='20px';
+    calBtn=document.createElement('button');
+    calBtn.type='button';calBtn.tabIndex=-1;
+    calBtn.setAttribute('aria-label',tMap({nl:'Kalender',en:'Calendar',es:'Calendario',fr:'Calendrier',de:'Kalender',ro:'Calendar',it:'Calendario',pt:'Calendário'}));
+    calBtn.style.cssText='position:absolute;right:2px;top:50%;transform:translateY(-50%);width:18px;height:18px;padding:0;border:none;background:transparent;color:var(--text3);cursor:pointer;display:flex;align-items:center;justify-content:center';
+    calBtn.innerHTML='<svg width="14" height="14"><use href="#ico-calendar"/></svg>';
+    calBtn.addEventListener('mousedown',function(e){e.preventDefault();e.stopPropagation();});
+    calBtn.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();openCal();});
+    el.appendChild(calBtn);
+  }
   if(needsSuggest){
     suggest=ssOpenCellSuggest(inp,field,function(){sv();});
     inp.addEventListener('input',function(){suggest.refresh();});
   }
 
   function sv(){
+    closeCal();
     var nv=inp.value.trim();
     // Re-find the live record by id instead of trusting the `entry` object
     // captured when the cell was first opened. Background Drive sync polls
@@ -11144,7 +11227,7 @@ function ssEditCell(id,field,el){
   }
   inp.onblur=function(){if(suggest)suggest.close();sv();};
   inp.onkeydown=function(ev){
-    if(ev.key==='Escape'){ev.preventDefault();if(suggest)suggest.close();el.textContent=orig;return;}
+    if(ev.key==='Escape'){ev.preventDefault();if(calPop){closeCal();return;}if(suggest)suggest.close();el.textContent=orig;return;}
     // Cells with a suggestion dropdown (thema/cursist/omschrijving/opmerking):
     // Up/Down move the highlight *inside our own dropdown* instead of jumping
     // row (that's what non-suggest cells use Up/Down for below) — we track the
