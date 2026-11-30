@@ -32434,6 +32434,20 @@ function orgSplitLevelView(){
 }
 function orgLighten(col){return (col&&col.length===7&&col.charAt(0)==='#')?col+'80':col;}
 
+// Hours text for one drill-down line. An entry whose travel time was filed
+// under the Reistijd group (see expandEntriesForReport) used to show 0u here;
+// now it shows that time in muted text ("13u reistijd") - display only, it is
+// NOT added to this group's total (it is already counted under Reistijd).
+function rpEntryHrsHtml(e,shMap){
+  var h=parseFloat(e.uren)||0,sh=(shMap&&e.id!=null&&!e._shadowOf)?(shMap[e.id]||0):0;
+  var u=t('hours_abbr'),out='';
+  if(h>0)out=fmtUren(h)+u;
+  if(sh>0){
+    var w=tMap({nl:'reistijd',en:'travel',es:'viaje',fr:'trajet',de:'Reise',ro:'drum',it:'viaggio',pt:'viagem'});
+    out+=(out?' <span style="font-weight:500;color:var(--text3)">+ ':'<span style="font-weight:500;color:var(--text3)">')+fmtUren(sh)+u+' '+w+'</span>';
+  }
+  return out;
+}
 function populateRpCatList(byAard,totalUren,totalKm,allData){
   var el=document.getElementById('rp-cat-list');
   if(!el)return;
@@ -32446,10 +32460,11 @@ function populateRpCatList(byAard,totalUren,totalKm,allData){
   // category label. Mirrors the president app's per-worker-panel
   // ov-cat-list entry rows, and each entry jumps into the Dagoverzicht for
   // that day (rpJumpToDay), same as tapping an entry there does in reverse.
-  var byAardEntries={};
+  var byAardEntries={},_shMap={};
   // Expanded so a Reistijd row's drill-down shows the travel time as its own
   // dated line, matching how byAard itself is now computed.
   expandEntriesForReport(allData||[]).forEach(function(e){
+    if(e._shadowOf!=null)_shMap[e._shadowOf]=(_shMap[e._shadowOf]||0)+(parseFloat(e.uren)||0);
     var rawAard=entryEffectiveAard(e);
     var aard=rawAard;
     if(!AARDEN_COLORS[aard]){
@@ -32475,7 +32490,7 @@ function populateRpCatList(byAard,totalUren,totalKm,allData){
       var whoBit=who&&who!==e.categorie?(' · '+who):'';
       return '<div onclick="rpJumpToDay(\''+(e.datum||'')+'\')" style="display:flex;justify-content:space-between;gap:8px;font-size:12px;padding:6px 4px 6px 15px;cursor:pointer;color:var(--text2)" title="'+(LANG==='en'?'Jump to this day':LANG==='es'?'Ir a este día':LANG==='fr'?'Aller à ce jour':LANG==='de'?'Zu diesem Tag springen':LANG==='it'?'Vai a questo giorno':'Ga naar deze dag')+'">'
         +'<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+dateStr+' &middot; '+catLbl+whoBit+'</span>'
-        +'<span style="font-weight:600;flex-shrink:0;white-space:nowrap;color:var(--text)">'+(e.uren?fmtUren(parseFloat(e.uren))+t('hours_abbr'):'')+'</span>'
+        +'<span style="font-weight:600;flex-shrink:0;white-space:nowrap;color:var(--text)">'+rpEntryHrsHtml(e,_shMap)+'</span>'
         +'</div>';
     }).join('');
     // id'd wrapper + rp-cat-row-open class gives the same settings-style
@@ -32519,8 +32534,9 @@ function populateRpCatList(byAard,totalUren,totalKm,allData){
 // row/arrow ids from colliding with each other and with the main Uren per
 // categorie list's own 'rp-cat-sub-' ids).
 function buildOrgLevelCardHtml(entries,label,idPrefix){
-  var byAard={},byAardEntries={},totalUren=0;
+  var byAard={},byAardEntries={},totalUren=0,_shMap={};
   expandEntriesForReport(entries||[]).forEach(function(e){
+    if(e._shadowOf!=null)_shMap[e._shadowOf]=(_shMap[e._shadowOf]||0)+(parseFloat(e.uren)||0);
     var rawAard=entryEffectiveAard(e);
     var aard=rawAard;
     if(!AARDEN_COLORS[aard]){
@@ -32545,7 +32561,7 @@ function buildOrgLevelCardHtml(entries,label,idPrefix){
       var whoBit=who&&who!==e.categorie?(' · '+who):'';
       return '<div onclick="rpJumpToDay(\''+(e.datum||'')+'\')" style="display:flex;justify-content:space-between;gap:8px;font-size:12px;padding:6px 4px 6px 15px;cursor:pointer;color:var(--text2)">'
         +'<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+dateStr+' &middot; '+catLbl+whoBit+'</span>'
-        +'<span style="font-weight:600;flex-shrink:0;white-space:nowrap;color:var(--text)">'+(e.uren?fmtUren(parseFloat(e.uren))+t('hours_abbr'):'')+'</span>'
+        +'<span style="font-weight:600;flex-shrink:0;white-space:nowrap;color:var(--text)">'+rpEntryHrsHtml(e,_shMap)+'</span>'
         +'</div>';
     }).join('');
     rows+='<div id="'+rowId+'-wrap" class="rp-cat-row" style="margin-bottom:10px;border-radius:10px;padding:4px 6px;margin-left:-6px;margin-right:-6px">'
