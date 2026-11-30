@@ -20320,7 +20320,7 @@ function wDecideType(){
   s=WIZ[wizStep];
   if(s==='travel'&&draft.noExpense)wizStep++;
   s=WIZ[wizStep];
-  if(s==='tijd'&&!hoursOn())wizStep++;
+  if(s==='tijd'&&(!hoursOn()||draft.categorie==='Vervoer')){if(draft.categorie==='Vervoer')draft.uren=0;wizStep++;}
   renderWiz();
 }
 function wNext(){
@@ -20335,7 +20335,8 @@ function wNext(){
   s=WIZ[wizStep];
   if(s==='travel'&&draft.noExpense)wizStep++;                     // skip if category has no travel/expense
   s=WIZ[wizStep];
-  if(s==='tijd'&&!hoursOn())wizStep++;                            // "Track hours" off: no hours question
+  // Reis/vervoer is itself a travel category: its time is entered in the travel step, so no "worked hours" question.
+  if(s==='tijd'&&(!hoursOn()||draft.categorie==='Vervoer')){if(draft.categorie==='Vervoer')draft.uren=0;wizStep++;}
   renderWiz();
 }
 function wBack(){
@@ -20349,7 +20350,13 @@ function wBack(){
   s=WIZ[wizStep];
   if(s==='cursist'&&!draft.needsCursist&&!draft.needsBS)wizStep--;
   s=WIZ[wizStep];
-  if(s==='tijd'&&!hoursOn())wizStep--;
+  if(s==='tijd'&&(!hoursOn()||draft.categorie==='Vervoer')){
+    wizStep--;
+    s=WIZ[wizStep];
+    if(s==='thema_details'&&!draft.needsBS)wizStep--;
+    s=WIZ[wizStep];
+    if(s==='cursist'&&!draft.needsCursist&&!draft.needsBS)wizStep--;
+  }
   renderWiz();
 }
 // Sets draft.travelLabel to the specific "Reizen - X" category the user says
