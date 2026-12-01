@@ -833,7 +833,9 @@ input[type="radio"]:checked::after{content:'';position:absolute;inset:3px;border
    spare there - and only opens up once the viewport actually has the
    space, matching the .sti-cols column layout switch above. */
 .modal-box.wide{max-width:480px}
-@media(min-width:768px){.modal-box.wide{max-width:900px}}
+@media(min-width:768px){.modal-box.wide{max-width:900px}
+#modal-cursist .modal-box{max-width:860px;padding:24px 28px}
+#modal-cursist .modal-box .field-row,#modal-cursist .modal-box .form-row{gap:16px}}
 .modal-title{font-size:17px;font-weight:700;margin-bottom:14px}
 /* showModalCentered()'s own box - normally a fixed 420px phone-width
    popup (the max-width used to be baked into that function's inline
