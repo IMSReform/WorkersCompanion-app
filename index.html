@@ -46637,8 +46637,8 @@ function pad(n){return String(n).padStart(2,'0');}
 function clock(ms){var s=Math.floor(ms/1000);return Math.floor(s/3600)+':'+pad(Math.floor(s%3600/60))+':'+pad(s%60);}
 function hm(ts){var d=new Date(ts);return pad(d.getHours())+':'+pad(d.getMinutes());}
 function ymd(ts){try{return ymdLocal(new Date(ts));}catch(e){var d=new Date(ts);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}}
-function roundMin(){var v=0;try{v=parseInt(db.settings.swRound,10);}catch(e){}return (v===5||v===10||v===15)?v:5;}
-function quarter(ms){var u=roundMin(),m=Math.max(u,Math.round(ms/60000/u)*u);return Math.round(m/60*100)/100;} // hours, rounded to 5/10/15 minutes (setting)
+function roundMin(){var v=0;try{v=parseInt(db.settings.swRound,10);}catch(e){}return (v===0||v===5||v===10||v===15)?v:5;}
+function quarter(ms){var u=roundMin();if(u===0){var m0=Math.max(1,Math.round(ms/60000));return Math.round(m0/60*10000)/10000;}var m=Math.max(u,Math.round(ms/60000/u)*u);return Math.round(m/60*100)/100;} // hours, rounded to 5/10/15 minutes (setting)
 window.swSetRound=function(v){try{db.settings.swRound=parseInt(v,10);save();}catch(e){}refresh();};
 function hrs(q){return fmtHM(q);}
 function dur(ms){var m=Math.round(ms/60000);return Math.floor(m/60)+':'+pad(m%60);}
@@ -46765,7 +46765,7 @@ function panel(){
     h+='<div class="sw-hint" style="text-align:center;margin-top:6px">'+L({nl:'Andere activiteit kiezen = wisselen',en:'Choosing another activity = switch',es:'Elegir otra actividad = cambiar',fr:'Choisir une autre activité = changer',de:'Andere Aktivität wählen = wechseln',ro:'Alegerea altei activități = schimbare',it:'Scegliere un\'altra attività = cambiare',pt:'Escolher outra atividade = mudar'})+(paused?'':' · <a href="#" onclick="swPause();return false" class="sw-link2">'+L({nl:'Pauze',en:'Pause',es:'Pausa',fr:'Pause',de:'Pause',ro:'Pauză',it:'Pausa',pt:'Pausa'})+'</a>')+'</div>';
   }
   var tot=todayMs()+(r?elapsed(r):0),tg=dayTarget();
-  h+='<div class="sw-goal" style="align-items:center"><span>'+L({nl:'Afronden op',en:'Round to',es:'Redondear a',fr:'Arrondir à',de:'Runden auf',ro:'Rotunjire la',it:'Arrotonda a',pt:'Arredondar a'})+' <select class="sw-rnd" onchange="swSetRound(this.value)" style="width:auto;display:inline-block;padding:2px 6px;height:auto;min-height:0;font-size:12px">'+[5,10,15].map(function(n){return '<option value="'+n+'"'+(roundMin()===n?' selected':'')+'>'+n+' min</option>';}).join('')+'</select></span></div>';
+  h+='<div class="sw-goal" style="align-items:center"><span>'+L({nl:'Afronden op',en:'Round to',es:'Redondear a',fr:'Arrondir à',de:'Runden auf',ro:'Rotunjire la',it:'Arrotonda a',pt:'Arredondar a'})+' <select class="sw-rnd" onchange="swSetRound(this.value)" style="width:auto;display:inline-block;padding:2px 6px;height:auto;min-height:0;font-size:12px">'+[0,5,10,15].map(function(n){return '<option value="'+n+'"'+(roundMin()===n?' selected':'')+'>'+n+' min'+(n===0?' ('+L({nl:'exact',en:'exact',es:'exacto',fr:'exact',de:'exakt',ro:'exact',it:'esatto',pt:'exato'})+')':'')+'</option>';}).join('')+'</select></span></div>';
   h+='<div class="sw-total"><b>'+dur(tot)+'</b><small>'+L({nl:'Vandaag',en:'Today',es:'Hoy',fr:'Aujourd\'hui',de:'Heute',ro:'Astăzi',it:'Oggi',pt:'Hoje'})+' · '+L({nl:'doel',en:'goal',es:'meta',fr:'objectif',de:'Ziel',ro:'țintă',it:'obiettivo',pt:'meta'})+' '+dur(tg)+'</small></div>';
   if(s.pending.length){
     h+='<div class="sw-sub">'+L({nl:'Nog in te vullen',en:'Still to complete',es:'Por completar',fr:'À compléter',de:'Noch eintragen',ro:'De completat',it:'Da completare',pt:'Por completar'})+'</div>';
