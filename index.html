@@ -7226,7 +7226,7 @@ var TRANSLATIONS = {
     lid_label:'(lid)',
     wizard_cat:'Categorie',
     wizard_desc:'Omschrijving',
-    wizard_hours:'Tijdsduur (uren)',
+    wizard_hours:'Duur (uren)',
     wizard_travel:'Reistijd',
     wizard_km:'Kilometers',
     wizard_theme:'Thema',
@@ -24993,7 +24993,7 @@ function expandEntriesForReport(entries){
       out.push(Object.assign({},e,{
         id:e.id+'-reis',categorie:travelCat,aard:'Reistijd',uren:reisU,km:0,kosten:0,reisUren:0,
         omschrijving:(LANG==='en'?'Travel time for: ':LANG==='es'?'Tiempo de viaje para: ':LANG==='fr'?'Trajet pour : ':LANG==='de'?'Reisezeit für: ':LANG==='it'?'Tempo di viaggio per: ':'Reistijd voor: ')+(e.categorie?getCatLabel(e.categorie):''),
-        isAutoTravel:true,_shadowOf:e.id,_srcCat:e.categorie
+        isAutoTravel:true,_shadowOf:e.id
       }));
     } else out.push(e);
   });
@@ -25032,8 +25032,6 @@ function findCatByLabel(label){
 // findCatByLabel(e.categorie).aard directly, so a Tel./WhatsApp entry lands
 // in the right bucket depending on who it was with.
 function entryEffectiveAard(e){
-  // Travel time that comes from a Vervoer (trip) entry is reported under Vervoer itself, so the Vervoer row shows the whole trip.
-  if(e&&e.isAutoTravel&&e._srcCat==='Vervoer')return 'Vervoer';
   var cat=findCatByLabel(e.categorie);
   var rawAard=cat?.aard||e.aard||'Overig';
   if(e.categorie==='Tel./WhatsApp contact'){
@@ -32601,18 +32599,6 @@ function rpEntryHrsHtml(e,shMap){
   }
   return out;
 }
-// Expanded report entries + a map of travel time per entry that is shown as a muted "+ Xu reistijd" suffix.
-// Travel time of Vervoer trips is reported under Vervoer as its own line, so those trips don't get the suffix
-// and an empty Vervoer original (hours only in the travel part) is left out.
-function rpPrepExpanded(entries){
-  var ex=expandEntriesForReport(entries||[]),shMap={},vs={};
-  ex.forEach(function(e){
-    if(e._shadowOf==null)return;
-    if(e._srcCat==='Vervoer')vs[e._shadowOf]=1;
-    else shMap[e._shadowOf]=(shMap[e._shadowOf]||0)+(parseFloat(e.uren)||0);
-  });
-  return {shMap:shMap,list:ex.filter(function(e){return !(e._shadowOf==null&&e.categorie==='Vervoer'&&vs[e.id]&&!(parseFloat(e.uren)>0));})};
-}
 function populateRpCatList(byAard,totalUren,totalKm,allData){
   var el=document.getElementById('rp-cat-list');
   if(!el)return;
@@ -32628,8 +32614,8 @@ function populateRpCatList(byAard,totalUren,totalKm,allData){
   var byAardEntries={},_shMap={};
   // Expanded so a Reistijd row's drill-down shows the travel time as its own
   // dated line, matching how byAard itself is now computed.
-  var _prep=rpPrepExpanded(allData);_shMap=_prep.shMap;
-  _prep.list.forEach(function(e){
+  expandEntriesForReport(allData||[]).forEach(function(e){
+    if(e._shadowOf!=null)_shMap[e._shadowOf]=(_shMap[e._shadowOf]||0)+(parseFloat(e.uren)||0);
     var rawAard=entryEffectiveAard(e);
     var aard=rawAard;
     if(!AARDEN_COLORS[aard]){
@@ -32700,8 +32686,8 @@ function populateRpCatList(byAard,totalUren,totalKm,allData){
 // categorie list's own 'rp-cat-sub-' ids).
 function buildOrgLevelCardHtml(entries,label,idPrefix){
   var byAard={},byAardEntries={},totalUren=0,_shMap={};
-  var _prep=rpPrepExpanded(entries);_shMap=_prep.shMap;
-  _prep.list.forEach(function(e){
+  expandEntriesForReport(entries||[]).forEach(function(e){
+    if(e._shadowOf!=null)_shMap[e._shadowOf]=(_shMap[e._shadowOf]||0)+(parseFloat(e.uren)||0);
     var rawAard=entryEffectiveAard(e);
     var aard=rawAard;
     if(!AARDEN_COLORS[aard]){
