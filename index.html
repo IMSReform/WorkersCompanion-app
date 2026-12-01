@@ -47201,6 +47201,9 @@ function syncNav(){
       var key=btn.id.replace('nb-d-','');
       btn.classList.toggle('off',!items.some(function(x){return x.s===key;}));
     });
+    // Rapport stays the last button; on phones Meer follows it, on wide screens the Meer items sit before it.
+    var rp=document.getElementById('nb-rapport');
+    if(rp&&rp.nextElementSibling!==b)nav.insertBefore(rp,b);
   }
   var cs=(typeof currentScreen!=='undefined')?currentScreen:'';
   if(wide&&cs==='meer'){navTo('vandaag');return;}
