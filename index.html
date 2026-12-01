@@ -10126,7 +10126,7 @@ function renderSpreadsheet(){
   var ssDoneTitle=tMap({nl:'Bijbelstudie afgerond? Klik om te wisselen',en:'Study finished? Click to toggle',es:'¿Estudio terminado? Clic para cambiar',fr:'Étude terminée ? Cliquez pour changer',de:'Studie abgeschlossen? Klicken zum Wechseln',ro:'Studiu încheiat? Clic pentru a comuta',it:'Studio concluso? Clic per cambiare',pt:'Estudo concluído? Clique para alternar'});
   var ssHrs=hoursOn();
   var ssCalTitle=tMap({nl:'Kalender',en:'Calendar',es:'Calendario',fr:'Calendrier',de:'Kalender',ro:'Calendar',it:'Calendario',pt:'Calendário'});
-  var COL_WIDTHS=[30,26,78,112,126].concat(ssHrs?[wUren,wReisUren]:[]).concat([wKm,wKosten,88,88]).concat(showNiveauCol?[wNiveau]:[]).concat([96,Math.max(60,colLabelW(ssDoneLbl,60)),48,78,34]);
+  var COL_WIDTHS=[30,26,78,112,126].concat(ssHrs?[wUren,wReisUren]:[]).concat([wKm,110,110,wKosten,88,88]).concat(showNiveauCol?[wNiveau]:[]).concat([96,Math.max(60,colLabelW(ssDoneLbl,60)),48,78,34]);
   var colgroupHtml="<colgroup>"+COL_WIDTHS.map(function(w){return "<col style=\"width:"+w+"px\">";}).join("")+"</colgroup>";
   var tableStyle="min-width:"+COL_WIDTHS.reduce(function(s,w){return s+w;},0)+"px;width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0";
   // The header used to live inside .ss-scrollbox (the horizontally-scrolling div),
@@ -10146,7 +10146,7 @@ function renderSpreadsheet(){
   var headHtml="<div class=\"ss-headwrap\" id=\"ss-thead-wrap\" style=\"position:fixed;z-index:5;overflow:hidden;background:var(--surface2)\"><table class=\"ss-table\" style=\""+tableStyle+"\">"+colgroupHtml+"<thead id=\"ss-thead\"><tr>"
     +"<th id=\"ss-select-all-th\" style=\"width:30px;text-align:center;cursor:pointer;color:"+(allSelected?"var(--brand)":"var(--text3)")+"\" onclick=\"ssToggleSelectAll("+(allSelected?"false":"true")+")\" title=\""+(LANG==='en'?'Select all':LANG==='es'?'Seleccionar todo':LANG==='fr'?'Tout sélectionner':LANG==='de'?'Alle auswählen':LANG==='ro'?'Selectează tot':LANG==='it'?'Seleziona tutto':LANG==='pt'?'Selecionar tudo':'Alles selecteren')+"\">"+(allSelected?"&#10003;":"#")+"</th>"
     +"<th style=\"min-width:26px\"></th>"+th("datum",t("col_datum"),78,datumColTitle)+th("categorie",t("col_cat"),112)+th("omschrijving",t("col_desc"),126)
-    +(ssHrs?th("uren",t("col_uren"),wUren)+th("reisUren",t("col_reisuren"),wReisUren):"")+th("km",distColLabel(),wKm)+th("kosten",t("col_kosten"),wKosten)
+    +(ssHrs?th("uren",t("col_uren"),wUren)+th("reisUren",t("col_reisuren"),wReisUren):"")+th("km",distColLabel(),wKm)+th("vanAdres",tMap({nl:'Van',en:'From',es:'Desde',fr:'De',de:'Von',ro:'De la',it:'Da',pt:'De'}),110)+th("naarAdres",tMap({nl:'Naar',en:'To',es:'Hasta',fr:'Vers',de:'Nach',ro:'Către',it:'A',pt:'Para'}),110)+th("kosten",t("col_kosten"),wKosten)
     +th("cursistNaam",t("col_cursist"),88)+th("thema",t("col_thema"),88)+(showNiveauCol?th("niveau",orgSplitLbl("niveau_col"),wNiveau):"")
     +th("gemeente",ssGemLbl,96)+"<th style=\"min-width:60px;white-space:nowrap;user-select:none\" title=\""+ssDoneTitle+"\">"+ssDoneLbl+"</th>"
     +"<th style=\"min-width:44px;white-space:nowrap;user-select:none\">"+tMap({nl:'Reactie',en:'Reaction',es:'Reacción',fr:'Réaction',de:'Reaktion',ro:'Reacție',it:'Reazione',pt:'Reação'})+"</th>"
@@ -10165,6 +10165,8 @@ function renderSpreadsheet(){
       +(ssHrs?"<td><span class=\"ss-cell\" data-field=\"uren\" onclick=\"ssEditCell("+idArg+",'uren',this)\" style=\"text-align:right;display:block\">"+(parseFloat(e.uren)||0)+t('hours_abbr')+"</span></td>"
       +"<td><span class=\"ss-cell\" data-field=\"reisUren\" onclick=\"ssEditCell("+idArg+",'reisUren',this)\" style=\"text-align:right;display:block\">"+(parseFloat(e.reisUren)?parseFloat(e.reisUren)+t('hours_abbr'):"")+"</span></td>":"")
       +"<td><span class=\"ss-cell\" data-field=\"km\" onclick=\"ssEditCell("+idArg+",'km',this)\" style=\"text-align:right;display:block\">"+(e.km?e.km+distUnit():"")+"</span></td>"
+      +"<td><span class=\"ss-cell\" data-field=\"vanAdres\" onclick=\"ssEditCell("+idArg+",'vanAdres',this)\" style=\"display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"+((parseFloat(e.km)>0&&!e.vanAdres)?";background:rgba(217,119,6,.12)":"")+"\" title=\""+escapeHtml(e.vanAdres||"")+"\">"+escapeHtml(e.vanAdres||"")+"</span></td>"
+      +"<td><span class=\"ss-cell\" data-field=\"naarAdres\" onclick=\"ssEditCell("+idArg+",'naarAdres',this)\" style=\"display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"+((parseFloat(e.km)>0&&!e.naarAdres)?";background:rgba(217,119,6,.12)":"")+"\" title=\""+escapeHtml(e.naarAdres||"")+"\">"+escapeHtml(e.naarAdres||"")+"</span></td>"
       +"<td><span class=\"ss-cell\" data-field=\"kosten\" onclick=\"ssEditCell("+idArg+",'kosten',this)\" style=\"text-align:right;display:block\">"+(e.kosten?currencySymbol()+parseFloat(e.kosten).toFixed(2):"")+"</span></td>"
       +"<td><span class=\"ss-cell\" data-field=\"cursistNaam\" onclick=\"ssEditCursist("+idArg+",this)\" style=\"display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">"+(e.cursistNaam||"")+"</span></td>"
       +"<td><span class=\"ss-cell\" data-field=\"thema\" onclick=\"ssEditThema("+idArg+",this)\" style=\"display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">"+(getThemaDisplay(e.thema)||"")+"</span></td>"
@@ -10176,7 +10178,7 @@ function renderSpreadsheet(){
       +"<td style=\"text-align:center\"><span class=\"ss-btn\" onclick=\"ssOpenFullForm("+idArg+")\" title=\""+ssMoreTitle+"\" style=\"cursor:pointer;display:block;user-select:none;color:"+((typeof entryPhotos==='function'&&entryPhotos(e).length)?"var(--brand)":"var(--text3)")+"\">"+((typeof entryPhotos==='function'&&entryPhotos(e).length)?"<svg width=\"14\" height=\"14\"><use href=\"#ico-camera\"/></svg>":"&#8943;")+"</span></td>"
       +"</tr>";
   }).join("");
-  tbl+="<tr><td colspan=\""+((showNiveauCol?16:15)-(ssHrs?0:2))+"\" style=\"padding:5px\"><button class=\"btn sm\" style=\"width:100%;font-size:12px\" onclick=\"ssAddRow()\">"+(t("new_row")||"+ Nieuwe rij")+"</button></td></tr>"
+  tbl+="<tr><td colspan=\""+((showNiveauCol?18:17)-(ssHrs?0:2))+"\" style=\"padding:5px\"><button class=\"btn sm\" style=\"width:100%;font-size:12px\" onclick=\"ssAddRow()\">"+(t("new_row")||"+ Nieuwe rij")+"</button></td></tr>"
     +"</tbody></table></div>"
     +"<div id=\"ss-save-status\" style=\"padding:8px 4px 2px\"></div>";
   el.innerHTML=tbl;
@@ -10983,6 +10985,8 @@ function ssEditCell(id,field,el){
   else if(field==='kosten')cur=String(entry.kosten||'');
   else if(field==='cursistNaam')cur=entry.cursistNaam||'';
   else if(field==='opmerking')cur=entry.opmerking||'';
+  else if(field==='vanAdres')cur=entry.vanAdres||'';
+  else if(field==='naarAdres')cur=entry.naarAdres||'';
   else if(field==='thema')cur=entry.thema||'';
   else if(field==='omschrijving')cur=entry.omschrijving||'';
   else cur=entry.omschrijving||'';
@@ -11025,7 +11029,8 @@ function ssEditCell(id,field,el){
   // Cells that get a suggestion dropdown: thema/cursist have a fixed option
   // set, everything else free-text (omschrijving, opmerking, ...) suggests
   // from past entries — datum/uren/km never get one.
-  var needsSuggest=(field!=='datum'&&field!=='uren'&&field!=='reisUren'&&field!=='km'&&field!=='kosten');
+  var needsSuggest=(field!=='datum'&&field!=='uren'&&field!=='reisUren'&&field!=='km'&&field!=='kosten'&&field!=='vanAdres'&&field!=='naarAdres');
+  if(field==='vanAdres'||field==='naarAdres'){try{addrPlacesRefresh();}catch(e){}inp.setAttribute('list','addr-places');inp.setAttribute('autocomplete','off');inp.placeholder=tMap({nl:'Adres of persoon...',en:'Address or person...',es:'Dirección o persona...',fr:'Adresse ou personne...',de:'Adresse oder Person...',ro:'Adresă sau persoană...',it:'Indirizzo o persona...',pt:'Endereço ou pessoa...'});}
   var suggest=null;
 
   // Clicks inside the open input (spinner arrows, placing the cursor) must not
@@ -11176,6 +11181,7 @@ function ssEditCell(id,field,el){
     else if(field==='km'){entry.km=parseFloat(nv)||0;}
     else if(field==='kosten'){entry.kosten=parseFloat(nv)||0;}
     else if(field==='opmerking'){entry.opmerking=nv;}
+    else if(field==='vanAdres'||field==='naarAdres'){var _tmp={value:nv};try{kmAddrPicked(_tmp);}catch(e){}nv=_tmp.value;entry[field]=nv;}
     else if(field==='thema'){
       entry.thema=nv;
       var sep=nv.indexOf(' - ');
@@ -11197,6 +11203,7 @@ function ssEditCell(id,field,el){
       else if(field==='km'){liveNow.km=entry.km;}
       else if(field==='kosten'){liveNow.kosten=entry.kosten;}
       else if(field==='opmerking'){liveNow.opmerking=entry.opmerking;}
+      else if(field==='vanAdres'||field==='naarAdres'){liveNow[field]=entry[field];}
       else if(field==='thema'){liveNow.thema=entry.thema;liveNow.themacode=entry.themacode;}
       else if(field==='omschrijving'){liveNow.omschrijving=entry.omschrijving;}
       if(liveNow._upd!==entry._upd)liveNow._upd=entry._upd;
