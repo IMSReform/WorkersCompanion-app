@@ -19599,6 +19599,10 @@ function kmAddrBlockHtml(prefix,van,naar){
 function kmAddrPicked(inp){
   var v=(inp.value||'').trim().toLowerCase();if(!v)return;
   var cu=(db.cursisten||[]).find(function(c){return c&&c.adres&&String(c.naam||'').trim().toLowerCase()===v;});
+  if(!cu&&v.length>=3){
+    var m=(db.cursisten||[]).filter(function(c){return c&&c.adres&&String(c.naam||'').toLowerCase().indexOf(v)>-1;});
+    if(m.length===1)cu=m[0];
+  }
   if(cu)inp.value=addrOfContact(cu);
   else if(v==='thuis'||v==='home'||v==='casa'||v==='maison'||v==='zuhause')inp.value=addrHome()||inp.value;
 }
