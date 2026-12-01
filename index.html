@@ -35289,6 +35289,7 @@ function openPlanModal(planId, prefillDate){
     h += '<label style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text2);cursor:pointer;margin-bottom:8px"><input type="checkbox" id="plan-multiday" onchange="onPlanMultiDayChange()" style="width:16px;height:16px;flex-shrink:0">'+multiLbl+'</label>';
     h += '<div id="plan-multiday-wrap" style="display:none;margin-bottom:8px"><span class="form-label">'+untilLbl+'</span><input type="date" id="plan-multiday-until" value="'+datum+'"></div>';
   }
+  h += '<span class="form-label hrs">'+t('wizard_hours')+'</span><select id="plan-uren" class="hour-picker hrs" style="width:100%;margin-bottom:8px">'+(buildHourOptions(p&&p.uren?p.uren:''))+'</select>';
   h += '<span class="form-label">'+t('wizard_time')+'</span>';
   h += renderTimePicker('plan-time',(p&&p.time?p.time:''));
   if(p){
@@ -35335,7 +35336,6 @@ function openPlanModal(planId, prefillDate){
   h += '<select id="plan-cat" onchange="onPlanCatChange()" style="margin-bottom:8px"><option value="">'+( t('wizard_choose_cat')||'Kies categorie...')+'</option>'+catOpts+'</select>';
   h += '<span class="form-label">'+t('plan_contact')+'</span>';
   h += '<select id="plan-cursist" onchange="onPlanCursistChange()" style="margin-bottom:8px"><option value="">'+selContactLbl()+'</option>'+cursistenOpts+'</select>';
-  h += '<span class="form-label hrs">'+t('wizard_hours')+'</span><select id="plan-uren" class="hour-picker hrs" style="width:100%;margin-bottom:8px">'+(buildHourOptions(p&&p.uren?p.uren:''))+'</select>';
   // Everything below is secondary detail (description, km, notes, and —
   // for new items — repeat/calendar options) that most plans don't need to
   // touch. Collapsed by default so the common case is just date/time/cat/
