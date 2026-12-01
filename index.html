@@ -22070,7 +22070,7 @@ function openQuickRepeatModal(last, prefillDate){
   h+='<span class="form-label hrs">'+t('wizard_hours')+'</span><select id="qr-uren" class="hour-picker hrs" onchange="qrAutoTime()" style="width:100%;display:flex;align-items:center;margin-bottom:8px">'+buildHourOptions(last.uren||1)+'</select>';
   h+='<span class="form-label">'+t('wizard_time')+'</span>';
   h+=renderTimePicker('qr-time',qrAi?qrAi.tijd:roundToQuarterHour(),'qrTimeManualEdit()');
-  var qrAutoTimeLbl=tMap({nl:'Starttijd = nu min tijdsduur',en:'Start time = now minus duration',es:'Inicio = ahora menos la duración',fr:'Début = maintenant moins la durée',de:'Startzeit = jetzt minus Dauer',ro:'Start = acum minus durata',it:'Inizio = ora meno la durata',pt:'Início = agora menos a duração'});
+  var qrAutoTimeLbl=tMap({nl:'Starttijd = huidige tijd min tijdsduur',en:'Start time = current time minus duration',es:'Inicio = hora actual menos la duración',fr:'Début = heure actuelle moins la durée',de:'Startzeit = aktuelle Uhrzeit minus Dauer',ro:'Start = ora curentă minus durata',it:"Inizio = ora attuale meno la durata",pt:'Início = hora atual menos a duração'});
   h+='<label style="display:flex;align-items:center;gap:6px;margin:4px 0 0;cursor:pointer;font-size:11.5px;color:var(--text3)"><input type="checkbox" id="qr-time-auto" checked onchange="qrToggleAutoTime(this.checked)" style="width:15px;height:15px;flex-shrink:0">'+qrAutoTimeLbl+'</label>';
   h+='</div>';
   h+='<div id="qr-more-toggle" onclick="document.getElementById(\'qr-more\').style.display=\'block\';this.style.display=\'none\'" style="font-size:12px;color:var(--brand);cursor:pointer;margin-bottom:10px">'+moreLbl+' &rsaquo;</div>';
