@@ -1863,6 +1863,16 @@ function hideBootSplash(){
         </div>
       </div>
 
+      <div class="settings-item">
+        <div class="settings-item-header" onclick="toggleSettingsItem(this)">
+          <span class="acc-title"><span class="acc-icon"><svg><use href="#ico-briefcase"/></svg></span><span data-i18n="worktype_card">Soort werk</span></span><span class="acc-chevron">⌄</span>
+        </div>
+        <div class="settings-item-body">
+        <div class="toggle-sub" data-i18n="worktype_sub" style="margin-bottom:8px">Past aan wat je in de app ziet</div>
+        <div id="setting-workrole-wrap"></div>
+        </div>
+      </div>
+
 
       <div class="settings-item" id="settings-item-ai">
         <div class="settings-item-header" onclick="toggleSettingsItem(this);updateAiKeyStatus()">
@@ -1936,15 +1946,7 @@ function hideBootSplash(){
         </div>
       </div>
 
-      <div class="settings-item">
-        <div class="settings-item-header" onclick="toggleSettingsItem(this)">
-          <span class="acc-title"><span class="acc-icon"><svg><use href="#ico-briefcase"/></svg></span><span data-i18n="worktype_card">Soort werk</span></span><span class="acc-chevron">⌄</span>
-        </div>
-        <div class="settings-item-body">
-        <div class="toggle-sub" data-i18n="worktype_sub" style="margin-bottom:8px">Past aan wat je in de app ziet</div>
-        <div id="setting-workrole-wrap"></div>
-        </div>
-      </div>
+      
 
       <div class="settings-item" id="settings-item-orgsplit">
         <div class="settings-item-header" onclick="toggleSettingsItem(this)">
@@ -9515,8 +9517,7 @@ function renderUiModeSettings(){
   UI_FEATURES.forEach(function(x){
     h+='<div class="toggle-row"><div><div class="toggle-label">'+(x.l[LANG]||x.l.en)+'</div></div><label class="toggle"><input type="checkbox" '+(uiFeat(x.k)?'checked':'')+' onchange="uiToggleFeature(\''+x.k+'\',this.checked)"><span class="toggle-slider"></span></label></div>';
   });
-  h+='</details>';
-  h+='<button type="button" class="btn primary full" onclick="uiSaveClose()" style="margin-top:14px">'+t('save_btn')+'</button>';
+  h+='<button type="button" class="btn primary full" onclick="uiSaveClose()" style="margin-top:12px">'+t('save_btn')+'</button></details>';
   wrap.innerHTML=h;
 }
 function uiSaveClose(){
