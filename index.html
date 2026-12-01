@@ -2289,11 +2289,11 @@ function hideBootSplash(){
   <button class="bn-btn" id="nb-voice" onclick="navTo('voice')" style="display:none">
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span id="nb-voice-lbl">Stem</span>
   </button>
-  <button class="bn-btn active" id="nb-home" onclick="navTo('home')">
-    <svg width="22" height="22"><use href="#ico-dashboard"/></svg><span data-i18n="nav_dashboard">Dashboard</span>
-  </button>
   <button class="bn-btn" id="nb-vandaag" onclick="navTo('vandaag')">
     <svg width="22" height="22"><use href="#ico-clock"/></svg><span data-i18n="nav_vandaag">Vandaag</span>
+  </button>
+  <button class="bn-btn active" id="nb-home" onclick="navTo('home')">
+    <svg width="22" height="22"><use href="#ico-dashboard"/></svg><span data-i18n="nav_dashboard">Dashboard</span>
   </button>
   <button class="bn-btn" id="nb-log" onclick="navTo('log')">
     <svg width="22" height="22"><use href="#ico-log"/></svg><span data-i18n="nav_log">Logboek</span>
@@ -6566,6 +6566,7 @@ const CHANGELOG=[
   ]},
   {date:'2026-12-01',items:[
     {"type": "new", "nl": "Nieuw scherm Vandaag (knop vóór Logboek, ook in de Eenvoudige weergave): de stopwatch groot, daaronder wat je vandaag hebt geregistreerd en wat gepland staat, met de dagtekst als inklapbaar balkje. Op een groot scherm staat de stopwatch links en de activiteiten rechts, met een extra lijst om (optioneel) een persoon bij de stopwatch te kiezen. Bijbelstudies en Projecten en roosters staan nu onder de nieuwe knop Meer.", "en": "New Today screen (button before Logbook, also in Simple view): the stopwatch big, below it what you registered today and what is planned, with the daily verse as a collapsible bar. On a large screen the stopwatch is on the left and the activities on the right, with an extra list to (optionally) pick a person for the stopwatch. Bible studies and Projects and schedules now live under the new More button.", "es": "Nueva pantalla Hoy (botón antes de Registro, también en la vista Sencilla): el cronómetro grande y debajo lo registrado hoy y lo planificado, con el versículo del día como barra plegable. En una pantalla grande el cronómetro está a la izquierda y las actividades a la derecha, con una lista extra para elegir (opcional) una persona en el cronómetro. Estudios bíblicos y Proyectos y cronogramas están ahora en el nuevo botón Más.", "fr": "Nouvel écran Aujourd'hui (bouton avant Journal, aussi en affichage Simple) : le chronomètre en grand, dessous ce que vous avez enregistré aujourd'hui et ce qui est planifié, avec le verset du jour dans une barre repliable. Sur grand écran, le chronomètre est à gauche et les activités à droite, avec une liste en plus pour choisir (facultatif) une personne. Études bibliques et Projets et plannings sont maintenant sous le nouveau bouton Plus.", "de": "Neuer Bildschirm Heute (Schaltfläche vor Logbuch, auch in der einfachen Ansicht): die Stoppuhr groß, darunter was du heute erfasst hast und was geplant ist, mit dem Tagesvers als einklappbare Leiste. Auf einem großen Bildschirm ist die Stoppuhr links und die Aktivitäten rechts, mit einer zusätzlichen Liste, um (optional) eine Person zu wählen. Bibelstudien und Projekte und Zeitpläne sind jetzt unter der neuen Schaltfläche Mehr.", "ro": "Ecran nou Astăzi (buton înaintea Jurnalului, și în vizualizarea Simplă): cronometrul mare, dedesubt ce ai înregistrat astăzi și ce este planificat, cu versetul zilei ca bară pliabilă. Pe un ecran mare, cronometrul este în stânga și activitățile în dreapta, cu o listă în plus pentru a alege (opțional) o persoană. Studiile biblice și Proiecte și programe sunt acum sub noul buton Mai mult.", "it": "Nuova schermata Oggi (pulsante prima di Registro, anche nella vista Semplice): il cronometro grande e sotto ciò che hai registrato oggi e ciò che è pianificato, con il versetto del giorno in una barra comprimibile. Su uno schermo grande il cronometro è a sinistra e le attività a destra, con un elenco in più per scegliere (facoltativo) una persona. Studi biblici e Progetti e cronoprogrammi sono ora sotto il nuovo pulsante Altro.", "pt": "Novo ecrã Hoje (botão antes de Registo, também na vista Simples): o cronómetro grande e abaixo o que registou hoje e o que está planeado, com o versículo do dia numa barra recolhível. Num ecrã grande o cronómetro fica à esquerda e as atividades à direita, com uma lista extra para escolher (opcional) uma pessoa. Estudos bíblicos e Projetos e cronogramas estão agora no novo botão Mais."},
+    {"type": "new", "nl": "De stopwatch werkt nu zoals in de Praxiszeit-app: één grote knop in een ring. Tik om te starten, tik om te stoppen. De ring toont je dag in kleuren per activiteit ten opzichte van je dagdoel. Kies je activiteit eronder; een andere kiezen terwijl hij loopt wisselt meteen. Vandaag staat nu vóór Dashboard in het menu.", "en": "The stopwatch now works like in the Praxiszeit app: one big button inside a ring. Tap to start, tap to stop. The ring shows your day in colours per activity against your daily goal. Pick your activity below; choosing another while it runs switches at once. Today now comes before Dashboard in the menu.", "es": "El cronómetro funciona ahora como en la app Praxiszeit: un botón grande dentro de un anillo. Toca para iniciar, toca para detener. El anillo muestra tu día en colores por actividad frente a tu meta diaria. Elige la actividad debajo; elegir otra mientras corre cambia al instante. Hoy va ahora antes de Panel en el menú.", "fr": "Le chronomètre fonctionne désormais comme dans l'appli Praxiszeit : un grand bouton dans un anneau. Touchez pour démarrer, touchez pour arrêter. L'anneau montre votre journée en couleurs par activité par rapport à votre objectif quotidien. Choisissez l'activité dessous ; en choisir une autre pendant qu'il tourne change aussitôt. Aujourd'hui passe avant Tableau de bord dans le menu.", "de": "Die Stoppuhr funktioniert jetzt wie in der Praxiszeit-App: ein großer Knopf in einem Ring. Tippen zum Starten, tippen zum Stoppen. Der Ring zeigt deinen Tag in Farben je Aktivität im Verhältnis zu deinem Tagesziel. Wähle die Aktivität darunter; eine andere zu wählen, während sie läuft, wechselt sofort. Heute steht jetzt vor Dashboard im Menü.", "ro": "Cronometrul funcționează acum ca în aplicația Praxiszeit: un buton mare într-un inel. Atinge pentru a porni, atinge pentru a opri. Inelul arată ziua ta în culori pe activități față de ținta zilnică. Alege activitatea dedesubt; alegerea alteia cât timp rulează schimbă imediat. Astăzi este acum înaintea Panoului în meniu.", "it": "Il cronometro ora funziona come nell'app Praxiszeit: un grande pulsante dentro un anello. Tocca per avviare, tocca per fermare. L'anello mostra la tua giornata a colori per attività rispetto all'obiettivo giornaliero. Scegli l'attività sotto; sceglierne un'altra mentre è in corso cambia subito. Oggi ora viene prima di Dashboard nel menu.", "pt": "O cronómetro funciona agora como na app Praxiszeit: um botão grande dentro de um anel. Toque para iniciar, toque para parar. O anel mostra o seu dia em cores por atividade face à meta diária. Escolha a atividade abaixo; escolher outra enquanto corre muda de imediato. Hoje fica agora antes de Painel no menu."},
   ]},
 ];
 // One source of truth for versioning: the visible "vX.Y.Z" text and the
@@ -46543,31 +46544,48 @@ function catSelect(id,sel){
 var ICON='<svg class="sw-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V10M9.5 2.5h5M19 6l-1.4 1.4"/></svg>';
 var switchOpen=false;
 
+function aardCol(cat){try{var c=findCatByLabel(cat);return AARDEN_COLORS[(c&&c.aard)||'Overig']||'#9AA5B4';}catch(e){return '#9AA5B4';}}
+function dayTarget(){var wk=0;try{wk=parseFloat(db.settings.goalUrenWeek)||0;}catch(e){}return (wk>0?wk/5:8)*3600000;}
+function todayMs(){
+  var td=ymd(now()),tot=0;
+  try{(db.entries||[]).forEach(function(e){if(e.categorie&&e.datum===td)tot+=(entryUren(e)||0)*3600000;});}catch(e){}
+  return tot;
+}
+function dial(s,r){
+  var R=88,C=2*Math.PI*R,target=dayTarget(),td=ymd(now()),acc=0;
+  var o='<circle class="sw-trk" cx="100" cy="100" r="'+R+'"/>';
+  try{(db.entries||[]).filter(function(e){return e.categorie&&e.datum===td;}).sort(function(a,b){return (a.tijd||'99:99')<(b.tijd||'99:99')?-1:1;}).forEach(function(e){
+    var len=Math.min((entryUren(e)||0)*3600000/target*C,C-acc);if(len<=0)return;
+    o+='<circle class="sw-seg" cx="100" cy="100" r="'+R+'" stroke="'+aardCol(e.categorie)+'" stroke-dasharray="'+Math.max(.5,len-1.2).toFixed(1)+' 999" stroke-dashoffset="'+(-acc).toFixed(1)+'" transform="rotate(-90 100 100)"/>';acc+=len;});}catch(e){}
+  if(r){
+    var len2=Math.min(elapsed(r)/target*C,C-acc);
+    o+='<circle class="sw-seg sw-runarc'+(r.pauseFrom?' p':'')+'" data-acc="'+acc.toFixed(1)+'" data-c="'+C.toFixed(1)+'" data-t="'+target+'" cx="100" cy="100" r="'+R+'" stroke="'+aardCol(r.cat)+'" stroke-dasharray="'+Math.max(0,len2).toFixed(1)+' 999" stroke-dashoffset="'+(-acc).toFixed(1)+'" transform="rotate(-90 100 100)"/>';
+  }
+  return '<svg class="sw-dialsvg" viewBox="0 0 200 200" aria-hidden="true">'+o+'</svg>';
+}
 function panel(){
   var s=swGet(),r=s.run,h='';
-  var title=L({nl:'Stopwatch',en:'Stopwatch',es:'Cronómetro',fr:'Chronomètre',de:'Stoppuhr',ro:'Cronometru',it:'Cronometro',pt:'Cronômetro'});
+  var paused=!!(r&&r.pauseFrom),state=!r?'new':(paused?'paused':'working');
+  var sel=r?r.cat:(s.last||'');
+  var small,big,act;
   if(!r){
-    h+='<div class="sw-head">'+ICON+'<b>'+title+'</b></div>';
-    h+='<div class="sw-hint">'+L({nl:'Kies je activiteit en druk op Start. De tijd loopt door, ook als de app dicht is.',en:'Pick your activity and tap Start. Time keeps running, even with the app closed.',es:'Elige tu actividad y pulsa Iniciar. El tiempo sigue corriendo, aunque cierres la app.',fr:'Choisissez votre activité et appuyez sur Démarrer. Le temps continue, même app fermée.',de:'Tätigkeit wählen und Start tippen. Die Zeit läuft weiter, auch wenn die App geschlossen ist.',ro:'Alege activitatea și apasă Start. Timpul continuă, chiar dacă aplicația e închisă.',it:'Scegli l\'attività e premi Avvia. Il tempo continua anche con l\'app chiusa.',pt:'Escolha a atividade e toque em Iniciar. O tempo continua, mesmo com o app fechado.'})+'</div>';
-    h+='<div class="sw-row">'+catSelect('',s.last)+personSelect()+'<button class="sw-start" onclick="swStart(this)">'+L({nl:'Start',en:'Start',es:'Iniciar',fr:'Démarrer',de:'Start',ro:'Start',it:'Avvia',pt:'Iniciar'})+'</button></div>';
+    small=L({nl:'Klaar om te starten',en:'Ready to start',es:'Listo para empezar',fr:'Prêt à démarrer',de:'Bereit',ro:'Gata de pornire',it:'Pronto a partire',pt:'Pronto para começar'});
+    big=L({nl:'Start',en:'Start',es:'Iniciar',fr:'Démarrer',de:'Start',ro:'Start',it:'Avvia',pt:'Iniciar'});
+    act='';
   }else{
-    var ms=elapsed(r),paused=!!r.pauseFrom,long=ms>4*3600000||ymd(r.from)!==ymd(now());
-    h+='<div class="sw-head">'+ICON+'<b>'+esc(catLbl(r.cat))+'</b><span class="sw-since">'+L({nl:'sinds',en:'since',es:'desde',fr:'depuis',de:'seit',ro:'de la',it:'dalle',pt:'desde'})+' '+hm(r.from)+'</span></div>';
-    h+='<div class="sw-time'+(paused?' paused':'')+'">'+clock(ms)+'</div>';
-    if(paused)h+='<div class="sw-state">'+L({nl:'Gepauzeerd',en:'Paused',es:'En pausa',fr:'En pause',de:'Pausiert',ro:'În pauză',it:'In pausa',pt:'Pausado'})+'</div>';
-    if(long)h+='<div class="sw-warn">'+L({nl:'Loopt al lang – vergeten te stoppen? Bij Stop kun je de uren nog aanpassen.',en:'Running for a long time – forgot to stop? You can still adjust the hours after Stop.',es:'Lleva mucho tiempo – ¿olvidaste parar? Al detener aún puedes ajustar las horas.',fr:'Tourne depuis longtemps – oublié d\'arrêter ? Après Arrêter, vous pouvez corriger les heures.',de:'Läuft schon lange – vergessen zu stoppen? Nach Stopp kannst du die Stunden noch anpassen.',ro:'Rulează de mult – ai uitat să oprești? După Stop poți ajusta orele.',it:'In corso da molto – dimenticato di fermare? Dopo Stop puoi ancora correggere le ore.',pt:'Rodando há muito tempo – esqueceu de parar? Após Parar ainda pode ajustar as horas.'})+'</div>';
-    if(switchOpen){
-      h+='<div class="sw-sub">'+L({nl:'Wisselen naar',en:'Switch to',es:'Cambiar a',fr:'Passer à',de:'Wechseln zu',ro:'Schimbă la',it:'Passa a',pt:'Mudar para'})+'</div>';
-      h+='<div class="sw-row">'+catSelect('','')+'<button class="sw-start" onclick="swSwitch(this)">'+L({nl:'Wissel',en:'Switch',es:'Cambiar',fr:'Changer',de:'Wechseln',ro:'Schimbă',it:'Cambia',pt:'Mudar'})+'</button></div>';
-      h+='<button class="sw-link" onclick="swSwitchToggle()">'+L({nl:'Annuleren',en:'Cancel',es:'Cancelar',fr:'Annuler',de:'Abbrechen',ro:'Anulează',it:'Annulla',pt:'Cancelar'})+'</button>';
-    }else{
-      h+='<div class="sw-btns">';
-      h+='<button class="btn" onclick="'+(paused?'swResume()':'swPause()')+'">'+(paused?L({nl:'Doorgaan',en:'Resume',es:'Reanudar',fr:'Reprendre',de:'Weiter',ro:'Continuă',it:'Riprendi',pt:'Retomar'}):L({nl:'Pauze',en:'Pause',es:'Pausa',fr:'Pause',de:'Pause',ro:'Pauză',it:'Pausa',pt:'Pausa'}))+'</button>';
-      h+='<button class="btn" onclick="swSwitchToggle()">'+L({nl:'Wisselen',en:'Switch',es:'Cambiar',fr:'Changer',de:'Wechseln',ro:'Schimbă',it:'Cambia',pt:'Mudar'})+'</button>';
-      h+='<button class="btn primary" onclick="swStop()">'+L({nl:'Stop',en:'Stop',es:'Detener',fr:'Arrêter',de:'Stopp',ro:'Stop',it:'Ferma',pt:'Parar'})+'</button>';
-      h+='</div>';
-    }
+    small=esc(catLbl(r.cat))+' · '+L({nl:'sinds',en:'since',es:'desde',fr:'depuis',de:'seit',ro:'de la',it:'dalle',pt:'desde'})+' '+hm(r.from);
+    big=clock(elapsed(r));
+    act=paused?L({nl:'Doorgaan',en:'Resume',es:'Reanudar',fr:'Reprendre',de:'Weiter',ro:'Continuă',it:'Riprendi',pt:'Retomar'}):'<i class="sw-sq"></i>'+L({nl:'Stop',en:'Stop',es:'Detener',fr:'Arrêter',de:'Stopp',ro:'Stop',it:'Ferma',pt:'Parar'});
   }
+  h+='<div class="sw-dial sw-s-'+state+'">'+dial(s,r)+'<button type="button" class="sw-core" onclick="swMain(this)"><small>'+small+'</small><b class="sw-time'+(paused?' paused':'')+'">'+big+'</b><span>'+act+'</span></button></div>';
+  h+='<div class="sw-pick sw-row">'+catSelect('',sel).replace('<select class="sw-sel"','<select class="sw-sel sw-catsel" onchange="swPick(this)"')+(r?'':personSelect())+'</div>';
+  if(r){
+    var long=elapsed(r)>4*3600000||ymd(r.from)!==ymd(now());
+    if(long)h+='<div class="sw-warn">'+L({nl:'Loopt al lang – vergeten te stoppen? Bij Stop kun je de uren nog aanpassen.',en:'Running for a long time – forgot to stop? You can still adjust the hours after Stop.',es:'Lleva mucho tiempo – ¿olvidaste detenerlo? Puedes ajustar las horas después de Detener.',fr:'En cours depuis longtemps – oublié d\'arrêter ? Vous pourrez encore ajuster les heures après Arrêter.',de:'Läuft schon lange – Stopp vergessen? Nach Stopp kannst du die Stunden noch anpassen.',ro:'Rulează de mult – ai uitat să oprești? Poți ajusta orele după Stop.',it:'In corso da molto – dimenticato di fermare? Puoi ancora modificare le ore dopo Ferma.',pt:'A correr há muito tempo – esqueceu-se de parar? Pode ainda ajustar as horas depois de Parar.'})+'</div>';
+    h+='<div class="sw-hint" style="text-align:center;margin-top:6px">'+L({nl:'Andere activiteit kiezen = wisselen',en:'Choosing another activity = switch',es:'Elegir otra actividad = cambiar',fr:'Choisir une autre activité = changer',de:'Andere Aktivität wählen = wechseln',ro:'Alegerea altei activități = schimbare',it:'Scegliere un\'altra attività = cambiare',pt:'Escolher outra atividade = mudar'})+(paused?'':' · <a href="#" onclick="swPause();return false" class="sw-link2">'+L({nl:'Pauze',en:'Pause',es:'Pausa',fr:'Pause',de:'Pause',ro:'Pauză',it:'Pausa',pt:'Pausa'})+'</a>')+'</div>';
+  }
+  var tot=todayMs()+(r?elapsed(r):0),tg=dayTarget();
+  h+='<div class="sw-goal"><span>'+L({nl:'Vandaag',en:'Today',es:'Hoy',fr:'Aujourd\'hui',de:'Heute',ro:'Astăzi',it:'Oggi',pt:'Hoje'})+' <b>'+dur(tot)+'</b></span><span>'+L({nl:'doel',en:'goal',es:'meta',fr:'objectif',de:'Ziel',ro:'țintă',it:'obiettivo',pt:'meta'})+' '+dur(tg)+'</span></div>';
   if(s.pending.length){
     h+='<div class="sw-sub">'+L({nl:'Nog in te vullen',en:'Still to complete',es:'Por completar',fr:'À compléter',de:'Noch eintragen',ro:'De completat',it:'Da completare',pt:'Por completar'})+'</div>';
     h+=s.pending.map(function(p){
@@ -46578,6 +46596,22 @@ function panel(){
   }
   return h;
 }
+// One big button like in the Praxiszeit app: idle = start, running = stop, paused = resume.
+window.swMain=function(btn){
+  var s=swGet();
+  if(!s.run){window.swStart(btn);return;}
+  if(s.run.pauseFrom){window.swResume();return;}
+  window.swStop();
+};
+// Choosing another activity while running switches at once (the finished block waits under "Still to complete").
+window.swPick=function(sel){
+  var cat=sel.value,s=swGet(),t=now();
+  if(!s.run){s.last=cat;swPut(s);refresh();return;}
+  if(s.run.cat===cat)return;
+  var cid=s.run.cid||'';
+  finishRun(s,t);
+  s.run={cat:cat,from:t,paused:0,pauseFrom:null,cid:''};s.last=cat;swPut(s);switchOpen=false;refresh();
+};
 window.swCard=function(){return '<div class="card sw-card" id="sw-card">'+panel()+'</div>';};
 
 function refresh(){
@@ -46595,8 +46629,9 @@ function finishRun(s,t){
   return p;
 }
 window.swStart=function(btn){
-  var sel=btn&&btn.parentNode?btn.parentNode.querySelector('select'):document.getElementById('sw-cat');var cat=sel?sel.value:'';if(!cat)return;
-  var pe=btn&&btn.parentNode?btn.parentNode.querySelector('.sw-person'):null;
+  var box=btn&&btn.closest?btn.closest('#sw-card,#sw-sheet-body'):document;if(!box)box=document;
+  var sel=box.querySelector('select.sw-catsel');var cat=sel?sel.value:'';if(!cat)return;
+  var pe=box.querySelector('.sw-person');
   var s=swGet();s.run={cat:cat,from:now(),paused:0,pauseFrom:null,cid:pe?pe.value:''};s.last=cat;swPut(s);switchOpen=false;refresh();
 };
 window.swPause=function(){var s=swGet();if(s.run&&!s.run.pauseFrom){s.run.pauseFrom=now();swPut(s);}refresh();};
@@ -46713,6 +46748,8 @@ setInterval(function(){
   var t=clock(elapsed(s.run));
   document.querySelectorAll('.sw-time').forEach(function(a){a.textContent=t;});
   var b=document.getElementById('sw-pill-time');if(b)b.textContent=t;
+  var ms=elapsed(s.run);
+  document.querySelectorAll('.sw-runarc').forEach(function(a){var C=parseFloat(a.getAttribute('data-c')),ac=parseFloat(a.getAttribute('data-acc')),tg=parseFloat(a.getAttribute('data-t'));var len=Math.max(0,Math.min(ms/tg*C,C-ac));a.setAttribute('stroke-dasharray',len.toFixed(1)+' 999');});
 },1000);
 document.addEventListener('visibilitychange',function(){if(!document.hidden)refresh();});
 setTimeout(function(){try{var _cs=(typeof currentScreen!=='undefined'?currentScreen:'');if(_cs==='home'&&!document.getElementById('sw-card')&&typeof renderHome==='function')renderHome();if(_cs==='vandaag'&&typeof renderVandaag==='function')renderVandaag();}catch(e){}pill();},0);
@@ -46732,13 +46769,13 @@ st.textContent=
 +'.vd-title{font-size:20px;font-weight:800;color:var(--text)}.vd-date{font-size:12px;color:var(--text3);text-transform:capitalize}'
 +'.vd-sec{font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.04em;margin:4px 2px 6px;display:flex;justify-content:space-between}'
 +'.vd-empty{padding:14px 0;text-align:center;color:var(--text3);font-size:13px}'
-+'.vd-left .sw-time{font-size:56px}'
 +'.vd-left .sw-card{padding:18px 16px}'
 +'.vd-tiles{display:grid;gap:10px;grid-template-columns:1fr}'
 +'.vd-tile{display:flex;align-items:center;gap:14px;padding:16px;border-radius:var(--r,14px);background:var(--surface);border:1px solid var(--border);cursor:pointer;text-align:left;font:inherit;color:var(--text);width:100%}'
 +'.vd-tile b{display:block;font-size:15px}.vd-tile small{display:block;color:var(--text3);font-size:12px;margin-top:2px}'
 +'.vd-tile .vd-ic{width:40px;height:40px;border-radius:12px;background:var(--brand-light);color:var(--brand);display:flex;align-items:center;justify-content:center;flex-shrink:0}'
 +'@media(min-width:900px){.sw-person{display:block!important}.vd-wrap{grid-template-columns:minmax(340px,440px) 1fr;align-items:start}.vd-head{grid-column:1/-1}.vd-tiles{grid-template-columns:1fr 1fr}}';
+st.textContent+='\n/* ===== stopwatch dial (same idea as the Praxiszeit app) ===== */\n.sw-dial{position:relative;width:min(100%,260px);aspect-ratio:1;margin:6px auto 10px}\n.sw-dialsvg{width:100%;height:100%;display:block}\n.sw-dialsvg circle{fill:none;stroke-width:14}\n.sw-dialsvg .sw-trk{stroke:var(--border)}\n.sw-dialsvg .sw-seg{stroke-linecap:butt;opacity:.95}\n.sw-dialsvg .sw-runarc.p{opacity:.45}\n.sw-core{position:absolute;inset:17%;border-radius:50%;border:none;background:var(--surface);box-shadow:0 2px 10px rgba(0,0,0,.12);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;font:inherit;color:var(--text);padding:6px}\n.sw-s-new .sw-core{background:linear-gradient(135deg,var(--brand),#3E8E85);color:#fff}\n.sw-s-working .sw-core{background:var(--surface)}\n.sw-core small{font-size:11px;color:inherit;opacity:.8;line-height:1.2;text-align:center;max-width:92%}\n.sw-core b.sw-time{font-size:34px;margin:0;line-height:1.1}\n.sw-s-new .sw-core b.sw-time{color:#fff}\n.sw-core span{font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px;min-height:16px}\n.sw-sq{width:10px;height:10px;background:var(--brand);border-radius:2px;display:inline-block}\n.sw-pick{margin-top:2px}\n.sw-goal{display:flex;justify-content:space-between;font-size:12px;color:var(--text3);margin:10px 2px 0}\n.sw-goal b{color:var(--text)}\n.sw-link2{color:var(--brand);font-weight:700;text-decoration:none}\n';
 document.head.appendChild(st);
 
 function today(){try{return ymdLocal();}catch(e){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}}
