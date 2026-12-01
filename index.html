@@ -46672,7 +46672,7 @@ function dial(s,r){
     o+='<circle class="sw-seg sw-runarc'+(r.pauseFrom?' p':'')+'" data-acc="'+acc.toFixed(1)+'" data-c="'+C.toFixed(1)+'" data-t="'+target+'" cx="100" cy="100" r="'+R+'" stroke="'+aardCol(r.cat)+'" stroke-dasharray="'+Math.max(0,len2).toFixed(1)+' 999" stroke-dashoffset="'+(-acc).toFixed(1)+'" transform="rotate(-90 100 100)"/>';
   }
   var over=todayMs()+(r?elapsed(r):0)-target;
-  if(over>=300000){var R2=106,C2=2*Math.PI*R2,l2=Math.min(over/target,1)*C2;o+='<circle class="sw-over-arc" cx="100" cy="100" r="'+R2+'" stroke-dasharray="'+l2.toFixed(1)+' 999" transform="rotate(-90 100 100)"/>';}
+  if(over>=300000){var R2=103.5,C2=2*Math.PI*R2,l2=Math.min(over/target,1)*C2;o+='<circle class="sw-over-arc" cx="100" cy="100" r="'+R2+'" stroke-dasharray="'+l2.toFixed(1)+' 999" transform="rotate(-90 100 100)"/>';}
   return '<svg class="sw-dialsvg" viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="swg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--brand-dark)"/><stop offset=".55" stop-color="var(--brand)"/><stop offset="1" stop-color="var(--brand-mid)"/></linearGradient></defs>'+o+'</svg>';
 }
 function panel(){
