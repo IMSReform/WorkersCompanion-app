@@ -1871,30 +1871,45 @@ function hideBootSplash(){
         </div>
       </div>
 
-      <div class="settings-item">
-        <div class="settings-item-header" onclick="toggleSettingsItem(this)">
-          <span class="acc-title"><span class="acc-icon"><svg><use href="#ico-bell"/></svg></span><span data-i18n="reminder_card">Herinnering</span></span><span class="acc-chevron">⌄</span>
+      <div class="settings-item" id="settings-item-ai">
+        <div class="settings-item-header" onclick="toggleSettingsItem(this);updateAiKeyStatus()">
+          <span class="acc-title"><span class="acc-icon"><svg><use href="#ico-sparkle"/></svg></span><span id="ai-settings-title"></span></span><span class="acc-chevron">⌄</span>
         </div>
         <div class="settings-item-body">
-        <div class="toggle-row">
-          <div><div class="toggle-label" data-i18n="reminder_on_lbl">Herinneringen inschakelen</div><div class="toggle-sub" data-i18n="reminder_sub">Vraagt periodiek wat je gedaan hebt</div></div>
-          <label class="toggle"><input type="checkbox" id="setting-reminder-on" onchange="saveSettings()"><span class="toggle-slider"></span></label>
+        <div id="ai-settings-intro" style="font-size:12px;color:var(--text3);margin-bottom:10px;line-height:1.4"></div>
+        <!-- #1278: master on/off switch for every AI feature in the app (Daily
+             Verse commentary, AI Bible study generator, "Stuur een bericht"
+             card). Filled by renderAiEnabledToggle(), a sibling to
+             updateAiKeyStatus() following the exact same static-HTML-shell +
+             JS-fill pattern. Dims/disables the provider/key config below it
+             when off, since there's nothing to configure while AI itself is
+             switched off. -->
+        <div id="ai-enabled-toggle-wrap" style="margin-bottom:12px"></div>
+        <div id="ai-config-section">
+        <div style="display:flex;gap:6px;margin-bottom:10px" id="ai-provider-btns">
+          <button type="button" class="btn sm ai-prov-btn" data-prov="openai" onclick="selectAiProvider('openai')" style="flex:1">ChatGPT</button>
+          <button type="button" class="btn sm ai-prov-btn" data-prov="gemini" onclick="selectAiProvider('gemini')" style="flex:1">Gemini</button>
         </div>
-        <span class="form-label" data-i18n="interval_lbl">Interval</span>
-        <div id="setting-interval-wrap"></div>
-        <span class="form-label" data-i18n="reminder_text_lbl" data-i18n="reminder_text_lbl">Herinneringstekst</span>
-        <div id="setting-reminder-text-wrap"></div>
-        <button class="btn sm" style="margin-top:10px" onclick="testReminder()" data-i18n="test_reminder" data-i18n="test_reminder">Herinnering testen</button>
-        <div id="timer-countdown" style="margin-top:8px;font-size:12px;color:var(--text3)"></div>
+        <div style="display:flex;gap:6px;margin-bottom:6px">
+          <input id="ai-key-input" type="password" placeholder="sk-ant-api03-..." style="flex:1;min-width:0;padding:9px 10px;border:1px solid var(--border2);border-radius:8px;font-size:12px;font-family:monospace;color:var(--text);background:var(--surface2)">
+          <button type="button" class="btn sm primary" onclick="saveAiProviderKey()" id="ai-save-btn"></button>
+        </div>
+        <div id="ai-key-status" style="font-size:11px;margin-bottom:4px"></div>
+        <div id="ai-key-hint" style="font-size:11px;color:var(--text3)"></div>
+        </div>
+        </div>
+      </div>
+
+      <div class="settings-item" id="settings-item-gpdisplay">
+        <div class="settings-item-header" onclick="toggleSettingsItem(this)">
+          <span class="acc-title"><span class="acc-icon"><svg><use href="#ico-calendar"/></svg></span><span id="gp-display-title"></span></span><span class="acc-chevron">⌄</span>
+        </div>
+        <div class="settings-item-body">
+        <div id="setting-gpdisplay-wrap"></div>
         </div>
       </div>
 
     </div>
-
-    <!-- Rebuilt entirely via renderTipsSettingsSection() (called from
-         applySettings) using tMap() rather than data-i18n, so it doesn't
-         need matching TRANSLATIONS keys added for all 10 languages. -->
-    <div class="settings-box"><div id="settings-tips-wrap"></div></div>
 
     <div class="settings-section-title" data-i18n="settings_group_profile">Mijn profiel</div>
     <div class="settings-box">
@@ -1938,15 +1953,6 @@ function hideBootSplash(){
         </div>
       </div>
 
-      <!-- #1305 Field vs Union org-level hour split: German workers have to
-           report hours separately to the "Vereinigung" (Field) AND the
-           "Union" above it; some South American unions made up of several
-           fields will want the same split. Off by default (orgStructureMode
-           ''), so this accordion item only ever changes what the rest of the
-           app shows once a worker/admin in a country that needs it actually
-           turns it on here - everyone else never sees anything new. Built
-           dynamically via buildOrgSplitSettings() (see its own comment),
-           same pattern as the Soort werk item just above. -->
       <div class="settings-item" id="settings-item-orgsplit">
         <div class="settings-item-header" onclick="toggleSettingsItem(this)">
           <span class="acc-title"><span class="acc-icon"><svg><use href="#ico-database"/></svg></span><span id="lbl-orgsplit-card">Field / Union</span></span><span class="acc-chevron">⌄</span>
@@ -2021,7 +2027,74 @@ function hideBootSplash(){
         </div>
       </div>
 
+      <div class="settings-item">
+        <div class="settings-item-header" onclick="toggleSettingsItem(this)">
+          <span class="acc-title"><span class="acc-icon"><svg><use href="#ico-check"/></svg></span><span data-i18n="approval_card">Goedkeuring</span></span><span class="acc-chevron">⌄</span>
+        </div>
+        <div class="settings-item-body">
+        <div style="font-size:13px;color:var(--text3);margin-bottom:12px" data-i18n="approval_hint">Geen code meer nodig — importeer het antwoordbestand van je voorzitter hieronder en het wordt automatisch toegepast.</div>
+
+        <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--text3);margin-bottom:6px" data-i18n="approval_as_worker_title">Als medewerker: antwoord verwerken</div>
+        <div style="font-size:12px;color:var(--text3);margin-bottom:8px" data-i18n="approval_as_worker_hint">Importeer het antwoord-bestand dat je terugkreeg van je leider.</div>
+        <label for="approval-response-file" class="btn full" style="display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer">
+          <svg width="14" height="14"><use href="#ico-import"/></svg><span data-i18n="approval_import_response_btn">Antwoord importeren</span>
+        </label>
+        <input type="file" id="approval-response-file" accept=".json" style="position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;z-index:-1" onchange="handleApprovalResponseFile(event)">
+        <div id="approval-import-result" style="margin-top:10px"></div>
+        </div>
+      </div>
+
+      <div class="settings-item">
+        <div class="settings-item-header" onclick="toggleSettingsItem(this)">
+          <span class="acc-title"><span class="acc-icon"><svg><use href="#ico-tag"/></svg></span><span data-i18n="cat_manage">Categorieën beheren</span></span><span class="acc-chevron">⌄</span>
+        </div>
+        <div class="settings-item-body">
+        <div id="cat-settings-list" style="margin-bottom:12px"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <input type="text" id="new-cat-label" placeholder="Voeg nieuwe categorie toe..." style="flex:1;min-width:120px">
+          <select id="new-cat-aard">
+            <option value="">Kies categorie...</option>
+            <option value="Organisatie">Organisatie</option>
+            <option value="Bijbelstudie">Bijbelstudie</option>
+            <option value="Evangelisatie">Evangelisatie</option>
+            <option value="Gemeentebediening">Gemeentebediening</option>
+            <option value="Commissie">Commissie</option>
+            <option value="Overig">Overig</option>
+          </select>
+          <button class="btn primary sm" onclick="addCategory()" data-i18n="cat_add">+ Voeg toe</button>
+        </div>
+        </div>
+      </div>
+
     </div>
+
+    <div class="settings-section-title" data-i18n="settings_group_reminders">Herinneringen en tips</div>
+    <div class="settings-box">
+
+      <div class="settings-item">
+        <div class="settings-item-header" onclick="toggleSettingsItem(this)">
+          <span class="acc-title"><span class="acc-icon"><svg><use href="#ico-bell"/></svg></span><span data-i18n="reminder_card">Herinnering</span></span><span class="acc-chevron">⌄</span>
+        </div>
+        <div class="settings-item-body">
+        <div class="toggle-row">
+          <div><div class="toggle-label" data-i18n="reminder_on_lbl">Herinneringen inschakelen</div><div class="toggle-sub" data-i18n="reminder_sub">Vraagt periodiek wat je gedaan hebt</div></div>
+          <label class="toggle"><input type="checkbox" id="setting-reminder-on" onchange="saveSettings()"><span class="toggle-slider"></span></label>
+        </div>
+        <span class="form-label" data-i18n="interval_lbl">Interval</span>
+        <div id="setting-interval-wrap"></div>
+        <span class="form-label" data-i18n="reminder_text_lbl" data-i18n="reminder_text_lbl">Herinneringstekst</span>
+        <div id="setting-reminder-text-wrap"></div>
+        <button class="btn sm" style="margin-top:10px" onclick="testReminder()" data-i18n="test_reminder" data-i18n="test_reminder">Herinnering testen</button>
+        <div id="timer-countdown" style="margin-top:8px;font-size:12px;color:var(--text3)"></div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Rebuilt entirely via renderTipsSettingsSection() (called from
+         applySettings) using tMap() rather than data-i18n, so it doesn't
+         need matching TRANSLATIONS keys added for all 10 languages. -->
+    <div class="settings-box"><div id="settings-tips-wrap"></div></div>
 
     <div class="settings-section-title" data-i18n="settings_group_data">Gegevensbeheer</div>
     <div class="settings-box">
@@ -2062,15 +2135,6 @@ function hideBootSplash(){
           <button class="btn full" onclick="loadDemoData()" style="background:transparent;color:var(--text2);border-color:var(--border2);font-weight:500" data-i18n="demo_data">Laad Demo Gegevens</button>
           <button class="btn full" onclick="confirmClear()" style="margin-top:8px;background:transparent;color:var(--red);border-color:var(--border2)" data-i18n="clear_data">Alle gegevens wissen</button>
         </div>
-        </div>
-      </div>
-
-      <div class="settings-item" id="settings-item-gpdisplay">
-        <div class="settings-item-header" onclick="toggleSettingsItem(this)">
-          <span class="acc-title"><span class="acc-icon"><svg><use href="#ico-calendar"/></svg></span><span id="gp-display-title"></span></span><span class="acc-chevron">⌄</span>
-        </div>
-        <div class="settings-item-body">
-        <div id="setting-gpdisplay-wrap"></div>
         </div>
       </div>
 
@@ -2147,80 +2211,8 @@ function hideBootSplash(){
         </div>
       </div>
 
-      <!-- AI Features (#1231-1237): "bring your own key" AI connection, ported
-           from the Reformation Study Bible app's own Settings section. Filled
-           in by updateAiKeyStatus() (see the AI PROVIDER ABSTRACTION block),
-           not data-i18n/TRANSLATIONS, same as the rest of the recent
-           tMap()-based features. -->
-      <div class="settings-item" id="settings-item-ai">
-        <div class="settings-item-header" onclick="toggleSettingsItem(this);updateAiKeyStatus()">
-          <span class="acc-title"><span class="acc-icon"><svg><use href="#ico-sparkle"/></svg></span><span id="ai-settings-title"></span></span><span class="acc-chevron">⌄</span>
-        </div>
-        <div class="settings-item-body">
-        <div id="ai-settings-intro" style="font-size:12px;color:var(--text3);margin-bottom:10px;line-height:1.4"></div>
-        <!-- #1278: master on/off switch for every AI feature in the app (Daily
-             Verse commentary, AI Bible study generator, "Stuur een bericht"
-             card). Filled by renderAiEnabledToggle(), a sibling to
-             updateAiKeyStatus() following the exact same static-HTML-shell +
-             JS-fill pattern. Dims/disables the provider/key config below it
-             when off, since there's nothing to configure while AI itself is
-             switched off. -->
-        <div id="ai-enabled-toggle-wrap" style="margin-bottom:12px"></div>
-        <div id="ai-config-section">
-        <div style="display:flex;gap:6px;margin-bottom:10px" id="ai-provider-btns">
-          <button type="button" class="btn sm ai-prov-btn" data-prov="openai" onclick="selectAiProvider('openai')" style="flex:1">ChatGPT</button>
-          <button type="button" class="btn sm ai-prov-btn" data-prov="gemini" onclick="selectAiProvider('gemini')" style="flex:1">Gemini</button>
-        </div>
-        <div style="display:flex;gap:6px;margin-bottom:6px">
-          <input id="ai-key-input" type="password" placeholder="sk-ant-api03-..." style="flex:1;min-width:0;padding:9px 10px;border:1px solid var(--border2);border-radius:8px;font-size:12px;font-family:monospace;color:var(--text);background:var(--surface2)">
-          <button type="button" class="btn sm primary" onclick="saveAiProviderKey()" id="ai-save-btn"></button>
-        </div>
-        <div id="ai-key-status" style="font-size:11px;margin-bottom:4px"></div>
-        <div id="ai-key-hint" style="font-size:11px;color:var(--text3)"></div>
-        </div>
-        </div>
-      </div>
-
-      <div class="settings-item">
-        <div class="settings-item-header" onclick="toggleSettingsItem(this)">
-          <span class="acc-title"><span class="acc-icon"><svg><use href="#ico-check"/></svg></span><span data-i18n="approval_card">Goedkeuring</span></span><span class="acc-chevron">⌄</span>
-        </div>
-        <div class="settings-item-body">
-        <div style="font-size:13px;color:var(--text3);margin-bottom:12px" data-i18n="approval_hint">Geen code meer nodig — importeer het antwoordbestand van je voorzitter hieronder en het wordt automatisch toegepast.</div>
-
-        <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--text3);margin-bottom:6px" data-i18n="approval_as_worker_title">Als medewerker: antwoord verwerken</div>
-        <div style="font-size:12px;color:var(--text3);margin-bottom:8px" data-i18n="approval_as_worker_hint">Importeer het antwoord-bestand dat je terugkreeg van je leider.</div>
-        <label for="approval-response-file" class="btn full" style="display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer">
-          <svg width="14" height="14"><use href="#ico-import"/></svg><span data-i18n="approval_import_response_btn">Antwoord importeren</span>
-        </label>
-        <input type="file" id="approval-response-file" accept=".json" style="position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;z-index:-1" onchange="handleApprovalResponseFile(event)">
-        <div id="approval-import-result" style="margin-top:10px"></div>
-        </div>
-      </div>
-
-      <div class="settings-item">
-        <div class="settings-item-header" onclick="toggleSettingsItem(this)">
-          <span class="acc-title"><span class="acc-icon"><svg><use href="#ico-tag"/></svg></span><span data-i18n="cat_manage">Categorieën beheren</span></span><span class="acc-chevron">⌄</span>
-        </div>
-        <div class="settings-item-body">
-        <div id="cat-settings-list" style="margin-bottom:12px"></div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <input type="text" id="new-cat-label" placeholder="Voeg nieuwe categorie toe..." style="flex:1;min-width:120px">
-          <select id="new-cat-aard">
-            <option value="">Kies categorie...</option>
-            <option value="Organisatie">Organisatie</option>
-            <option value="Bijbelstudie">Bijbelstudie</option>
-            <option value="Evangelisatie">Evangelisatie</option>
-            <option value="Gemeentebediening">Gemeentebediening</option>
-            <option value="Commissie">Commissie</option>
-            <option value="Overig">Overig</option>
-          </select>
-          <button class="btn primary sm" onclick="addCategory()" data-i18n="cat_add">+ Voeg toe</button>
-        </div>
-        </div>
-      </div>
-
     </div>
+
     <div class="about-footer">
       <div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px" data-i18n="about_card">Over deze app</div>
       <div style="font-size:15px;font-weight:700;color:var(--brand);margin-bottom:6px" id="about-app-name">Workers Companion App</div>
@@ -6576,7 +6568,8 @@ const CHANGELOG=[
     {"type": "new", "nl": "Op grote schermen staat de stopwatch op Vandaag bovenaan in het midden, met Geregistreerd, Gepland en de komende 7 dagen eronder. De ronde knop heeft het verloop van de header in je themakleur, en bovenaan staat een korte uitleg.", "en": "On large screens the stopwatch on Today sits centred at the top, with Registered, Planned and the next 7 days below. The round button has the header gradient in your theme colour, and a short explanation sits on top.", "es": "En pantallas grandes el cronómetro de Hoy queda centrado arriba, con Registrado, Planificado y los próximos 7 días debajo. El botón redondo tiene el degradado del encabezado en tu color de tema, y arriba hay una breve explicación.", "fr": "Sur grand écran, le chronomètre d'Aujourd'hui est centré en haut, avec Enregistré, Planifié et les 7 prochains jours en dessous. Le bouton rond a le dégradé de l'en-tête dans la couleur de votre thème, avec une courte explication au-dessus.", "de": "Auf großen Bildschirmen steht die Stoppuhr auf Heute oben in der Mitte, darunter Erfasst, Geplant und die nächsten 7 Tage. Der runde Knopf hat den Verlauf der Kopfzeile in deiner Themenfarbe, darüber steht eine kurze Erklärung.", "ro": "Pe ecrane mari, cronometrul de pe Astăzi stă centrat sus, cu Înregistrat, Planificat și următoarele 7 zile dedesubt. Butonul rotund are degradeul antetului în culoarea temei tale, iar deasupra apare o scurtă explicație.", "it": "Sugli schermi grandi il cronometro di Oggi sta centrato in alto, con Registrato, Pianificato e i prossimi 7 giorni sotto. Il pulsante rotondo ha il gradiente dell'intestazione nel colore del tema, con una breve spiegazione sopra.", "pt": "Em ecrãs grandes, o cronómetro de Hoje fica centrado no topo, com Registado, Planeado e os próximos 7 dias por baixo. O botão redondo tem o gradiente do cabeçalho na cor do tema, e no topo há uma breve explicação."},
     {"type": "new", "nl": "De gebedslijst staat nu onder Meer. Het kleine stopwatch-rondje is doorzichtiger en pulseert zacht als hij loopt.", "en": "The prayer list is now under More. The small stopwatch circle is more transparent and pulses softly while running.", "es": "La lista de oración ahora está en Más. El pequeño círculo del cronómetro es más transparente y pulsa suavemente mientras corre.", "fr": "La liste de prière est maintenant sous Plus. Le petit rond du chronomètre est plus transparent et pulse doucement quand il tourne.", "de": "Die Gebetsliste befindet sich jetzt unter Mehr. Der kleine Stoppuhr-Kreis ist durchsichtiger und pulsiert sanft, während er läuft.", "ro": "Lista de rugăciune este acum la Mai mult. Cercul mic al cronometrului este mai transparent și pulsează ușor cât timp merge.", "it": "L'elenco di preghiera è ora sotto Altro. Il piccolo cerchio del cronometro è più trasparente e pulsa dolcemente mentre è in funzione.", "pt": "A lista de oração está agora em Mais. O pequeno círculo do cronómetro está mais transparente e pulsa suavemente enquanto corre."},
     {"type": "fix", "nl": "Uren, kosten en tarieven nemen nu ook een komma aan (1,5), ongeacht de taal van je browser. Voorheen werd 1,5 niet geaccepteerd en kon er per ongeluk 15 uren van komen.", "en": "Hours, costs and rates now also accept a comma (1,5), whatever your browser language. Before, 1,5 was not accepted and could accidentally become 15 hours.", "es": "Horas, costes y tarifas ahora también aceptan la coma (1,5), sea cual sea el idioma del navegador. Antes 1,5 no se aceptaba y podía convertirse por error en 15 horas.", "fr": "Les heures, coûts et tarifs acceptent désormais aussi la virgule (1,5), quelle que soit la langue du navigateur. Avant, 1,5 n'était pas accepté et pouvait devenir 15 heures par erreur.", "de": "Stunden, Kosten und Sätze akzeptieren jetzt auch ein Komma (1,5), unabhängig von der Browsersprache. Zuvor wurde 1,5 nicht akzeptiert und konnte versehentlich zu 15 Stunden werden.", "ro": "Orele, costurile și tarifele acceptă acum și virgula (1,5), indiferent de limba browserului. Înainte, 1,5 nu era acceptat și putea deveni din greșeală 15 ore.", "it": "Ore, costi e tariffe accettano ora anche la virgola (1,5), qualunque sia la lingua del browser. Prima 1,5 non veniva accettato e poteva diventare per errore 15 ore.", "pt": "Horas, custos e tarifas aceitam agora também a vírgula (1,5), seja qual for o idioma do navegador. Antes, 1,5 não era aceite e podia tornar-se por engano 15 horas."},
-    {"type": "new", "nl": "Stopwatch: boven je dagdoel blijft de ring vol en staat er een klein label (bijv. +7,75u) in het midden.", "en": "Stopwatch: above your daily goal the ring stays full and a small label (e.g. +7.75h) appears in the centre.", "es": "Cronómetro: por encima de tu meta diaria el anillo queda lleno y aparece una pequeña etiqueta (p. ej. +7,75h) en el centro.", "fr": "Chronomètre : au-dessus de votre objectif quotidien, l'anneau reste plein et une petite étiquette (p. ex. +7,75 h) apparaît au centre.", "de": "Stoppuhr: Über dem Tagesziel bleibt der Ring voll, und in der Mitte erscheint ein kleines Label (z. B. +7,75 Std.).", "ro": "Cronometru: peste ținta zilnică, inelul rămâne plin și apare o mică etichetă (ex. +7,75h) în centru.", "it": "Cronometro: oltre l'obiettivo giornaliero l'anello resta pieno e al centro compare una piccola etichetta (es. +7,75h).", "pt": "Cronómetro: acima da meta diária o anel fica cheio e aparece uma pequena etiqueta (p. ex. +7,75h) ao centro."}
+    {"type": "new", "nl": "Stopwatch: boven je dagdoel blijft de ring vol en staat er een klein label (bijv. +7,75u) in het midden.", "en": "Stopwatch: above your daily goal the ring stays full and a small label (e.g. +7.75h) appears in the centre.", "es": "Cronómetro: por encima de tu meta diaria el anillo queda lleno y aparece una pequeña etiqueta (p. ej. +7,75h) en el centro.", "fr": "Chronomètre : au-dessus de votre objectif quotidien, l'anneau reste plein et une petite étiquette (p. ex. +7,75 h) apparaît au centre.", "de": "Stoppuhr: Über dem Tagesziel bleibt der Ring voll, und in der Mitte erscheint ein kleines Label (z. B. +7,75 Std.).", "ro": "Cronometru: peste ținta zilnică, inelul rămâne plin și apare o mică etichetă (ex. +7,75h) în centru.", "it": "Cronometro: oltre l'obiettivo giornaliero l'anello resta pieno e al centro compare una piccola etichetta (es. +7,75h).", "pt": "Cronómetro: acima da meta diária o anel fica cheio e aparece uma pequena etiqueta (p. ex. +7,75h) ao centro."},
+    {"type": "new", "nl": "Instellingen opnieuw ingedeeld: AI-functies en Kerkrooster-weergave staan nu bij App instellingen, Goedkeuring en Categorieën beheren bij Mijn profiel, Herinnering en Tips hebben een eigen sectie, en Gegevensbeheer bevat alleen nog gegevens, zoeken en herstellen, Google Drive en versleuteling.", "en": "Settings regrouped: AI features and church schedule display are now under App settings, Approval and Manage categories under My profile, Reminders and Tips have their own section, and Data management only holds data, search and restore, Google Drive and encryption.", "es": "Ajustes reorganizados: las funciones de IA y la vista del calendario de iglesia están en Configuración de la app, Aprobación y Gestionar categorías en Mi perfil, Recordatorios y Consejos tienen su propia sección, y Gestión de datos solo contiene datos, búsqueda y restauración, Google Drive y cifrado.", "fr": "Paramètres réorganisés : les fonctions IA et l'affichage du planning d'église sont dans Paramètres de l'app, Approbation et Gérer les catégories dans Mon profil, Rappels et Conseils ont leur propre section, et Gestion des données ne contient plus que données, recherche et restauration, Google Drive et chiffrement.", "de": "Einstellungen neu gegliedert: KI-Funktionen und Gemeindeplan-Anzeige stehen jetzt unter App-Einstellungen, Genehmigung und Kategorien verwalten unter Mein Profil, Erinnerungen und Tipps haben einen eigenen Bereich, und die Datenverwaltung enthält nur noch Daten, Suchen und Wiederherstellen, Google Drive und Verschlüsselung.", "ro": "Setări reorganizate: funcțiile AI și afișarea planificării bisericii sunt acum la Setări aplicație, Aprobarea și Gestionarea categoriilor la Profilul meu, Mementourile și Sfaturile au propria secțiune, iar Gestionarea datelor conține doar date, căutare și restaurare, Google Drive și criptare.", "it": "Impostazioni riorganizzate: le funzioni AI e la visualizzazione della pianificazione di chiesa sono ora in Impostazioni app, Approvazione e Gestisci categorie in Il mio profilo, Promemoria e Suggerimenti hanno una sezione propria, e Gestione dati contiene solo dati, ricerca e ripristino, Google Drive e crittografia.", "pt": "Definições reorganizadas: as funções de IA e a vista do planeamento da igreja estão agora em Configurações da app, Aprovação e Gerir categorias em O meu perfil, Lembretes e Dicas têm secção própria, e Gestão de dados contém apenas dados, pesquisa e restauro, Google Drive e encriptação."}
   ]}
 ];
 // One source of truth for versioning: the visible "vX.Y.Z" text and the
@@ -6972,7 +6965,7 @@ var TRANSLATIONS = {
     autofill_clear:'Wissen',
     autofill_banner_title:'Automatisch ingevuld',autofill_based_on:'Op basis van',autofill_prev_activities:'eerdere activiteiten',autofill_worktime:'werkduur',autofill_travel:'reistijd',
     lesson_suggestion_lbl:'Voorgestelde volgende les',lessons_done_lbl:'lessen gehad',
-    country_settings_card:'Land & Kosten',settings_group_app:'App instellingen',settings_group_profile:'Mijn profiel',settings_group_data:'Gegevensbeheer',calc_km_auto:'Km automatisch berekenen',calculating_km:'Berekenen...',
+    country_settings_card:'Land & Kosten',settings_group_app:'App instellingen',settings_group_profile:'Mijn profiel',settings_group_data:'Gegevensbeheer',settings_group_reminders:'Herinneringen en tips',calc_km_auto:'Km automatisch berekenen',calculating_km:'Berekenen...',
     plan_edit_title:'Activiteit bewerken',
     plan_new_title:'Activiteit plannen',repeat_lbl:'Herhalen',repeat_none:'Niet herhalen',repeat_weekly:'Elke week',repeat_biweekly:'Elke 2 weken',repeat_monthly:'Elke maand',repeat_count_lbl:'Aantal keer',
     quick_repeat_title:'Activiteit herhalen',quick_repeat_empty:'Nog geen eerdere activiteit om te herhalen — gebruik in plaats daarvan de wizard.',quick_repeat_based_on:'Op basis van',quick_contact_title:'Contact gehad',what_is_this:'Wat is dit?',quick_contact_explain:'Dit registreert een telefoon-/WhatsApp-contact met deze persoon. Wil je iets anders vastleggen (bijv. bezoek, studie)? Gebruik dan “Volledige invoer” hieronder.',quick_contact_full_toggle:'Volledige invoer (categorie, km)',
@@ -7329,7 +7322,7 @@ var TRANSLATIONS = {
     autofill_clear:'Clear',
     autofill_banner_title:'Auto-filled',autofill_based_on:'Based on',autofill_prev_activities:'previous activities',autofill_worktime:'work time',autofill_travel:'travel',
     lesson_suggestion_lbl:'Suggested next lesson',lessons_done_lbl:'lessons completed',
-    country_settings_card:'Country & Costs',settings_group_app:'App settings',settings_group_profile:'My profile',settings_group_data:'Data management',calc_km_auto:'Calculate km automatically',calculating_km:'Calculating...',
+    country_settings_card:'Country & Costs',settings_group_app:'App settings',settings_group_profile:'My profile',settings_group_data:'Data management',settings_group_reminders:'Reminders and tips',calc_km_auto:'Calculate km automatically',calculating_km:'Calculating...',
     plan_edit_title:'Edit activity',
     plan_new_title:'Plan activity',repeat_lbl:'Repeat',repeat_none:'Don\'t repeat',repeat_weekly:'Every week',repeat_biweekly:'Every 2 weeks',repeat_monthly:'Every month',repeat_count_lbl:'Number of times',
     quick_repeat_title:'Repeat activity',quick_repeat_empty:'No earlier activity to repeat yet — use the wizard instead.',quick_repeat_based_on:'Based on',quick_contact_title:'Contact made',hw_summary_title:'Home office & field work',hw_explain:'Home office = work with no travel (no km or travel time filled in). Field work = anything where you physically went somewhere: any entry with km or travel time logged. Division/GC work and Reis/vervoer (travel) always count as field work, even without km filled in.',hw_home_lbl:'Home office',hw_field_lbl:'Field work',what_is_this:'What is this?',quick_contact_explain:'This logs a phone/WhatsApp contact with this person. Want to record something else (e.g. a visit or study)? Use “Full entry” below.',quick_contact_full_toggle:'Full entry (category, km)',
@@ -7693,7 +7686,7 @@ var TRANSLATIONS = {
     autofill_clear:'Borrar',
     autofill_banner_title:'Autocompletado',autofill_based_on:'Basado en',autofill_prev_activities:'actividades anteriores',autofill_worktime:'tiempo de trabajo',autofill_travel:'viaje',
     lesson_suggestion_lbl:'Próxima lección sugerida',lessons_done_lbl:'lecciones completadas',
-    country_settings_card:'País y Costos',settings_group_app:'Configuración de la app',settings_group_profile:'Mi perfil',settings_group_data:'Gestión de datos',calc_km_auto:'Calcular km automáticamente',calculating_km:'Calculando...',
+    country_settings_card:'País y Costos',settings_group_app:'Configuración de la app',settings_group_profile:'Mi perfil',settings_group_data:'Gestión de datos',settings_group_reminders:'Recordatorios y consejos',calc_km_auto:'Calcular km automáticamente',calculating_km:'Calculando...',
     days_lbl:'d\u00edas',
     welcome_title:'Bienvenido al Asistente del Obrero',
     welcome_subtitle:'Más que un registro de horas: es tu agenda, tus informes, tus contactos y tu compañero de estudio bíblico, todo en un mismo lugar.',
@@ -8168,7 +8161,7 @@ var TRANSLATIONS = {
     autofill_clear:'Effacer',
     autofill_banner_title:'Auto-complété',autofill_based_on:'Basé sur',autofill_prev_activities:'activités précédentes',autofill_worktime:'temps de travail',autofill_travel:'voyage',
     lesson_suggestion_lbl:'Prochaine leçon suggérée',lessons_done_lbl:'leçons terminées',
-    country_settings_card:'Pays et Coûts',settings_group_app:"Paramètres de l'app",settings_group_profile:'Mon profil',settings_group_data:'Gestion des données',calc_km_auto:'Calculer km automatiquement',calculating_km:'Calcul en cours...',
+    country_settings_card:'Pays et Coûts',settings_group_app:"Paramètres de l'app",settings_group_profile:'Mon profil',settings_group_data:'Gestion des données',settings_group_reminders:'Rappels et conseils',calc_km_auto:'Calculer km automatiquement',calculating_km:'Calcul en cours...',
     my_address_lbl:"Mon adresse (pour km)",
     days_lbl:"jours",
     vacation_days_goal:"Jours de congé par an",
@@ -8294,7 +8287,7 @@ var TRANSLATIONS = {
     autofill_clear:'Löschen',
     autofill_banner_title:'Automatisch ausgefüllt',autofill_based_on:'Basierend auf',autofill_prev_activities:'vorherige Aktivitäten',autofill_worktime:'Arbeitszeit',autofill_travel:'Reise',
     lesson_suggestion_lbl:'Vorgeschlagene nächste Lektion',lessons_done_lbl:'Lektionen abgeschlossen',
-    country_settings_card:'Land & Kosten',settings_group_app:'App-Einstellungen',settings_group_profile:'Mein Profil',settings_group_data:'Datenverwaltung',calc_km_auto:'Km automatisch berechnen',calculating_km:'Berechnung...',
+    country_settings_card:'Land & Kosten',settings_group_app:'App-Einstellungen',settings_group_profile:'Mein Profil',settings_group_data:'Datenverwaltung',settings_group_reminders:'Erinnerungen und Tipps',calc_km_auto:'Km automatisch berechnen',calculating_km:'Berechnung...',
     my_address_lbl:'Meine Adresse (für km)',
     days_lbl:'Tage',
     vacation_days_goal:'Urlaubstage pro Jahr',
@@ -8446,7 +8439,7 @@ var TRANSLATIONS = {
     plan_followup:'Planificați următoarea vizită',next_visit:'Următoarea vizită',followup_note_ph:'ex. Sunați săptămâna viitoare',clear_followup:'Șterge',
     autofill_clear:'Șterge',autofill_based_on:'Bazat pe',autofill_prev_activities:'activități anterioare',autofill_worktime:'timp de lucru',autofill_travel:'călătorie',
     lesson_suggestion_lbl:'Lecția următoare sugerată',lessons_done_lbl:'lecții finalizate',
-    country_settings_card:'Țară și Costuri',settings_group_app:'Setări aplicație',settings_group_profile:'Profilul meu',settings_group_data:'Gestionarea datelor',calc_km_auto:'Calculați km automat',calculating_km:'Se calculează...',
+    country_settings_card:'Țară și Costuri',settings_group_app:'Setări aplicație',settings_group_profile:'Profilul meu',settings_group_data:'Gestionarea datelor',settings_group_reminders:'Mementouri și sfaturi',calc_km_auto:'Calculați km automat',calculating_km:'Se calculează...',
     my_address_lbl:'Adresa mea (pentru km)',
     days_lbl:'zile',
     vacation_days_goal:'Zile de concediu pe an',
@@ -8620,7 +8613,7 @@ var TRANSLATIONS = {
     plan_followup:'Pianifica prossima visita',next_visit:'Prossima visita',followup_note_ph:'es. Chiama la prossima settimana',clear_followup:'Cancella',
     autofill_clear:'Cancella',autofill_based_on:'Basato su',autofill_prev_activities:'attività precedenti',autofill_worktime:'tempo di lavoro',autofill_travel:'viaggio',
     lesson_suggestion_lbl:'Prossima lezione suggerita',lessons_done_lbl:'lezioni completate',
-    country_settings_card:'Paese e Costi',settings_group_app:'Impostazioni app',settings_group_profile:'Il mio profilo',settings_group_data:'Gestione dati',calc_km_auto:'Calcola km automaticamente',calculating_km:'Calcolo...',
+    country_settings_card:'Paese e Costi',settings_group_app:'Impostazioni app',settings_group_profile:'Il mio profilo',settings_group_data:'Gestione dati',settings_group_reminders:'Promemoria e suggerimenti',calc_km_auto:'Calcola km automaticamente',calculating_km:'Calcolo...',
     my_address_lbl:'Il mio indirizzo (per km)',
     days_lbl:'giorni',
     vacation_days_goal:'Giorni di ferie annui',
@@ -8751,7 +8744,7 @@ var TRANSLATIONS = {
     plan_followup:'Planejar próxima visita',next_visit:'Próxima visita',followup_note_ph:'ex. Ligar na próxima semana',clear_followup:'Limpar',
     autofill_clear:'Limpar',autofill_based_on:'Baseado em',autofill_prev_activities:'atividades anteriores',autofill_worktime:'tempo de trabalho',autofill_travel:'viagem',
     lesson_suggestion_lbl:'Próxima lição sugerida',lessons_done_lbl:'lições concluídas',
-    country_settings_card:'País e Custos',settings_group_app:'Configurações do app',settings_group_profile:'Meu perfil',settings_group_data:'Gerenciamento de dados',calc_km_auto:'Calcular km automaticamente',calculating_km:'Calculando...',
+    country_settings_card:'País e Custos',settings_group_app:'Configurações do app',settings_group_profile:'Meu perfil',settings_group_data:'Gerenciamento de dados',settings_group_reminders:'Lembretes e dicas',calc_km_auto:'Calcular km automaticamente',calculating_km:'Calculando...',
     my_address_lbl:'Meu endereço (para km)',
     days_lbl:'dias',
     vacation_days_goal:'Dias de férias por ano',
