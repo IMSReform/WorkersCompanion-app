@@ -1791,6 +1791,8 @@ function hideBootSplash(){
   </div>
 
   <!-- SETTINGS -->
+  <div class="screen" id="s-vandaag"></div>
+  <div class="screen" id="s-meer"></div>
   <div class="screen" id="s-proyectos"></div>
 
   <div class="screen" id="s-settings">
@@ -2290,20 +2292,20 @@ function hideBootSplash(){
   <button class="bn-btn active" id="nb-home" onclick="navTo('home')">
     <svg width="22" height="22"><use href="#ico-dashboard"/></svg><span data-i18n="nav_dashboard">Dashboard</span>
   </button>
+  <button class="bn-btn" id="nb-vandaag" onclick="navTo('vandaag')">
+    <svg width="22" height="22"><use href="#ico-clock"/></svg><span data-i18n="nav_vandaag">Vandaag</span>
+  </button>
   <button class="bn-btn" id="nb-log" onclick="navTo('log')">
     <svg width="22" height="22"><use href="#ico-log"/></svg><span data-i18n="nav_log">Logboek</span>
   </button>
   <button class="bn-btn" id="nb-cursisten" onclick="navTo('cursisten')">
     <svg width="22" height="22"><use href="#ico-members"/></svg><span data-i18n="nav_cursisten">Contacten</span>
   </button>
-  <button class="bn-btn" id="nb-bijbelstudies" onclick="navTo('bijbelstudies')">
-    <svg width="22" height="22"><use href="#ico-book"/></svg><span data-i18n="nav_bijbelstudies">Bijbelstudies</span>
-  </button>
-  <button class="bn-btn" id="nb-proyectos" onclick="navTo('proyectos')">
-    <svg width="22" height="22"><use href="#ico-clipboard"/></svg><span data-i18n="nav_proyectos">Projecten</span>
-  </button>
   <button class="bn-btn" id="nb-rapport" onclick="navTo('rapport')">
     <svg width="22" height="22"><use href="#ico-rapport"/></svg><span data-i18n="nav_rapport">Rapport</span>
+  </button>
+  <button class="bn-btn" id="nb-meer" onclick="navTo('meer')">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg><span data-i18n="nav_meer">Meer</span>
   </button>
 </nav>
 
@@ -6562,6 +6564,9 @@ const CHANGELOG=[
   {date:'2026-12-01',items:[
     {"type": "new", "nl": "Stopwatch: een tweede manier om uren te registreren. Kies een activiteit en tik op Start; de tijd loopt door, ook als de app dicht is. Een andere activiteit kiezen sluit het lopende blok af en start het volgende. Met Stop opent de wizard direct, al ingevuld met categorie, datum, starttijd en uren (afgerond op een kwartier). Blokken die nog niet zijn ingevuld wachten onder \"Nog in te vullen\". De stopwatch staat per apparaat en wordt niet gesynchroniseerd; na opslaan is het een gewone invoer.", "en": "Stopwatch: a second way to register hours. Pick an activity and tap Start; the time keeps running, even when the app is closed. Choosing another activity closes the running block and starts the next one. Stop opens the wizard straight away, already filled with category, date, start time and hours (rounded to a quarter hour). Blocks not yet completed wait under \"Still to complete\". The stopwatch is per device and not synced; once saved it is a normal entry.", "es": "Cronómetro: una segunda forma de registrar horas. Elige una actividad y pulsa Iniciar; el tiempo sigue corriendo aunque la app esté cerrada. Elegir otra actividad cierra el bloque en curso e inicia el siguiente. Con Detener se abre el asistente ya rellenado con categoría, fecha, hora de inicio y horas (redondeadas a un cuarto de hora). Los bloques sin completar esperan en \"Por completar\". El cronómetro es por dispositivo y no se sincroniza; al guardar es un registro normal.", "fr": "Chronomètre : une deuxième façon d'enregistrer des heures. Choisissez une activité et touchez Démarrer ; le temps continue de courir, même app fermée. Choisir une autre activité ferme le bloc en cours et lance le suivant. Avec Arrêter, l'assistant s'ouvre déjà rempli (catégorie, date, heure de début, heures arrondies au quart d'heure). Les blocs non terminés attendent sous « À compléter ». Le chronomètre est propre à l'appareil et non synchronisé ; une fois enregistré, c'est une entrée normale.", "de": "Stoppuhr: eine zweite Möglichkeit, Stunden zu erfassen. Wähle eine Aktivität und tippe auf Start; die Zeit läuft weiter, auch wenn die App geschlossen ist. Eine andere Aktivität zu wählen beendet den laufenden Block und startet den nächsten. Mit Stopp öffnet sich der Assistent sofort, schon ausgefüllt mit Kategorie, Datum, Startzeit und Stunden (auf eine Viertelstunde gerundet). Noch nicht abgeschlossene Blöcke warten unter „Noch auszufüllen\". Die Stoppuhr gilt pro Gerät und wird nicht synchronisiert; nach dem Speichern ist es ein normaler Eintrag.", "ro": "Cronometru: o a doua modalitate de a înregistra orele. Alege o activitate și apasă Start; timpul curge mai departe, chiar și cu aplicația închisă. Alegerea altei activități închide blocul curent și pornește următorul. Cu Stop se deschide asistentul deja completat cu categoria, data, ora de început și orele (rotunjite la un sfert de oră). Blocurile necompletate așteaptă la „De completat\". Cronometrul este pe dispozitiv și nu se sincronizează; după salvare este o intrare obișnuită.", "it": "Cronometro: un secondo modo di registrare le ore. Scegli un'attività e tocca Avvia; il tempo scorre anche con l'app chiusa. Scegliere un'altra attività chiude il blocco in corso e avvia il successivo. Con Stop si apre subito la procedura guidata, già compilata con categoria, data, ora di inizio e ore (arrotondate al quarto d'ora). I blocchi non completati attendono sotto «Da completare». Il cronometro è per dispositivo e non viene sincronizzato; una volta salvato è una voce normale.", "pt": "Cronómetro: uma segunda forma de registar horas. Escolha uma atividade e toque em Iniciar; o tempo continua a correr, mesmo com a app fechada. Escolher outra atividade fecha o bloco em curso e inicia o seguinte. Com Parar abre-se logo o assistente, já preenchido com categoria, data, hora de início e horas (arredondadas ao quarto de hora). Os blocos por completar aguardam em \"Por completar\". O cronómetro é por dispositivo e não é sincronizado; depois de guardado é um registo normal."},
   ]},
+  {date:'2026-12-01',items:[
+    {"type": "new", "nl": "Nieuw scherm Vandaag (knop vóór Logboek, ook in de Eenvoudige weergave): de stopwatch groot, daaronder wat je vandaag hebt geregistreerd en wat gepland staat, met de dagtekst als inklapbaar balkje. Op een groot scherm staat de stopwatch links en de activiteiten rechts, met een extra lijst om (optioneel) een persoon bij de stopwatch te kiezen. Bijbelstudies en Projecten en roosters staan nu onder de nieuwe knop Meer.", "en": "New Today screen (button before Logbook, also in Simple view): the stopwatch big, below it what you registered today and what is planned, with the daily verse as a collapsible bar. On a large screen the stopwatch is on the left and the activities on the right, with an extra list to (optionally) pick a person for the stopwatch. Bible studies and Projects and schedules now live under the new More button.", "es": "Nueva pantalla Hoy (botón antes de Registro, también en la vista Sencilla): el cronómetro grande y debajo lo registrado hoy y lo planificado, con el versículo del día como barra plegable. En una pantalla grande el cronómetro está a la izquierda y las actividades a la derecha, con una lista extra para elegir (opcional) una persona en el cronómetro. Estudios bíblicos y Proyectos y cronogramas están ahora en el nuevo botón Más.", "fr": "Nouvel écran Aujourd'hui (bouton avant Journal, aussi en affichage Simple) : le chronomètre en grand, dessous ce que vous avez enregistré aujourd'hui et ce qui est planifié, avec le verset du jour dans une barre repliable. Sur grand écran, le chronomètre est à gauche et les activités à droite, avec une liste en plus pour choisir (facultatif) une personne. Études bibliques et Projets et plannings sont maintenant sous le nouveau bouton Plus.", "de": "Neuer Bildschirm Heute (Schaltfläche vor Logbuch, auch in der einfachen Ansicht): die Stoppuhr groß, darunter was du heute erfasst hast und was geplant ist, mit dem Tagesvers als einklappbare Leiste. Auf einem großen Bildschirm ist die Stoppuhr links und die Aktivitäten rechts, mit einer zusätzlichen Liste, um (optional) eine Person zu wählen. Bibelstudien und Projekte und Zeitpläne sind jetzt unter der neuen Schaltfläche Mehr.", "ro": "Ecran nou Astăzi (buton înaintea Jurnalului, și în vizualizarea Simplă): cronometrul mare, dedesubt ce ai înregistrat astăzi și ce este planificat, cu versetul zilei ca bară pliabilă. Pe un ecran mare, cronometrul este în stânga și activitățile în dreapta, cu o listă în plus pentru a alege (opțional) o persoană. Studiile biblice și Proiecte și programe sunt acum sub noul buton Mai mult.", "it": "Nuova schermata Oggi (pulsante prima di Registro, anche nella vista Semplice): il cronometro grande e sotto ciò che hai registrato oggi e ciò che è pianificato, con il versetto del giorno in una barra comprimibile. Su uno schermo grande il cronometro è a sinistra e le attività a destra, con un elenco in più per scegliere (facoltativo) una persona. Studi biblici e Progetti e cronoprogrammi sono ora sotto il nuovo pulsante Altro.", "pt": "Novo ecrã Hoje (botão antes de Registo, também na vista Simples): o cronómetro grande e abaixo o que registou hoje e o que está planeado, com o versículo do dia numa barra recolhível. Num ecrã grande o cronómetro fica à esquerda e as atividades à direita, com uma lista extra para escolher (opcional) uma pessoa. Estudos bíblicos e Projetos e cronogramas estão agora no novo botão Mais."},
+  ]},
 ];
 // One source of truth for versioning: the visible "vX.Y.Z" text and the
 // Settings "Update #" button used to be two unrelated counters (version
@@ -6926,7 +6931,7 @@ var TRANSLATIONS = {
 
     you_lbl:'Jij',expected_lbl:'Verwacht',days_remaining:'dagen resterend',of_lbl:'van',study_lbl:'Studie',plan_on_day:'Plannen op deze dag',lesson_progress:'Lesvoortgang',first_n:'eerste',last_study_lbl:'Laatste studie',days_ago_lbl:'d. geleden',call_btn:'Bellen',whatsapp_btn:'WhatsApp',study_history:'Studiehistorie',add_note:'+ notitie',add_contact_btn:'+ Cursist toevoegen',add_lid_btn:'+ Lid toevoegen',studies_tab:'Studies',edit_btn:'Bewerken',delete_btn:'Verwijder',visit_history:'Bezoekhistorie',visits_lbl:'Bezoeken',days_ago2:'Dagen geleden',register_visit:'+ Bezoek registreren',no_visits:'Nog geen bezoeken.',adjust_goals:'Doelen aanpassen',never_visited2:'Nog nooit bezocht',
     // Nav
-    nav_dashboard:'Dashboard', nav_log:'Logboek', nav_cursisten:'Contacten',nav_proyectos:'Projecten', nav_rapport:'Rapport', nav_bijbelstudies:'Bijbelstudies',
+    nav_dashboard:'Dashboard', nav_log:'Logboek', nav_cursisten:'Contacten',nav_vandaag:"Vandaag",nav_meer:"Meer",nav_proyectos:'Projecten', nav_rapport:'Rapport', nav_bijbelstudies:'Bijbelstudies',
     worktype_card:'Soort werk', worktype_sub:'Past aan wat je in de app ziet', worktype_bijbelwerker:'Predikant / Bijbelarbeider', worktype_kantoor:'Kantoor / Secretariaat', church_role_lbl:'Kerkelijke functie', church_role_hint:'Wordt gedeeld met de voorzitter (bijv. voor het GC-rapport) - laat leeg als geen van deze op jou van toepassing is.', church_role_none:'Geen', church_role_predikant:'Predikant', church_role_ouderling:'Ouderling', church_role_kantoorwerker:'Kantoorwerker', church_role_bijbelwerker:'Bijbelarbeider / Evangelist', wizard_new_gemeente:'+ Nieuwe gemeente...',
     // Header
     app_subtitle:'Urenregistratie',app_brand_name:'Workers Companion App',
@@ -7285,7 +7290,7 @@ var TRANSLATIONS = {
   },
   en: {
         you_lbl:'You',expected_lbl:'Expected',days_remaining:'days remaining',of_lbl:'of',study_lbl:'Study',plan_on_day:'Plan on this day',lesson_progress:'Lesson progress',first_n:'first',last_study_lbl:'Last study',days_ago_lbl:'d. ago',call_btn:'Call',whatsapp_btn:'WhatsApp',study_history:'Study history',add_note:'+ note',add_contact_btn:'+ Add contact',add_lid_btn:'+ Add member',studies_tab:'Studies',edit_btn:'Edit',delete_btn:'Delete',visit_history:'Visit history',visits_lbl:'Visits',days_ago2:'Days ago',register_visit:'+ Register visit',no_visits:'No visits yet.',adjust_goals:'Adjust goals',never_visited2:'Never visited',
-    nav_dashboard:'Dashboard', nav_log:'Logbook', nav_cursisten:'Contacts',nav_proyectos:'Projects', nav_rapport:'Report', nav_bijbelstudies:'Bible Studies',
+    nav_dashboard:'Dashboard', nav_log:'Logbook', nav_cursisten:'Contacts',nav_vandaag:"Today",nav_meer:"More",nav_proyectos:'Projects', nav_rapport:'Report', nav_bijbelstudies:'Bible Studies',
     worktype_card:'Type of work', worktype_sub:'Adjusts what you see in the app', worktype_bijbelwerker:'Pastor / Bible worker', worktype_kantoor:'Office / Secretariat', church_role_lbl:'Church role', church_role_hint:'Shared with the president (e.g. for the GC report) - leave blank if none of these apply to you.', church_role_none:'None', church_role_predikant:'Pastor', church_role_ouderling:'Elder', church_role_kantoorwerker:'Office worker', church_role_bijbelwerker:'Bible worker / Evangelist', wizard_new_gemeente:'+ New church...',
     app_subtitle:'Hour Registration',app_brand_name:'Workers Companion App',
     register_activity:'Register Activity', register_or_plan_fab_title:'Register or plan',
@@ -7662,7 +7667,7 @@ var TRANSLATIONS = {
   es: {
         hours_abbr:'h',
         you_lbl:'Tu',expected_lbl:'Esperado',days_remaining:'dias restantes',of_lbl:'de',study_lbl:'Estudio',plan_on_day:'Planificar este dia',lesson_progress:'Progreso leccion',first_n:'primeras',last_study_lbl:'Ultimo estudio',days_ago_lbl:'d. atras',call_btn:'Llamar',whatsapp_btn:'WhatsApp',study_history:'Historial estudios',add_note:'+ nota',add_contact_btn:'+ Agregar contacto',add_lid_btn:'+ Agregar miembro',studies_tab:'Estudios',edit_btn:'Editar',delete_btn:'Eliminar',visit_history:'Historial visitas',visits_lbl:'Visitas',days_ago2:'Dias atras',register_visit:'+ Registrar visita',no_visits:'Aun no hay visitas.',adjust_goals:'Ajustar metas',never_visited2:'Nunca visitado',
-    nav_dashboard:'Agenda', nav_log:'Registro', nav_cursisten:'Contactos',nav_proyectos:'Proyectos', nav_rapport:'Informe', nav_bijbelstudies:'Estudios Bíblicos',
+    nav_dashboard:'Agenda', nav_log:'Registro', nav_cursisten:'Contactos',nav_vandaag:"Hoy",nav_meer:"Más",nav_proyectos:'Proyectos', nav_rapport:'Informe', nav_bijbelstudies:'Estudios Bíblicos',
     worktype_card:'Tipo de trabajo', worktype_sub:'Ajusta lo que ves en la app', worktype_bijbelwerker:'Pastor / Obrero bíblico', worktype_kantoor:'Oficina / Secretaría', church_role_lbl:'Función eclesiástica', church_role_hint:'Se comparte con el presidente (p. ej. para el informe de la CG) - déjalo en blanco si ninguna de estas se aplica a ti.', church_role_none:'Ninguna', church_role_predikant:'Pastor', church_role_ouderling:'Anciano', church_role_kantoorwerker:'Trabajador de oficina', church_role_bijbelwerker:'Obrero bíblico / Evangelista', wizard_new_gemeente:'+ Nueva iglesia...',
     app_subtitle:'Registro de Horas',app_brand_name:'Asistente del Obrero',
     register_activity:'Registrar Actividad', register_or_plan_fab_title:'Registrar o planificar',
@@ -8056,7 +8061,7 @@ var TRANSLATIONS = {
     logbook_link:"Journal →",
     goals_adjust:"Ajuster les objectifs →",
     cal_hint:"Clic sur mois pour sélectionner · double-clic vers Journal",lesson_progress:"Progrès leçon",first_n:"premières",last_study_lbl:"Dernière étude",days_ago_lbl:"j. passés",call_btn:"Appeler",whatsapp_btn:"WhatsApp",study_history:"Historique études",add_note:"+ note",add_contact_btn:"+ Ajouter contact",add_lid_btn:"+ Ajouter membre",studies_tab:"Études",edit_btn:"Modifier",delete_btn:"Supprimer",visit_history:"Historique visites",visits_lbl:"Visites",days_ago2:"Jours passés",register_visit:"+ Enregistrer visite",no_visits:"Aucune visite.",adjust_goals:"Ajuster objectifs",never_visited2:"Jamais visité",
-    nav_dashboard:"Tableau", nav_log:"Journal", nav_cursisten:"Contacts",nav_proyectos:'Projets', nav_rapport:"Rapport", nav_bijbelstudies:"Études Bibliques",
+    nav_dashboard:"Tableau", nav_log:"Journal", nav_cursisten:"Contacts",nav_vandaag:"Aujourd'hui",nav_meer:"Plus",nav_proyectos:'Projets', nav_rapport:"Rapport", nav_bijbelstudies:"Études Bibliques",
     worktype_card:"Type de travail", worktype_sub:"Ajuste ce que vous voyez dans l'application", worktype_bijbelwerker:"Pasteur / Ouvrier biblique", worktype_kantoor:"Bureau / Secrétariat", church_role_lbl:"Fonction ecclésiastique", church_role_hint:"Partagé avec le président (par ex. pour le rapport de la CG) - laissez vide si aucune de ces options ne vous concerne.", church_role_none:"Aucune", church_role_predikant:"Pasteur", church_role_ouderling:"Ancien", church_role_kantoorwerker:"Employé de bureau", church_role_bijbelwerker:"Ouvrier biblique / Évangéliste", wizard_new_gemeente:"+ Nouvelle église...",
     cursisten_tab:"Contacts", leden_tab:"Membres", sort_grouped:'Par type',
     import_card:"Importer des données",
@@ -8183,7 +8188,7 @@ var TRANSLATIONS = {
   },
   de: {
     you_lbl:'Du',expected_lbl:'Erwartet',days_remaining:'Tage verbleibend',of_lbl:'von',study_lbl:'Studie',plan_on_day:'Diesen Tag planen',lesson_progress:'Lernfortschritt',first_n:'ersten',last_study_lbl:'Letzte Studie',days_ago_lbl:'T. her',call_btn:'Anrufen',whatsapp_btn:'WhatsApp',study_history:'Studienhistorie',add_note:'+ Notiz',add_contact_btn:'+ Kontakt hinzufügen',add_lid_btn:'+ Mitglied hinzufügen',studies_tab:'Studien',edit_btn:'Bearbeiten',delete_btn:'Löschen',visit_history:'Besuchshistorie',visits_lbl:'Besuche',days_ago2:'Tage her',register_visit:'+ Besuch registrieren',no_visits:'Noch keine Besuche.',adjust_goals:'Ziele anpassen',never_visited2:'Noch nie besucht',
-    nav_dashboard:'Übersicht', nav_log:'Logbuch', nav_cursisten:'Kontakte',nav_proyectos:'Projekte', nav_rapport:'Bericht', nav_bijbelstudies:'Bibelstudien',
+    nav_dashboard:'Übersicht', nav_log:'Logbuch', nav_cursisten:'Kontakte',nav_vandaag:"Heute",nav_meer:"Mehr",nav_proyectos:'Projekte', nav_rapport:'Bericht', nav_bijbelstudies:'Bibelstudien',
     worktype_card:'Art der Arbeit', worktype_sub:'Passt an, was du in der App siehst', worktype_bijbelwerker:'Prediger / Bibelarbeiter', worktype_kantoor:'Büro / Sekretariat', church_role_lbl:'Kirchliche Funktion', church_role_hint:'Wird mit dem Vorsitzenden geteilt (z.B. für den GK-Bericht) - leer lassen, wenn keine davon auf dich zutrifft.', church_role_none:'Keine', church_role_predikant:'Prediger', church_role_ouderling:'Ältester', church_role_kantoorwerker:'Büromitarbeiter', church_role_bijbelwerker:'Bibelarbeiter / Evangelist', wizard_new_gemeente:'+ Neue Gemeinde...',
     cursisten_tab:'Kontakte', leden_tab:'Mitglieder', sort_grouped:'Nach Typ',
     import_card:'Daten importieren',
@@ -8335,7 +8340,7 @@ var TRANSLATIONS = {
     logbook_link:'Jurnal →',
     goals_adjust:'Ajustează obiective →',
     cal_hint:'Clic pe lună pentru a selecta · dublu clic la Jurnal',lesson_progress:'Progres lecție',first_n:'primele',last_study_lbl:'Ultimul studiu',days_ago_lbl:'z. în urmă',call_btn:'Sună',whatsapp_btn:'WhatsApp',study_history:'Istoric studii',add_note:'+ notă',add_contact_btn:'+ Adaugă contact',add_lid_btn:'+ Adaugă membru',studies_tab:'Studii',edit_btn:'Editează',delete_btn:'Șterge',visit_history:'Istoric vizite',visits_lbl:'Vizite',days_ago2:'Zile în urmă',register_visit:'+ Înregistrează vizită',no_visits:'Nicio vizită.',adjust_goals:'Ajustează obiective',never_visited2:'Niciodată vizitat',
-    nav_dashboard:'Tablou', nav_log:'Jurnal', nav_cursisten:'Contacte',nav_proyectos:'Proiecte', nav_rapport:'Raport', nav_bijbelstudies:'Studii Biblice',
+    nav_dashboard:'Tablou', nav_log:'Jurnal', nav_cursisten:'Contacte',nav_vandaag:"Astăzi",nav_meer:"Mai mult",nav_proyectos:'Proiecte', nav_rapport:'Raport', nav_bijbelstudies:'Studii Biblice',
     worktype_card:'Tip de muncă', worktype_sub:'Ajustează ce vezi în aplicație', worktype_bijbelwerker:'Pastor / Lucrător biblic', worktype_kantoor:'Birou / Secretariat', church_role_lbl:'Funcție bisericească', church_role_hint:'Este partajată cu președintele (de ex. pentru raportul CG) - lasă necompletat dacă niciuna nu se aplică.', church_role_none:'Niciuna', church_role_predikant:'Pastor', church_role_ouderling:'Bătrân', church_role_kantoorwerker:'Lucrător de birou', church_role_bijbelwerker:'Lucrător biblic / Evanghelist', wizard_new_gemeente:'+ Biserică nouă...',
     cursisten_tab:'Contacte', leden_tab:'Membri', sort_grouped:'După tip',
     import_card:'Importă date',
@@ -8520,7 +8525,7 @@ var TRANSLATIONS = {
     logbook_link:'Diario →',
     goals_adjust:'Imposta obiettivi →',
     cal_hint:'Clicca mese per selezionare · doppio clic per il Diario',lesson_progress:'Progresso lezione',first_n:'prime',last_study_lbl:'Ultimo studio',days_ago_lbl:'gg fa',call_btn:'Chiama',whatsapp_btn:'WhatsApp',study_history:'Cronologia studi',add_note:'+ nota',add_contact_btn:'+ Aggiungi contatto',add_lid_btn:'+ Aggiungi membro',studies_tab:'Studi',edit_btn:'Modifica',delete_btn:'Elimina',visit_history:'Cronologia visite',visits_lbl:'Visite',days_ago2:'Giorni fa',register_visit:'+ Registra visita',no_visits:'Nessuna visita.',adjust_goals:'Imposta obiettivi',never_visited2:'Mai visitato',
-    nav_dashboard:'Bacheca', nav_log:'Registro', nav_cursisten:'Contatti',nav_proyectos:'Progetti', nav_rapport:'Rapporto', nav_bijbelstudies:'Studi Biblici',
+    nav_dashboard:'Bacheca', nav_log:'Registro', nav_cursisten:'Contatti',nav_vandaag:"Oggi",nav_meer:"Altro",nav_proyectos:'Progetti', nav_rapport:'Rapporto', nav_bijbelstudies:'Studi Biblici',
     worktype_card:'Tipo di lavoro', worktype_sub:'Adatta cosa vedi nell\'app', worktype_bijbelwerker:'Pastore / Operatore biblico', worktype_kantoor:'Ufficio / Segreteria', church_role_lbl:'Ruolo ecclesiastico', church_role_hint:'Condiviso con il presidente (ad es. per il rapporto GC) - lascia vuoto se nessuna di queste opzioni ti riguarda.', church_role_none:'Nessuno', church_role_predikant:'Pastore', church_role_ouderling:'Anziano', church_role_kantoorwerker:'Impiegato d\'ufficio', church_role_bijbelwerker:'Operatore biblico / Evangelista', wizard_new_gemeente:'+ Nuova chiesa...',
     import_card:'Importa dati',
     cat_manage:'Gestisci categorie',
@@ -8652,7 +8657,7 @@ var TRANSLATIONS = {
     logbook_link:'Diário →',
     goals_adjust:'Ajustar metas →',
     cal_hint:'Clique no mês para selecionar · duplo clique para o Diário',lesson_progress:'Progresso da lição',first_n:'primeiros',last_study_lbl:'Último estudo',days_ago_lbl:'d. atrás',call_btn:'Ligar',whatsapp_btn:'WhatsApp',study_history:'Histórico de estudos',add_note:'+ nota',add_contact_btn:'+ Adicionar contato',add_lid_btn:'+ Adicionar membro',studies_tab:'Estudos',edit_btn:'Editar',delete_btn:'Excluir',visit_history:'Histórico de visitas',visits_lbl:'Visitas',days_ago2:'Dias atrás',register_visit:'+ Registrar visita',no_visits:'Nenhuma visita.',adjust_goals:'Ajustar metas',never_visited2:'Nunca visitado',
-    nav_dashboard:'Painel', nav_log:'Diário', nav_cursisten:'Contatos',nav_proyectos:'Projetos', nav_rapport:'Relatório', nav_bijbelstudies:'Estudos Bíblicos',
+    nav_dashboard:'Painel', nav_log:'Diário', nav_cursisten:'Contatos',nav_vandaag:"Hoje",nav_meer:"Mais",nav_proyectos:'Projetos', nav_rapport:'Relatório', nav_bijbelstudies:'Estudos Bíblicos',
     worktype_card:'Tipo de trabalho', worktype_sub:'Ajusta o que você vê no app', worktype_bijbelwerker:'Pastor / Obreiro bíblico', worktype_kantoor:'Escritório / Secretaria', church_role_lbl:'Função eclesiástica', church_role_hint:'Compartilhado com o presidente (por ex. para o relatório da CG) - deixe em branco se nenhuma delas se aplicar a você.', church_role_none:'Nenhuma', church_role_predikant:'Pastor', church_role_ouderling:'Ancião', church_role_kantoorwerker:'Funcionário de escritório', church_role_bijbelwerker:'Obreiro bíblico / Evangelista', wizard_new_gemeente:'+ Nova igreja...',
     import_card:'Importar dados',
     cat_manage:'Gerenciar categorias',
@@ -15314,7 +15319,7 @@ function navTo(screen){
   }
   var fabEl=document.getElementById('fab-btn');
   if(fabEl){
-    var hideFab=['wizard','settings','rapport','proyectos'];
+    var hideFab=['wizard','settings','rapport','proyectos','meer'];
     fabEl.style.display=hideFab.indexOf(screen)>=0?'none':'flex';
   }
   renderSubbar(screen);
@@ -15326,6 +15331,8 @@ function navTo(screen){
   else if(screen==='rapport')renderRapport();
   else if(screen==='bijbelstudies'){renderBijbelstudies();}
   else if(screen==='proyectos'){renderProyectos();}
+  else if(screen==='vandaag'&&typeof renderVandaag==='function'){renderVandaag();}
+  else if(screen==='meer'&&typeof renderMeer==='function'){renderMeer();}
   if(screen==='settings'){renderCategorySettings();applySettings();renderDriveStatus();updateReminderBar();}
 }
 
@@ -15333,7 +15340,7 @@ function renderSubbar(screen){
   var sb=document.getElementById('g-subbar');
   if(!sb)return;
   sb.innerHTML='';
-  if(screen==='home'||screen==='settings'||screen==='wizard'||screen==='voice'||screen==='proyectos'){sb.style.display='none';return;}
+  if(screen==='home'||screen==='settings'||screen==='wizard'||screen==='voice'||screen==='proyectos'||screen==='vandaag'||screen==='meer'){sb.style.display='none';return;}
   sb.style.display='flex';
 
   if(screen==='log'){
@@ -46523,6 +46530,11 @@ function cats(){
   }catch(e){}
   return groups;
 }
+function personSelect(){
+  var cs=(db.cursisten||[]).filter(function(c){return c&&c.naam;}).slice().sort(function(a,b){return String(a.naam).localeCompare(String(b.naam));});
+  if(!cs.length)return '';
+  return '<select class="sw-sel sw-person" aria-label="'+esc(L({nl:'Persoon (optioneel)',en:'Person (optional)',es:'Persona (opcional)',fr:'Personne (facultatif)',de:'Person (optional)',ro:'Persoană (opțional)',it:'Persona (facoltativo)',pt:'Pessoa (opcional)'}))+'"><option value="">'+esc(L({nl:'Persoon (optioneel)',en:'Person (optional)',es:'Persona (opcional)',fr:'Personne (facultatif)',de:'Person (optional)',ro:'Persoană (opțional)',it:'Persona (facoltativo)',pt:'Pessoa (opcional)'}))+'</option>'+cs.map(function(c){return '<option value="'+esc(c.id)+'">'+esc(c.naam)+'</option>';}).join('')+'</select>';
+}
 function catSelect(id,sel){
   var gs=cats();
   if(!sel&&gs.length&&gs[0].cats.length)sel=gs[0].cats[0].label;
@@ -46537,7 +46549,7 @@ function panel(){
   if(!r){
     h+='<div class="sw-head">'+ICON+'<b>'+title+'</b></div>';
     h+='<div class="sw-hint">'+L({nl:'Kies je activiteit en druk op Start. De tijd loopt door, ook als de app dicht is.',en:'Pick your activity and tap Start. Time keeps running, even with the app closed.',es:'Elige tu actividad y pulsa Iniciar. El tiempo sigue corriendo, aunque cierres la app.',fr:'Choisissez votre activité et appuyez sur Démarrer. Le temps continue, même app fermée.',de:'Tätigkeit wählen und Start tippen. Die Zeit läuft weiter, auch wenn die App geschlossen ist.',ro:'Alege activitatea și apasă Start. Timpul continuă, chiar dacă aplicația e închisă.',it:'Scegli l\'attività e premi Avvia. Il tempo continua anche con l\'app chiusa.',pt:'Escolha a atividade e toque em Iniciar. O tempo continua, mesmo com o app fechado.'})+'</div>';
-    h+='<div class="sw-row">'+catSelect('',s.last)+'<button class="sw-start" onclick="swStart(this)">'+L({nl:'Start',en:'Start',es:'Iniciar',fr:'Démarrer',de:'Start',ro:'Start',it:'Avvia',pt:'Iniciar'})+'</button></div>';
+    h+='<div class="sw-row">'+catSelect('',s.last)+personSelect()+'<button class="sw-start" onclick="swStart(this)">'+L({nl:'Start',en:'Start',es:'Iniciar',fr:'Démarrer',de:'Start',ro:'Start',it:'Avvia',pt:'Iniciar'})+'</button></div>';
   }else{
     var ms=elapsed(r),paused=!!r.pauseFrom,long=ms>4*3600000||ymd(r.from)!==ymd(now());
     h+='<div class="sw-head">'+ICON+'<b>'+esc(catLbl(r.cat))+'</b><span class="sw-since">'+L({nl:'sinds',en:'since',es:'desde',fr:'depuis',de:'seit',ro:'de la',it:'dalle',pt:'desde'})+' '+hm(r.from)+'</span></div>';
@@ -46578,13 +46590,14 @@ function finishRun(s,t){
   var end=r.pauseFrom||t,ms=elapsed(r,t);
   s.run=null;
   if(ms<30000)return null; // accidental tap
-  var p={id:t,cat:r.cat,from:r.from,to:end,ms:ms};
+  var p={id:t,cat:r.cat,from:r.from,to:end,ms:ms,cid:r.cid||''};
   s.pending.push(p);
   return p;
 }
 window.swStart=function(btn){
   var sel=btn&&btn.parentNode?btn.parentNode.querySelector('select'):document.getElementById('sw-cat');var cat=sel?sel.value:'';if(!cat)return;
-  var s=swGet();s.run={cat:cat,from:now(),paused:0,pauseFrom:null};s.last=cat;swPut(s);switchOpen=false;refresh();
+  var pe=btn&&btn.parentNode?btn.parentNode.querySelector('.sw-person'):null;
+  var s=swGet();s.run={cat:cat,from:now(),paused:0,pauseFrom:null,cid:pe?pe.value:''};s.last=cat;swPut(s);switchOpen=false;refresh();
 };
 window.swPause=function(){var s=swGet();if(s.run&&!s.run.pauseFrom){s.run.pauseFrom=now();swPut(s);}refresh();};
 window.swResume=function(){var s=swGet();if(s.run&&s.run.pauseFrom){s.run.paused=(s.run.paused||0)+(now()-s.run.pauseFrom);s.run.pauseFrom=null;swPut(s);}refresh();};
@@ -46613,6 +46626,7 @@ window.swFill=function(id){
   draft.datum=ymd(p.from);
   draft.tijd=hm(p.from);
   draft.categorie=p.cat;
+  if(p.cid){var _pc=(db.cursisten||[]).find(function(c){return String(c.id)===String(p.cid);});if(_pc){draft.cursistId=_pc.id;draft.cursistNaam=_pc.naam;}}
   draft._swId=p.id;
   if(p.cat==='Vervoer')draft.reisUren=q;else draft.uren=q;
   wDecideType();
@@ -46681,7 +46695,7 @@ window.swOpenSheet=openSheet;window.swCloseSheet=closeSheet;
 // Home card is already on screen.
 function pill(){
   var s=swGet(),el=document.getElementById('sw-pill');
-  var cardShown=!!document.getElementById('sw-card')&&((typeof currentScreen!=='undefined'?currentScreen:'')==='home');
+  var cardShown=!!document.getElementById('sw-card')&&(['home','vandaag'].indexOf(typeof currentScreen!=='undefined'?currentScreen:'')>=0);
   var sheetOn=document.getElementById('sw-sheet')&&document.getElementById('sw-sheet').classList.contains('on');
   var wiz=(typeof currentScreen!=='undefined'?currentScreen:'')==='wizard'||(document.getElementById('s-wizard')&&document.getElementById('s-wizard').classList.contains('active'));
   var show=(s.run||s.pending.length)&&!cardShown&&!sheetOn&&!wiz;
@@ -46701,7 +46715,97 @@ setInterval(function(){
   var b=document.getElementById('sw-pill-time');if(b)b.textContent=t;
 },1000);
 document.addEventListener('visibilitychange',function(){if(!document.hidden)refresh();});
-setTimeout(function(){try{if((typeof currentScreen!=='undefined'?currentScreen:'')==='home'&&!document.getElementById('sw-card')&&typeof renderHome==='function')renderHome();}catch(e){}pill();},0);
+setTimeout(function(){try{var _cs=(typeof currentScreen!=='undefined'?currentScreen:'');if(_cs==='home'&&!document.getElementById('sw-card')&&typeof renderHome==='function')renderHome();if(_cs==='vandaag'&&typeof renderVandaag==='function')renderVandaag();}catch(e){}pill();},0);
+})();
+</script>
+
+<script>
+/* ===== VANDAAG + MEER ===== */
+(function(){
+function L(m){try{return tMap(m);}catch(e){return m.en||m.nl;}}
+function esc(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+var st=document.createElement('style');
+st.textContent=
+'.sw-person{display:none!important}'
++'.vd-wrap{display:grid;gap:12px}'
++'.vd-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:2px 2px 0}'
++'.vd-title{font-size:20px;font-weight:800;color:var(--text)}.vd-date{font-size:12px;color:var(--text3);text-transform:capitalize}'
++'.vd-sec{font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.04em;margin:4px 2px 6px;display:flex;justify-content:space-between}'
++'.vd-empty{padding:14px 0;text-align:center;color:var(--text3);font-size:13px}'
++'.vd-left .sw-time{font-size:56px}'
++'.vd-left .sw-card{padding:18px 16px}'
++'.vd-tiles{display:grid;gap:10px;grid-template-columns:1fr}'
++'.vd-tile{display:flex;align-items:center;gap:14px;padding:16px;border-radius:var(--r,14px);background:var(--surface);border:1px solid var(--border);cursor:pointer;text-align:left;font:inherit;color:var(--text);width:100%}'
++'.vd-tile b{display:block;font-size:15px}.vd-tile small{display:block;color:var(--text3);font-size:12px;margin-top:2px}'
++'.vd-tile .vd-ic{width:40px;height:40px;border-radius:12px;background:var(--brand-light);color:var(--brand);display:flex;align-items:center;justify-content:center;flex-shrink:0}'
++'@media(min-width:900px){.sw-person{display:block!important}.vd-wrap{grid-template-columns:minmax(340px,440px) 1fr;align-items:start}.vd-head{grid-column:1/-1}.vd-tiles{grid-template-columns:1fr 1fr}}';
+document.head.appendChild(st);
+
+function today(){try{return ymdLocal();}catch(e){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}}
+function verseBar(){
+  try{
+    if(!uiFeat('verse'))return '';
+    var verses=VERSES[LANG]||VERSES['nl'];
+    var doy=Math.floor((new Date()-new Date(new Date().getFullYear(),0,0))/86400000);
+    var v=verses[(doy+getVerseOffset())%verses.length];
+    return '<details class="card" style="margin:0;padding:8px 12px;background:linear-gradient(135deg,var(--brand-light),var(--surface));border:1px solid rgba(51,87,129,.15)"><summary style="cursor:pointer;font-size:12px;font-weight:700;color:var(--brand);list-style:none">'+t('verse_title')+' · '+esc(v.ref)+'</summary><div style="font-size:13.5px;color:var(--text);line-height:1.6;font-style:italic;margin-top:8px">&ldquo;'+v.text+'&rdquo;</div></details>';
+  }catch(e){return '';}
+}
+function entryRow(e){
+  var cat=findCatByLabel(e.categorie),col=AARDEN_COLORS[(cat&&cat.aard)||e.aard||'Overig']||'#A1A1AA';
+  var idArg=ssIdArg(e.id),topic=e.thema?(getThemaDisplay(e.thema)||e.thema):(e.omschrijving||'');
+  var who=activityTitle(e),sub=getCatLabel(e.categorie)+(topic&&topic!==who?' · '+topic:'');
+  return '<div class="activity-card" style="margin-bottom:6px;cursor:pointer" onclick="openEditEntryModal('+idArg+')"><div class="activity-card-inner"><div class="ac-stripe" style="background:'+col+'"></div><div class="ac-body"><div class="ac-top"><div class="ac-who">'+esc(who)+'</div><div class="ac-hours">'+(e.tijd?esc(e.tijd)+' · ':'')+(entryUren(e)||0)+t('hours_abbr')+'</div></div><div style="font-size:12px;color:var(--text3)">'+esc(sub)+'</div></div></div></div>';
+}
+window.renderVandaag=function(){
+  var el=document.getElementById('s-vandaag');if(!el)return;
+  var td=today();
+  var title=L({nl:'Vandaag',en:'Today',es:'Hoy',fr:'Aujourd\'hui',de:'Heute',ro:'Astăzi',it:'Oggi',pt:'Hoje'});
+  var dl='';try{dl=new Date().toLocaleDateString(LANG||'nl',{weekday:'long',day:'numeric',month:'long'});}catch(e){}
+  var done=(db.entries||[]).filter(function(e){return e.categorie&&e.datum===td;}).sort(function(a,b){return (a.tijd||'99:99')<(b.tijd||'99:99')?-1:1;});
+  var tot=done.reduce(function(a,e){return a+(entryUren(e)||0);},0);
+  var h='<div class="vd-wrap"><div class="vd-head"><div class="vd-title">'+esc(title)+'</div><div class="vd-date">'+esc(dl)+'</div></div>';
+  h+='<div class="vd-left">';
+  if(hoursOn()&&typeof swCard==='function')h+=swCard();
+  else h+='<button class="action-fab" onclick="startWizard()" style="width:100%"><div class="action-fab-ico"><svg width="24" height="24" style="color:#fff"><use href="#ico-plus"/></svg></div><div class="action-fab-text"><div class="action-fab-title">'+t('register_or_plan_fab_title')+'</div></div></button>';
+  var vb=verseBar();if(vb)h+='<div style="margin-top:12px">'+vb+'</div>';
+  h+='</div><div class="vd-right">';
+  h+='<div class="vd-sec"><span>'+esc(L({nl:'Geregistreerd',en:'Registered',es:'Registrado',fr:'Enregistré',de:'Erfasst',ro:'Înregistrat',it:'Registrato',pt:'Registado'}))+'</span><span>'+(hoursOn()&&done.length?(Math.round(tot*100)/100)+t('hours_abbr'):'')+'</span></div>';
+  h+=done.length?done.map(entryRow).join(''):'<div class="card vd-empty">'+esc(L({nl:'Nog niets geregistreerd vandaag.',en:'Nothing registered today yet.',es:'Aún nada registrado hoy.',fr:'Rien d\'enregistré aujourd\'hui.',de:'Heute noch nichts erfasst.',ro:'Nimic înregistrat astăzi.',it:'Ancora nulla registrato oggi.',pt:'Ainda nada registado hoje.'}))+'</div>';
+  try{ensurePlanned();}catch(e){}
+  var pl=(db.planned||[]).filter(function(p){return !p.completed&&!p.skipped&&p.datum===td;}).sort(function(a,b){return (a.time||'99:99')<(b.time||'99:99')?-1:1;});
+  h+='<div class="vd-sec" style="margin-top:14px"><span>'+esc(L({nl:'Gepland',en:'Planned',es:'Planificado',fr:'Planifié',de:'Geplant',ro:'Planificat',it:'Pianificato',pt:'Planeado'}))+'</span><span></span></div>';
+  h+=pl.length?pl.map(function(p){try{return renderAgendaItem(p,false);}catch(e){return '';}}).join(''):'<div class="card vd-empty">'+esc(L({nl:'Niets gepland vandaag.',en:'Nothing planned today.',es:'Nada planificado hoy.',fr:'Rien de planifié aujourd\'hui.',de:'Heute nichts geplant.',ro:'Nimic planificat astăzi.',it:'Niente di pianificato oggi.',pt:'Nada planeado hoje.'}))+'</div>';
+  h+='</div></div>';
+  el.innerHTML=h;
+};
+function meerItems(){
+  var it=[],kantoor=false;try{kantoor=db.settings.workRole==='kantoor';}catch(e){}
+  if(!kantoor&&uiFeat('bible'))it.push({s:'bijbelstudies',ic:'ico-book',t:L({nl:'Bijbelstudies',en:'Bible studies',es:'Estudios bíblicos',fr:'Études bibliques',de:'Bibelstudien',ro:'Studii biblice',it:'Studi biblici',pt:'Estudos bíblicos'}),d:L({nl:'Studies, een andere manier om studies te geven',en:'Studies, another way to give studies',es:'Estudios, otra forma de dar estudios',fr:'Études, une autre façon de donner des études',de:'Studien, eine andere Art Studien zu geben',ro:'Studii, un alt mod de a da studii',it:'Studi, un altro modo di dare studi',pt:'Estudos, outra forma de dar estudos'})});
+  if(uiFeat('projects'))it.push({s:'proyectos',ic:'ico-clipboard',t:L({nl:'Projecten en roosters',en:'Projects and schedules',es:'Proyectos y cronogramas',fr:'Projets et plannings',de:'Projekte und Zeitpläne',ro:'Proiecte și programe',it:'Progetti e cronoprogrammi',pt:'Projetos e cronogramas'}),d:L({nl:'Projecten en het rooster voor je gemeenten',en:'Projects and the schedule for your churches',es:'Proyectos y el cronograma de tus iglesias',fr:'Projets et planning de vos églises',de:'Projekte und der Plan für deine Gemeinden',ro:'Proiecte și programul bisericilor tale',it:'Progetti e programma delle tue chiese',pt:'Projetos e a programação das suas igrejas'})});
+  return it;
+}
+window.renderMeer=function(){
+  var el=document.getElementById('s-meer');if(!el)return;
+  var items=meerItems();
+  var h='<div class="vd-head" style="margin-bottom:12px"><div class="vd-title">'+esc(L({nl:'Meer',en:'More',es:'Más',fr:'Plus',de:'Mehr',ro:'Mai mult',it:'Altro',pt:'Mais'}))+'</div></div><div class="vd-tiles">';
+  h+=items.map(function(i){return '<button type="button" class="vd-tile" onclick="navTo(\''+i.s+'\')"><span class="vd-ic"><svg width="22" height="22"><use href="#'+i.ic+'"/></svg></span><span><b>'+esc(i.t)+'</b><small>'+esc(i.d)+'</small></span></button>';}).join('');
+  h+='</div>';
+  el.innerHTML=h;
+};
+function syncNav(){
+  var b=document.getElementById('nb-meer');if(b)b.style.display=meerItems().length?'':'none';
+  var cs=(typeof currentScreen!=='undefined')?currentScreen:'';
+  if(cs==='bijbelstudies'||cs==='proyectos'||cs==='meer'){
+    document.querySelectorAll('.bn-btn').forEach(function(x){x.classList.remove('active');});
+    if(b)b.classList.add('active');
+  }
+}
+var _on=window.navTo;
+window.navTo=function(){var r=_on.apply(this,arguments);try{syncNav();}catch(e){}return r;};
+var _ow=window.applyWorkRoleVisibility;
+if(typeof _ow==='function'){window.applyWorkRoleVisibility=function(){var r=_ow.apply(this,arguments);try{syncNav();}catch(e){}return r;};}
+setTimeout(function(){try{syncNav();}catch(e){}},0);
 })();
 </script>
 </body>
