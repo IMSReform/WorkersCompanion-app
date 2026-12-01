@@ -22041,7 +22041,7 @@ function openQuickRepeatModal(last, prefillDate){
   h+='<div style="font-size:12px;color:var(--text3);margin-bottom:16px">'+t('quick_repeat_based_on')+': '+getCatLabel(last.categorie)+(last.datum?' · '+formatDate(last.datum):'')+'</div>';
   h+='<div style="background:var(--surface2);border-radius:var(--r-sm);padding:12px;margin-bottom:12px">';
   var qrInitDate=prefillDate||ymdLocal();
-  h+='<span class="form-label">'+dateLbl+'</span><input type="date" id="qr-datum" value="'+qrInitDate+'" style="margin-bottom:8px">';
+  h+='<span class="form-label">'+dateLbl+'</span><input type="date" id="qr-datum" value="'+qrInitDate+'" onchange="qrAutoTime()" style="margin-bottom:8px">';
   // Repeat (weekly/every-2-weeks/monthly) - same option already offered by
   // the standalone "+ Activiteit plannen" modal (savePlanModal, task #166)
   // and the main wizard's own planning step, added here too since this
@@ -22061,11 +22061,12 @@ function openQuickRepeatModal(last, prefillDate){
   h+='<span class="form-label">'+t('repeat_count_lbl')+'</span>';
   h+='<input type="number" id="qr-repeat-count" value="8" min="2" max="52" style="width:100%">';
   h+='</div>';
+  // Tijdsduur first, then the start time: with "use current time" on, the start time is worked out as now minus the duration.
+  h+='<span class="form-label hrs">'+t('wizard_hours')+'</span><select id="qr-uren" class="hour-picker hrs" onchange="qrAutoTime()" style="width:100%;display:flex;align-items:center;margin-bottom:8px">'+buildHourOptions(last.uren||1)+'</select>';
   h+='<span class="form-label">'+t('wizard_time')+'</span>';
-  h+=renderTimePicker('qr-time',roundToQuarterHour(),'qrTimeManualEdit()');
-  var qrAutoTimeLbl=tMap({nl:'Huidige tijd gebruiken',en:'Use current time',es:'Usar la hora actual',fr:'Utiliser l\'heure actuelle',de:'Aktuelle Uhrzeit verwenden',ro:'Folosește ora curentă',it:'Usa l\'ora attuale',pt:'Usar hora atual'});
-  h+='<label style="display:flex;align-items:center;gap:6px;margin:4px 0 8px;cursor:pointer;font-size:11.5px;color:var(--text3)"><input type="checkbox" id="qr-time-auto" checked onchange="qrToggleAutoTime(this.checked)" style="width:15px;height:15px;flex-shrink:0">'+qrAutoTimeLbl+'</label>';
-  h+='<span class="form-label hrs">Uren</span><select id="qr-uren" class="hour-picker hrs" style="width:100%;display:flex;align-items:center">'+buildHourOptions(last.uren||1)+'</select>';
+  h+=renderTimePicker('qr-time',autoStartTime(last.uren||1,qrInitDate)||roundToQuarterHour(),'qrTimeManualEdit()');
+  var qrAutoTimeLbl=tMap({nl:'Starttijd = nu min tijdsduur',en:'Start time = now minus duration',es:'Inicio = ahora menos la duración',fr:'Début = maintenant moins la durée',de:'Startzeit = jetzt minus Dauer',ro:'Start = acum minus durata',it:'Inizio = ora meno la durata',pt:'Início = agora menos a duração'});
+  h+='<label style="display:flex;align-items:center;gap:6px;margin:4px 0 0;cursor:pointer;font-size:11.5px;color:var(--text3)"><input type="checkbox" id="qr-time-auto" checked onchange="qrToggleAutoTime(this.checked)" style="width:15px;height:15px;flex-shrink:0">'+qrAutoTimeLbl+'</label>';
   h+='</div>';
   h+='<div id="qr-more-toggle" onclick="document.getElementById(\'qr-more\').style.display=\'block\';this.style.display=\'none\'" style="font-size:12px;color:var(--brand);cursor:pointer;margin-bottom:10px">'+moreLbl+' &rsaquo;</div>';
   h+='<div id="qr-more" style="display:none">';
@@ -22159,7 +22160,8 @@ function qrToggleAutoTime(checked){
   var hEl=document.getElementById('qr-time_h'),mEl=document.getElementById('qr-time_m'),apEl=document.getElementById('qr-time_ap');
   if(!hEl||!mEl)return;
   if(checked){
-    var parts=roundToQuarterHour().split(':');
+    var ue=document.getElementById('qr-uren'),de=document.getElementById('qr-datum');
+    var parts=(autoStartTime(ue&&ue.value,de&&de.value)||roundToQuarterHour()).split(':');
     var h24=parseInt(parts[0],10),m=parseInt(parts[1],10);
     if(apEl){
       apEl.value=h24>=12?'pm':'am';
@@ -22167,6 +22169,7 @@ function qrToggleAutoTime(checked){
     }else{
       hEl.value=String(h24);
     }
+    if(!Array.prototype.some.call(mEl.options,function(o){return o.value===String(m);})){var o2=document.createElement('option');o2.value=String(m);o2.textContent=(m<10?'0':'')+m;mEl.appendChild(o2);}
     mEl.value=String(m);
     _syncTimePicker('qr-time');
   }
@@ -22184,6 +22187,8 @@ function qrToggleAutoTime(checked){
 // it checked after a manual edit was misleading enough that people were
 // unchecking it themselves to "confirm" their edit - which is exactly what
 // used to wipe the field back to blank above.
+// Duration or date changed: recompute the start time while the auto checkbox is on.
+function qrAutoTime(){var cb=document.getElementById('qr-time-auto');if(cb&&cb.checked)qrToggleAutoTime(true);}
 function qrTimeManualEdit(){
   var cb=document.getElementById('qr-time-auto');
   if(cb&&cb.checked)cb.checked=false;
