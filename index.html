@@ -20637,7 +20637,8 @@ function autoStartTime(uren,datum){
   var h=parseFloat(uren)||0;
   if(!(h>0)||datum!==ymdLocal())return '';
   var d=new Date(),start=d.getHours()*60+d.getMinutes()-Math.round(h*60);
-  if(start<0)return '';
+  // Just after midnight "now minus the duration" falls on the previous day: stay within today and start at 00:00.
+  if(start<0)start=0;
   start=Math.round(start/5)*5;
   var hh=Math.floor(start/60),mm=start%60;
   return (hh<10?'0'+hh:hh)+':'+(mm<10?'0'+mm:mm);
