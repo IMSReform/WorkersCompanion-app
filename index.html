@@ -24993,7 +24993,7 @@ function expandEntriesForReport(entries){
       out.push(Object.assign({},e,{
         id:e.id+'-reis',categorie:travelCat,aard:'Reistijd',uren:reisU,km:0,kosten:0,reisUren:0,
         omschrijving:(LANG==='en'?'Travel time: ':LANG==='es'?'Tiempo de viaje: ':LANG==='fr'?'Trajet : ':LANG==='de'?'Reisezeit: ':LANG==='it'?'Tempo di viaggio: ':'Reistijd: ')+((e.omschrijving||'').trim()||(e.categorie?getCatLabel(e.categorie):'')),
-        isAutoTravel:true,_shadowOf:e.id
+        isAutoTravel:true,_shadowOf:e.id,_srcDesc:(e.omschrijving||'').trim()
       }));
     } else out.push(e);
   });
@@ -32640,7 +32640,7 @@ function populateRpCatList(byAard,totalUren,totalKm,allData){
       var who=activityTitle(e);
       var whoBit=who&&who!==e.categorie?(' · '+who):'';
       return '<div onclick="rpJumpToDay(\''+(e.datum||'')+'\')" style="display:flex;justify-content:space-between;gap:8px;font-size:12px;padding:6px 4px 6px 15px;cursor:pointer;color:var(--text2)" title="'+(LANG==='en'?'Jump to this day':LANG==='es'?'Ir a este día':LANG==='fr'?'Aller à ce jour':LANG==='de'?'Zu diesem Tag springen':LANG==='it'?'Vai a questo giorno':'Ga naar deze dag')+'">'
-        +'<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+dateStr+' &middot; '+catLbl+whoBit+'</span>'
+        +'<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+dateStr+' &middot; '+(e.isAutoTravel&&e._srcDesc?escapeHtml(e._srcDesc):catLbl+whoBit)+'</span>'
         +'<span style="font-weight:600;flex-shrink:0;white-space:nowrap;color:var(--text)">'+rpEntryHrsHtml(e,_shMap)+'</span>'
         +'</div>';
     }).join('');
@@ -32711,7 +32711,7 @@ function buildOrgLevelCardHtml(entries,label,idPrefix){
       var who=activityTitle(e);
       var whoBit=who&&who!==e.categorie?(' · '+who):'';
       return '<div onclick="rpJumpToDay(\''+(e.datum||'')+'\')" style="display:flex;justify-content:space-between;gap:8px;font-size:12px;padding:6px 4px 6px 15px;cursor:pointer;color:var(--text2)">'
-        +'<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+dateStr+' &middot; '+catLbl+whoBit+'</span>'
+        +'<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+dateStr+' &middot; '+(e.isAutoTravel&&e._srcDesc?escapeHtml(e._srcDesc):catLbl+whoBit)+'</span>'
         +'<span style="font-weight:600;flex-shrink:0;white-space:nowrap;color:var(--text)">'+rpEntryHrsHtml(e,_shMap)+'</span>'
         +'</div>';
     }).join('');
