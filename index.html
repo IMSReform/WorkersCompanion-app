@@ -46657,9 +46657,11 @@ function finishRun(s,t){
 }
 window.swStart=function(btn){
   var box=btn&&btn.closest?btn.closest('#sw-card,#sw-sheet-body'):document;if(!box)box=document;
-  var sel=box.querySelector('select.sw-catsel');var cat=sel?sel.value:'';if(!cat)return;
   var pe=box.querySelector('.sw-person');
-  var s=swGet();s.run={cat:cat,from:now(),paused:0,pauseFrom:null,cid:pe?pe.value:''};s.last=cat;swPut(s);switchOpen=false;refresh();
+  var s=swGet();var cat=s.last||'';
+  if(!cat){var _g=cats();if(_g.length&&_g[0].cats.length)cat=_g[0].cats[0].label;}
+  if(!cat)return;
+  s.run={cat:cat,from:now(),paused:0,pauseFrom:null,cid:pe?pe.value:''};s.last=cat;swPut(s);switchOpen=false;refresh();
 };
 window.swPause=function(){var s=swGet();if(s.run&&!s.run.pauseFrom){s.run.pauseFrom=now();swPut(s);}refresh();};
 window.swResume=function(){var s=swGet();if(s.run&&s.run.pauseFrom){s.run.paused=(s.run.paused||0)+(now()-s.run.pauseFrom);s.run.pauseFrom=null;swPut(s);}refresh();};
