@@ -45,7 +45,7 @@ self.addEventListener('message', e => {
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys().then(ks => Promise.all(
-      ks.filter(k => k !== CACHE).map(k => caches.delete(k))
+      ks.filter(k => k.indexOf('zda-') === 0 && k !== CACHE).map(k => caches.delete(k))
     ))
   );
   self.clients.claim();
