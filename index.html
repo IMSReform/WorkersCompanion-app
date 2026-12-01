@@ -777,6 +777,16 @@ input[type="radio"]:checked::after{content:'';position:absolute;inset:3px;border
 .cal-day.today.cal-day-selected .cal-day-num{background:var(--brand);color:#fff}
 .cal-dots{display:flex;gap:2px;justify-content:center;flex-wrap:wrap;max-width:30px;min-height:6px}
 .cal-dot{width:5px;height:5px;border-radius:50%;flex-shrink:0}
+.cal-chips{display:none}
+@media(min-width:900px){
+.cal-chips{display:flex;flex-direction:column;gap:3px;width:100%;padding:0 5px;box-sizing:border-box;min-width:0}
+.cal-dots{display:none}
+#home-calendar-grid .cal-day{align-items:stretch;min-height:96px;padding-bottom:6px}
+#home-calendar-grid .cal-day-num{align-self:flex-start;margin-left:4px}
+.cal-chip{color:#fff;font-size:12px;font-weight:500;line-height:20px;padding:0 7px;border-radius:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
+.cal-chip-plan{background:var(--amber)}
+.cal-chip-more{font-size:11px;color:var(--text3);text-align:left;padding-left:2px}
+}
 .cal-day-panel{background:var(--surface);border-radius:var(--r);padding:14px;margin-top:8px;box-shadow:var(--shadow);scroll-margin-bottom:110px}
 .cal-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
 .cal-nav-btn{border:none;background:transparent;font-size:20px;cursor:pointer;padding:2px 10px;border-radius:6px;color:var(--brand)}
@@ -33465,9 +33475,23 @@ function renderHomeCalendar(){
       }
     });
     if(plans.length) dots+='<div class="cal-dot" style="background:var(--amber)"></div>';
+    // Wide screens: coloured title chips (max 3 + "+N") instead of dots.
+    var chipItems=[];
+    ents.slice().sort(sortByTimeAsc).forEach(function(e){
+      var cat=findCatByLabel(e.categorie);
+      var col=AARDEN_COLORS[(cat&&cat.aard)||e.aard||'Overig']||'#A1A1AA';
+      var ttl=(e.cursistNaam||'').trim()||(e.omschrijving||'').trim()||catLbl(e.categorie);
+      chipItems.push('<div class="cal-chip" style="background:'+col+'">'+escapeHtml(ttl)+'</div>');
+    });
+    plans.slice().sort(sortByTimeAsc).forEach(function(p){
+      var ttl=(p.cursistNaam||'').trim()||(p.omschrijving||'').trim()||(p.categorie?catLbl(p.categorie):'');
+      chipItems.push('<div class="cal-chip cal-chip-plan">'+escapeHtml(ttl||'…')+'</div>');
+    });
+    var chips=chipItems.slice(0,3).join('')+(chipItems.length>3?'<div class="cal-chip-more">+'+(chipItems.length-3)+'</div>':'');
     h+='<div class="cal-day'+(isToday?' today':'')+(isSel?' cal-day-selected':'')+'" onclick="calSelectDay('+d+');renderHomeCalendar();calRevealDayPanel()">';
     h+='<div class="cal-day-num">'+d+'</div>';
     h+='<div class="cal-dots">'+dots+'</div>';
+    h+='<div class="cal-chips">'+chips+'</div>';
     h+='</div>';
   }
   h+='</div>';
