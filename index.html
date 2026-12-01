@@ -20814,7 +20814,7 @@ function selContactLbl(){return tMap({nl:'— kies cursist —',en:'— select c
 function activityTitle(e){
   // Smart title: person name, location, or description
   if(e.cursistNaam)return e.cursistNaam;
-  if(e.omschrijving)return e.omschrijving.length>40?e.omschrijving.substring(0,40)+'…':e.omschrijving;
+  if(e.omschrijving)return (e.omschrijving.length>40&&!e.isAutoTravel)?e.omschrijving.substring(0,40)+'…':e.omschrijving;
   return getCatLabel(e.categorie);
 }
 function categoryChip(cat){
@@ -24992,7 +24992,7 @@ function expandEntriesForReport(entries){
       var travelCat=(ownCat&&ownCat.travelLabel)?ownCat.travelLabel:'Reizen - Overig';
       out.push(Object.assign({},e,{
         id:e.id+'-reis',categorie:travelCat,aard:'Reistijd',uren:reisU,km:0,kosten:0,reisUren:0,
-        omschrijving:(LANG==='en'?'Travel time for: ':LANG==='es'?'Tiempo de viaje para: ':LANG==='fr'?'Trajet pour : ':LANG==='de'?'Reisezeit für: ':LANG==='it'?'Tempo di viaggio per: ':'Reistijd voor: ')+(e.categorie?getCatLabel(e.categorie):''),
+        omschrijving:(LANG==='en'?'Travel time: ':LANG==='es'?'Tiempo de viaje: ':LANG==='fr'?'Trajet : ':LANG==='de'?'Reisezeit: ':LANG==='it'?'Tempo di viaggio: ':'Reistijd: ')+((e.omschrijving||'').trim()||(e.categorie?getCatLabel(e.categorie):'')),
         isAutoTravel:true,_shadowOf:e.id
       }));
     } else out.push(e);
