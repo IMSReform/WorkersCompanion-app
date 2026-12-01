@@ -1823,6 +1823,7 @@ function hideBootSplash(){
           <span class="acc-title"><span class="acc-icon"><svg><use href="#ico-sliders"/></svg></span><span data-i18n="display_card">Weergave</span></span><span class="acc-chevron">⌄</span>
         </div>
         <div class="settings-item-body">
+        <div id="settings-item-uimode" style="padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid var(--border)"><div class="toggle-label" id="uimode-title" style="margin-bottom:8px"></div><div id="setting-uimode-wrap"></div></div>
         <div class="toggle-row">
           <div><div class="toggle-label" data-i18n="text_size_lbl">Tekstgrootte</div><div class="toggle-sub" data-i18n="text_size_sub">Pas de tekstgrootte aan</div></div>
           <div style="display:flex;gap:4px">
@@ -1862,14 +1863,6 @@ function hideBootSplash(){
         </div>
       </div>
 
-      <div class="settings-item" id="settings-item-uimode">
-        <div class="settings-item-header" onclick="toggleSettingsItem(this)">
-          <span class="acc-title"><span class="acc-icon"><svg><use href="#ico-dashboard"/></svg></span><span id="uimode-title"></span></span><span class="acc-chevron">⌄</span>
-        </div>
-        <div class="settings-item-body">
-        <div id="setting-uimode-wrap"></div>
-        </div>
-      </div>
 
       <div class="settings-item" id="settings-item-ai">
         <div class="settings-item-header" onclick="toggleSettingsItem(this);updateAiKeyStatus()">
@@ -9512,7 +9505,7 @@ function applyHomeFeatures(){
 }
 function renderUiModeSettings(){
   var title=document.getElementById('uimode-title');
-  if(title)title.textContent=tMap({nl:'Weergave: eenvoudig of volledig',en:'View: simple or full',es:'Vista: sencilla o completa',fr:'Affichage : simple ou complet',de:'Ansicht: einfach oder voll',ro:'Vizualizare: simplă sau completă',it:'Vista: semplice o completa',pt:'Visualização: simples ou completa'});
+  if(title)title.textContent=tMap({nl:'Eenvoudig of volledig',en:'Simple or full',es:'Sencilla o completa',fr:'Simple ou complet',de:'Einfach oder voll',ro:'Simplu sau complet',it:'Semplice o completa',pt:'Simples ou completa'});
   var wrap=document.getElementById('setting-uimode-wrap');if(!wrap)return;
   var s=db.settings,mode=s.uiMode||'full';
   var btn=function(m,lbl,sub){var on=mode===m;return '<button type="button" class="btn" onclick="uiSetMode(\''+m+'\')" style="width:100%;text-align:left;margin-bottom:8px;padding:10px 12px;'+(on?'outline:2px solid var(--brand);outline-offset:-2px;background:var(--brand-light)':'')+'"><div style="font-weight:700">'+lbl+'</div><div style="font-size:11.5px;color:var(--text3);font-weight:400;margin-top:2px">'+sub+'</div></button>';};
@@ -9551,7 +9544,7 @@ function uiPick(m){
   if(m==='custom'){
     db.settings.uiModeChosen=true;db.settings.uiMode=db.settings.uiMode||'full';save();
     navTo('settings');
-    setTimeout(function(){var it=document.getElementById('settings-item-uimode');if(it){var hd=it.querySelector('.settings-item-header');if(hd&&!it.classList.contains('open'))toggleSettingsItem(hd);it.scrollIntoView({block:'start'});}},200);
+    setTimeout(function(){var it=document.getElementById('settings-item-uimode');if(it){var par=it.closest('.settings-item'),hd=par&&par.querySelector('.settings-item-header');if(hd&&!par.classList.contains('acc-open'))toggleSettingsItem(hd);it.scrollIntoView({block:'start'});}},200);
     return;
   }
   uiSetMode(m);
