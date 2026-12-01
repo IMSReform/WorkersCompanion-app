@@ -784,7 +784,9 @@ input[type="radio"]:checked::after{content:'';position:absolute;inset:3px;border
 #home-calendar-grid .cal-grid{gap:1px;background:var(--border2);border:1px solid var(--border2);border-radius:10px;overflow:hidden;margin:4px 10px 10px}
 #home-calendar-grid .cal-grid>*{background:var(--surface)}
 #home-calendar-grid .cal-day.cal-day-selected{background:var(--brand-light)}
-#home-calendar-grid .cal-day{align-items:stretch;min-height:96px;padding:4px 0 6px}
+#home-calendar-grid .cal-day{align-items:stretch;min-height:0;aspect-ratio:1/1;overflow:hidden;padding:4px 0 6px}
+#home-calendar-grid .cal-header{aspect-ratio:auto}
+#home-calendar-grid .cal-chip{font-size:clamp(10px,1.1vw,13px);line-height:clamp(16px,1.6vw,21px)}
 #home-calendar-grid .cal-day-num{align-self:flex-start;margin-left:4px}
 .cal-chip{color:#fff;font-size:12px;font-weight:500;line-height:20px;padding:0 7px;border-radius:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
 .cal-chip-plan{background:var(--amber)}
