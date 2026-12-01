@@ -15797,8 +15797,7 @@ function _renderHomeInner(){
   h+='<svg width="18" height="18" style="color:rgba(255,255,255,.6)"><use href="#ico-arrow-right"/></svg>';
   h+='</button>';
 
-  // STOPWATCH (see stopwatch block at the end of the file)
-  if(hoursOn()&&typeof swCard==='function')h+=swCard();
+  // The stopwatch lives on the Vandaag screen; a small circle in the header shows that it is running.
 
   // COMING UP — flat list of planned items, pulled from the calendar's data
   var upcomingLbl=LANG==='en'?'Coming up':LANG==='es'?'Próximamente':LANG==='fr'?'À venir':LANG==='de'?'Demnächst':LANG==='ro'?'Urmează':LANG==='it'?'In arrivo':'Binnenkort';
@@ -46731,16 +46730,22 @@ window.swOpenSheet=openSheet;window.swCloseSheet=closeSheet;
 // Pill: visible on every screen while a block runs or waits, unless the
 // Home card is already on screen.
 function pill(){
-  var s=swGet(),el=document.getElementById('sw-pill');
-  var cardShown=!!document.getElementById('sw-card')&&(['home','vandaag'].indexOf(typeof currentScreen!=='undefined'?currentScreen:'')>=0);
-  var sheetOn=document.getElementById('sw-sheet')&&document.getElementById('sw-sheet').classList.contains('on');
-  var wiz=(typeof currentScreen!=='undefined'?currentScreen:'')==='wizard'||(document.getElementById('s-wizard')&&document.getElementById('s-wizard').classList.contains('active'));
-  var show=(s.run||s.pending.length)&&!cardShown&&!sheetOn&&!wiz;
-  if(!show){if(el)el.classList.remove('on');return;}
-  if(!el){el=document.createElement('button');el.id='sw-pill';el.className='sw-pill';el.onclick=openSheet;document.body.appendChild(el);}
-  var txt=s.run?('<span class="sw-dot'+(s.run.pauseFrom?' p':'')+'"></span><b id="sw-pill-time">'+clock(elapsed(s.run))+'</b><span class="sw-pc">'+esc(catLbl(s.run.cat))+'</span>'):(ICON+'<span class="sw-pc">'+s.pending.length+' · '+L({nl:'nog in te vullen',en:'to complete',es:'por completar',fr:'à compléter',de:'noch eintragen',ro:'de completat',it:'da completare',pt:'por completar'})+'</span>');
-  if(s.run&&s.pending.length)txt+='<span class="sw-badge">'+s.pending.length+'</span>';
-  el.innerHTML=txt;el.classList.add('on');
+  var s=swGet(),el=document.getElementById('g-sw');
+  var old=document.getElementById('sw-pill');if(old)old.classList.remove('on');
+  var show=!!(s.run||s.pending.length);
+  if(!show){if(el)el.style.display='none';return;}
+  if(!el){
+    var host=document.querySelector('.g-header-actions');if(!host)return;
+    el=document.createElement('button');el.id='g-sw';el.type='button';el.className='g-icon-btn g-sw';
+    el.onclick=function(){if(typeof navTo==='function')navTo('vandaag');};
+    host.insertBefore(el,host.firstChild);
+  }
+  el.style.display='';
+  var paused=!!(s.run&&s.run.pauseFrom);
+  el.className='g-icon-btn g-sw'+(s.run?(paused?' paused':' run'):' pend');
+  el.innerHTML=s.run?'<i></i>':'<b>'+s.pending.length+'</b>';
+  el.title=s.run?(catLbl(s.run.cat)+' · '+clock(elapsed(s.run))+(paused?' ('+L({nl:'gepauzeerd',en:'paused',es:'en pausa',fr:'en pause',de:'pausiert',ro:'în pauză',it:'in pausa',pt:'pausado'})+')':'')):(s.pending.length+' · '+L({nl:'nog in te vullen',en:'still to complete',es:'por completar',fr:'à compléter',de:'noch einzutragen',ro:'de completat',it:'da completare',pt:'por completar'}));
+  el.setAttribute('aria-label',el.title);
 }
 var _origNav=window.navTo;
 if(typeof _origNav==='function'){window.navTo=function(){var r=_origNav.apply(this,arguments);setTimeout(pill,0);return r;};}
@@ -46749,6 +46754,7 @@ setInterval(function(){
   var s=swGet();if(!s.run)return;
   var t=clock(elapsed(s.run));
   document.querySelectorAll('.sw-time').forEach(function(a){a.textContent=t;});
+  var gb=document.getElementById('g-sw');if(gb&&s.run)gb.title=catLbl(s.run.cat)+' · '+t;
   var b=document.getElementById('sw-pill-time');if(b)b.textContent=t;
   var ms=elapsed(s.run);
   document.querySelectorAll('.sw-runarc').forEach(function(a){var C=parseFloat(a.getAttribute('data-c')),ac=parseFloat(a.getAttribute('data-acc')),tg=parseFloat(a.getAttribute('data-t'));var len=Math.max(0,Math.min(ms/tg*C,C-ac));a.setAttribute('stroke-dasharray',len.toFixed(1)+' 999');});
@@ -46781,6 +46787,7 @@ st.textContent+='\n/* ===== stopwatch dial (same idea as the Praxiszeit app) ===
 st.textContent+='.sw-core small{font-size:13px!important;font-weight:600;opacity:.9!important;max-width:90%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sw-core b.sw-time{font-size:28px!important;font-weight:600}.sw-core .sw-act{font-size:34px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;display:flex;align-items:center;gap:8px;line-height:1.1}.sw-core .sw-act .sw-sq{width:14px;height:14px}';
 st.textContent+='.sw-play{display:inline-block;width:0;height:0;border-style:solid;border-width:9px 0 9px 15px;border-color:transparent transparent transparent currentColor}.sw-core .sw-sq{background:currentColor;width:15px;height:15px;border-radius:3px}.sw-hov{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);opacity:0;pointer-events:none;transition:opacity .15s}.sw-hov-stop{width:54px;height:54px;border-radius:10px;background:var(--brand)}.sw-hov-play{width:0;height:0;border-style:solid;border-width:32px 0 32px 54px;border-color:transparent transparent transparent #fff;margin-left:8px}@media(hover:hover){.sw-core:hover .sw-hov{opacity:1}.sw-core:hover .sw-act,.sw-core:hover .sw-time,.sw-core:hover small{opacity:.12}.sw-core{transition:transform .12s}.sw-core:hover{transform:scale(1.02)}}.sw-s-working .sw-core .sw-act{color:var(--brand)}';
 st.textContent+='.sw-s-paused .sw-hov-play{border-left-color:var(--brand)}.sw-s-paused .sw-core .sw-act{color:var(--brand)}';
+st.textContent+='.g-sw{position:relative;border-radius:50%!important;border:2px solid rgba(255,255,255,.95)!important;display:flex;align-items:center;justify-content:center}.g-sw i{width:11px;height:11px;border-radius:50%;background:#ff5a4f;display:block;animation:gswpulse 1.3s ease-in-out infinite}.g-sw.paused i{background:#f5b335;animation:none}.g-sw.pend b{font-size:12px;color:#fff;font-weight:800}@keyframes gswpulse{0%{transform:scale(1);opacity:1;box-shadow:0 0 0 0 rgba(255,90,79,.6)}70%{transform:scale(1.1);opacity:.85;box-shadow:0 0 0 7px rgba(255,90,79,0)}100%{transform:scale(1);opacity:1;box-shadow:0 0 0 0 rgba(255,90,79,0)}}';
 document.head.appendChild(st);
 
 function today(){try{return ymdLocal();}catch(e){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}}
