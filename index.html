@@ -15839,7 +15839,9 @@ function _renderHomeInner(){
   h+='<a href="#" onclick="event.stopPropagation();openFullCalendar();return false" style="font-size:12px;color:var(--brand);text-decoration:none;font-weight:500">'+fcLbl('open_full')+'</a>';
   h+='</div>';
   h+='<div id="home-agenda-wrap"></div>';
-  h+='</div><div>';
+  h+='</div></div>'; // calendar row: full width
+  // Follow-up is built into its own buffer and placed next to To-do below (To-do left, Follow-up right).
+  var _hMain=h;h='<div>';
 
   // Follow-up — one unified, urgency-sorted list across cursisten and leden
   // (each still ranked against their own rhythm via getContactTier), rather
@@ -15970,8 +15972,8 @@ function _renderHomeInner(){
     h+='<div class="settings-section-title" style="margin-bottom:8px">'+dayActLbl+'</div>';
     h+='<div id="home-daypanel-wrap"></div>';
   }
-  h+='</div>'; // /col 2
-  h+='</div>'; // /dash-2col-wrap (calendar+follow-up)
+  h+='</div>'; // /col 2 (follow-up)
+  var _fuHtml=h;h=_hMain;
 
   // TO-DO — shown to everyone, regardless of work role. Used to sit right
   // after the big action button, but moved below Calendar/Follow-up (see
@@ -16000,7 +16002,7 @@ function _renderHomeInner(){
   // that one (unchanged from #984), but they can no longer load already
   // out of sync with each other.
   var todoOrPrayerOpen=!!(getAccState('home-todo')||getAccState('home-prayer'));
-  h+='<div class="dash-2col-wrap" style="margin-top:-8px"><div style="grid-column:1/-1">';
+  h+='<div class="dash-2col-wrap" style="margin-top:12px"><div>';
   h+='<div class="settings-section-title" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;cursor:pointer" onclick="toggleTodoOrPrayerAccordion(\'home-todo\',this.querySelector(\'.acc-toggle-btn\'));syncTodoPrayerHeightDeferred()">';
   // Chevron sits right next to the "To do" label itself (not next to
   // "Geschiedenis" on the far right) - it's the accordion toggle for this
@@ -16030,7 +16032,8 @@ function _renderHomeInner(){
   h+='<div id="todo-open-list"></div>';
   h+='</div>';
   h+='</div>';
-  h+='</div>'; // /col 1
+  h+='</div>'; // /col 1 (to-do)
+  h+=_fuHtml; // col 2: follow-up
 
   // The prayer list now lives under Meer (screen 'gebed').
   h+='</div>'; // /dash-2col-wrap (todo+prayer)
@@ -33238,7 +33241,7 @@ function syncFollowupHeightToCalendar(){
   var moreLink=document.getElementById('home-followup-more');
   if(!cal||!rows)return;
   var fuUrgentLabel=tMap({nl:'Toon alle dringende contacten',en:'Show all urgent contacts',es:'Mostrar todos los contactos urgentes',fr:'Afficher tous les contacts urgents',de:'Alle dringenden Kontakte anzeigen',ro:'Arată toate contactele urgente',it:'Mostra tutti i contatti urgenti',pt:'Mostrar todos os contactos urgentes'});
-  if(window.innerWidth<900){
+  if(window.innerWidth<900||cal){
     if(_fuStage>=2){
       rows.style.maxHeight='';
     }else if(_fuStage===1){
