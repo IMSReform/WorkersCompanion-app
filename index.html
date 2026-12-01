@@ -33682,7 +33682,7 @@ function fcWeekMovePrompt(id,kind,ds){
   h+='<div style="font-size:15px;font-weight:700;margin-bottom:4px;text-transform:capitalize">'+dl+'</div>';
   h+='<div style="font-size:13px;color:var(--text2);margin-bottom:12px">'+escapeHtml(it.cursistNaam||activityTitle(it))+'</div>';
   h+='<label style="font-size:12px;color:var(--text3);display:block;margin-bottom:4px">'+tMap({nl:'Tijd',en:'Time',es:'Hora',fr:'Heure',de:'Uhrzeit',ro:'Ora',it:'Ora',pt:'Hora'})+'</label>';
-  h+='<input type="time" id="fc-mv-time" value="'+escapeHtml(cur)+'" style="width:100%;box-sizing:border-box;padding:10px 12px;border:none;border-radius:10px;background:var(--surface2);font:inherit;margin-bottom:16px">';
+  h+='<div style="margin-bottom:16px">'+renderTimePicker('fc-mv-time',cur)+'</div>';
   h+='<div style="display:flex;gap:8px"><button class="btn" onclick="closeModals()" style="flex:1">'+t('cancel_btn')+'</button>';
   h+='<button class="btn primary" onclick="var v=document.getElementById(\'fc-mv-time\').value;closeModals();fcMoveItem('+ssIdArg(it.id)+',\''+kind+'\',\''+ds+'\',v)" style="flex:1">'+tMap({nl:'Verplaatsen',en:'Move',es:'Mover',fr:'Déplacer',de:'Verschieben',ro:'Mută',it:'Sposta',pt:'Mover'})+'</button></div></div>';
   showModal(h);
@@ -34055,7 +34055,7 @@ function openFcQuickAdd(ds){
   var h='<div style="padding:16px">';
   h+='<div style="font-size:15px;font-weight:800;margin-bottom:12px;text-transform:capitalize;color:var(--brand)">'+dl+'</div>';
   h+='<input type="text" id="fc-qa-text" placeholder="'+tMap({nl:'Wat ga je doen? (bv. studie Maria)',en:'What are you doing? (e.g. study Maria)',es:'¿Qué vas a hacer? (p. ej. estudio María)',fr:'Que faites-vous ?',de:'Was machst du?',ro:'Ce faci?',it:'Cosa farai?',pt:'O que vai fazer?'})+'" oninput="fcQAUpdate()" style="'+inp+';margin-bottom:8px" autocomplete="off">';
-  h+='<input type="time" id="fc-qa-time" style="'+inp+';margin-bottom:10px">';
+  h+='<div style="margin-bottom:10px">'+renderTimePicker('fc-qa-time','')+'</div>';
   h+='<div id="fc-qa-sugg" style="margin-bottom:10px"></div>';
   h+='<select id="fc-qa-cat" style="'+inp+';margin-bottom:10px;display:none">'+catOpts+'</select>';
   h+='<div style="display:flex;gap:8px"><button class="btn" onclick="closeModals()" style="flex:1">'+t('cancel_btn')+'</button><button class="btn primary" onclick="fcQASave()" style="flex:1">'+tMap({nl:'Plannen',en:'Plan',es:'Planificar',fr:'Planifier',de:'Planen',ro:'Planifică',it:'Pianifica',pt:'Planejar'})+'</button></div>';
@@ -34451,7 +34451,7 @@ function vcShowResult(r,aiOk){
   h+='<div id="vc-sum" style="margin:8px 0;padding:10px 12px;border-radius:12px;background:var(--brand-light);color:var(--text);font-size:13.5px;font-weight:600;line-height:1.5"></div>';
   h+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">';
   h+='<div>'+lab(tMap({nl:'Datum',en:'Date',es:'Fecha',fr:'Date',de:'Datum',ro:'Data',it:'Data',pt:'Data'}))+'<input type="date" id="vc-date" value="'+(r.date||window._vcDs||ymdLocal())+'" style="'+inp+'"></div>';
-  h+='<div>'+lab(tMap({nl:'Tijd',en:'Time',es:'Hora',fr:'Heure',de:'Uhrzeit',ro:'Ora',it:'Ora',pt:'Hora'}))+'<input type="time" id="vc-time" value="'+(r.time||'')+'" style="'+inp+'"></div>';
+  h+='<div>'+lab(tMap({nl:'Tijd',en:'Time',es:'Hora',fr:'Heure',de:'Uhrzeit',ro:'Ora',it:'Ora',pt:'Hora'}))+renderTimePicker('vc-time',r.time||'')+'</div>';
   h+='</div>';
   h+=lab(tMap({nl:'Categorie',en:'Category',es:'Categoría',fr:'Catégorie',de:'Kategorie',ro:'Categorie',it:'Categoria',pt:'Categoria'}))+'<select id="vc-cat" style="'+inp+'">'+catOpts+'</select>';
   h+=lab(tMap({nl:'Contact',en:'Contact',es:'Contacto',fr:'Contact',de:'Kontakt',ro:'Contact',it:'Contatto',pt:'Contato'}))+'<select id="vc-cu" style="'+inp+'">'+cuOpts+'</select>';
@@ -43120,7 +43120,7 @@ function openEditEntryModal(entryId,skipSummary){
   // so a small change like "2h -> 2.5h" doesn't need the full form.
   var eeQIn='style="width:100%;min-width:0;box-sizing:border-box;text-align:left;padding:10px 12px;border:none;outline:none;border-radius:10px;background:var(--surface2);font:inherit;font-weight:600"';
   eeSumRow(t('wizard_date'), '<input type="date" id="ee-q-datum" value="'+(e.datum||'')+'" '+eeQIn+'>');
-  eeSumRow(t('wizard_time'), '<input type="time" id="ee-q-tijd" value="'+(e.tijd||'')+'" '+eeQIn+'>');
+  eeSumRow(t('wizard_time'), renderTimePicker('ee-q-tijd',e.tijd||''));
   eeSumRow(t('wizard_hours'), '<input type="number" id="ee-q-uren" min="0" step="0.25" value="'+(parseFloat(e.uren)||0)+'" '+eeQIn+'>');
   if(parseFloat(e.km)>0)eeSumRow('Km', Math.round(parseFloat(e.km))+distUnit()+kmBreakdownSuffix(e.kmHeen,e.kmRetour));
   if(parseFloat(e.reisUren)>0)eeSumRow(t('wizard_travel_hours'), parseFloat(e.reisUren)+t('hours_abbr'));
