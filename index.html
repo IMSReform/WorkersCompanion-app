@@ -1793,6 +1793,7 @@ function hideBootSplash(){
   <!-- SETTINGS -->
   <div class="screen" id="s-vandaag"></div>
   <div class="screen" id="s-meer"></div>
+  <div class="screen" id="s-gebed"></div>
   <div class="screen" id="s-proyectos"></div>
 
   <div class="screen" id="s-settings">
@@ -15320,7 +15321,7 @@ function navTo(screen){
   }
   var fabEl=document.getElementById('fab-btn');
   if(fabEl){
-    var hideFab=['wizard','settings','rapport','proyectos','meer'];
+    var hideFab=['wizard','settings','rapport','proyectos','meer','gebed'];
     fabEl.style.display=hideFab.indexOf(screen)>=0?'none':'flex';
   }
   renderSubbar(screen);
@@ -15334,6 +15335,7 @@ function navTo(screen){
   else if(screen==='proyectos'){renderProyectos();}
   else if(screen==='vandaag'&&typeof renderVandaag==='function'){renderVandaag();}
   else if(screen==='meer'&&typeof renderMeer==='function'){renderMeer();}
+  else if(screen==='gebed'&&typeof renderGebed==='function'){renderGebed();}
   if(screen==='settings'){renderCategorySettings();applySettings();renderDriveStatus();updateReminderBar();}
 }
 
@@ -15341,7 +15343,7 @@ function renderSubbar(screen){
   var sb=document.getElementById('g-subbar');
   if(!sb)return;
   sb.innerHTML='';
-  if(screen==='home'||screen==='settings'||screen==='wizard'||screen==='voice'||screen==='proyectos'||screen==='vandaag'||screen==='meer'){sb.style.display='none';return;}
+  if(screen==='home'||screen==='settings'||screen==='wizard'||screen==='voice'||screen==='proyectos'||screen==='vandaag'||screen==='meer'||screen==='gebed'){sb.style.display='none';return;}
   sb.style.display='flex';
 
   if(screen==='log'){
@@ -15979,7 +15981,7 @@ function _renderHomeInner(){
   // that one (unchanged from #984), but they can no longer load already
   // out of sync with each other.
   var todoOrPrayerOpen=!!(getAccState('home-todo')||getAccState('home-prayer'));
-  h+='<div class="dash-2col-wrap" style="margin-top:-8px"><div>';
+  h+='<div class="dash-2col-wrap" style="margin-top:-8px"><div style="grid-column:1/-1">';
   h+='<div class="settings-section-title" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;cursor:pointer" onclick="toggleTodoOrPrayerAccordion(\'home-todo\',this.querySelector(\'.acc-toggle-btn\'));syncTodoPrayerHeightDeferred()">';
   // Chevron sits right next to the "To do" label itself (not next to
   // "Geschiedenis" on the far right) - it's the accordion toggle for this
@@ -16011,33 +16013,7 @@ function _renderHomeInner(){
   h+='</div>';
   h+='</div>'; // /col 1
 
-  // PRAYER LIST — like To-do, but items don't get deleted when "checked":
-  // checking one just marks it prayed-for-today (a filled/checked look), and
-  // it resets automatically the next day so it keeps coming back until the
-  // user explicitly deletes it. Also collapsed by default.
-  h+='<div>';
-  h+='<div class="settings-section-title" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;cursor:pointer" onclick="toggleTodoOrPrayerAccordion(\'home-prayer\',this.querySelector(\'.acc-toggle-btn\'));syncTodoPrayerHeightDeferred()">';
-  // Same reasoning as the To-do header above - chevron grouped with the
-  // label it actually toggles, not with the History link.
-  h+='<div style="display:flex;align-items:center;gap:6px">';
-  h+='<span>'+t('prayer_title')+'</span>';
-  h+='<button type="button" class="acc-toggle-btn" onclick="event.stopPropagation();toggleTodoOrPrayerAccordion(\'home-prayer\',this);syncTodoPrayerHeightDeferred()" title="'+t('prayer_title')+'" style="background:none;border:none;padding:4px;margin:-4px;cursor:pointer;display:flex;color:var(--text3)"><svg width="14" height="14" style="transition:transform .2s'+(todoOrPrayerOpen?';transform:rotate(180deg)':'')+'"><use href="#ico-chevron-down"/></svg></button>';
-  h+='</div>';
-  h+='<a href="#" onclick="event.stopPropagation();openPrayerHistory();return false" style="font-size:12px;color:var(--brand);text-decoration:none;font-weight:500">'+t('prayer_history')+'</a>';
-  h+='</div>';
-  h+='<div class="card card-acc-plain'+(todoOrPrayerOpen?' acc-open':'')+'" data-acc-key="home-prayer">';
-  h+='<div class="acc-body">';
-  h+='<div style="display:flex;gap:6px;margin-bottom:10px">';
-  h+='<input id="prayer-new-input" type="text" placeholder="'+t('prayer_placeholder')+'" style="flex:1;min-width:0" onkeydown="if(event.key===\'Enter\'){addPrayer();}">';
-  h+='<button type="button" id="prayer-cat-toggle" onclick="event.stopPropagation();togglePrayerCatPicker()" title="'+t('prayer_cat_personal')+' / '+t('prayer_cat_work')+'" style="flex-shrink:0;width:38px;border-radius:var(--r-sm);border:1.5px solid var(--border2);background:var(--surface);cursor:pointer;display:flex;align-items:center;justify-content:center">';
-  h+='<span id="prayer-cat-dot" style="width:10px;height:10px;border-radius:50%;background:var(--brand)"></span>';
-  h+='</button>';
-  h+='<button onclick="addPrayer()" style="flex-shrink:0;width:38px;border-radius:var(--r-sm);background:var(--brand);color:#fff;border:none;font-size:18px;line-height:1;cursor:pointer">+</button>';
-  h+='</div>';
-  h+='<div id="prayer-list"></div>';
-  h+='</div>';
-  h+='</div>';
-  h+='</div>'; // /col 2
+  // The prayer list now lives under Meer (screen 'gebed').
   h+='</div>'; // /dash-2col-wrap (todo+prayer)
 
   // Projects (#1045-1052) — right under To-do/Prayer per Gabriel: a redesign
@@ -46805,6 +46781,7 @@ st.textContent+='.g-sw{position:relative;border-radius:50%!important;border:2px 
 st.textContent+='.sw-mini{position:fixed;right:10px;top:70px;z-index:2147483000;width:54px;height:54px;border-radius:50%;border:none;padding:0;background:var(--brand);color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.3);cursor:pointer;display:flex;align-items:center;justify-content:center;font:inherit}.sw-mini b{font-size:13px;font-weight:800;font-variant-numeric:tabular-nums;position:relative;z-index:1}.sw-mini-ring{position:absolute;inset:-4px;border-radius:50%;border:3px solid #ff5a4f;animation:swminipulse 1.4s ease-in-out infinite}.sw-mini.paused .sw-mini-ring{border-color:#f5b335;animation:none}.sw-mini.pend{background:#f5b335}@keyframes swminipulse{0%{transform:scale(1);opacity:1}70%{transform:scale(1.14);opacity:.25}100%{transform:scale(1);opacity:1}}@media print{.sw-mini{display:none!important}}';
 st.textContent+=".sw-dial{overflow:visible}.sw-dialsvg circle{stroke-width:23}.sw-dialsvg .sw-trk{stroke:var(--surface2,var(--border))}.sw-dialsvg .sw-seg{stroke-opacity:.34;opacity:1}.sw-dialsvg .sw-runarc{stroke-opacity:.4}.sw-dialsvg .sw-runarc.p{opacity:1;stroke-opacity:.22}.sw-core{inset:10.2%;box-shadow:0 2px 4px rgba(20,23,31,.10),0 10px 26px rgba(20,23,31,.18),0 0 0 1px rgba(20,23,31,.04)}.sw-core::after{content:'';position:absolute;inset:0;border-radius:50%;border:1.5px solid var(--text3);opacity:0;pointer-events:none}.sw-s-working .sw-core::after{animation:swbreatheout 6.2s cubic-bezier(.22,.55,.3,1) infinite}@keyframes swbreatheout{0%{transform:scale(1);opacity:0}6%{opacity:.5}30%{opacity:.2}70%{opacity:.05}100%{transform:scale(1.58);opacity:0}}.sw-core .sw-act{font-size:36px}.sw-card{overflow:visible}";
 st.textContent+=".sw-core small.sw-since{font-size:11px;font-weight:500;opacity:.65}.sw-core small{white-space:normal;line-height:1.15}.sw-mini{right:26px;background:color-mix(in srgb,var(--brand) 82%,transparent);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}.sw-mini.pend{background:color-mix(in srgb,#f5b335 85%,transparent)}.sw-mini-ring{display:none}.sw-mini::after{content:'';position:absolute;inset:0;border-radius:50%;border:1.5px solid var(--text3);opacity:0;pointer-events:none}.sw-mini.run::after{animation:swbreatheout 6.2s cubic-bezier(.22,.55,.3,1) infinite}";
+st.textContent+=".sw-mini{background:color-mix(in srgb,var(--brand) 55%,transparent)!important;box-shadow:0 3px 12px rgba(0,0,0,.18)!important}.sw-mini b{text-shadow:0 1px 3px rgba(0,0,0,.45)}.sw-mini.pend{background:color-mix(in srgb,#f5b335 60%,transparent)!important}";
 document.head.appendChild(st);
 
 function today(){try{return ymdLocal();}catch(e){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}}
@@ -46848,6 +46825,7 @@ window.renderVandaag=function(){
 function meerItems(){
   var it=[],kantoor=false;try{kantoor=db.settings.workRole==='kantoor';}catch(e){}
   if(!kantoor&&uiFeat('bible'))it.push({s:'bijbelstudies',ic:'ico-book',t:L({nl:'Bijbelstudies',en:'Bible studies',es:'Estudios bíblicos',fr:'Études bibliques',de:'Bibelstudien',ro:'Studii biblice',it:'Studi biblici',pt:'Estudos bíblicos'}),d:L({nl:'Studies, een andere manier om studies te geven',en:'Studies, another way to give studies',es:'Estudios, otra forma de dar estudios',fr:'Études, une autre façon de donner des études',de:'Studien, eine andere Art Studien zu geben',ro:'Studii, un alt mod de a da studii',it:'Studi, un altro modo di dare studi',pt:'Estudos, outra forma de dar estudos'})});
+  if(uiFeat('todo'))it.push({s:'gebed',ic:'ico-list',t:t('prayer_title'),d:L({nl:'Gebedspunten die elke dag terugkomen',en:'Prayer points that come back every day',es:'Puntos de oración que vuelven cada día',fr:'Sujets de prière qui reviennent chaque jour',de:'Gebetsanliegen, die jeden Tag wiederkommen',ro:'Subiecte de rugăciune care revin zilnic',it:'Motivi di preghiera che tornano ogni giorno',pt:'Motivos de oração que voltam todos os dias'})});
   if(uiFeat('projects'))it.push({s:'proyectos',ic:'ico-clipboard',t:L({nl:'Projecten en roosters',en:'Projects and schedules',es:'Proyectos y cronogramas',fr:'Projets et plannings',de:'Projekte und Zeitpläne',ro:'Proiecte și programe',it:'Progetti e cronoprogrammi',pt:'Projetos e cronogramas'}),d:L({nl:'Projecten en het rooster voor je gemeenten',en:'Projects and the schedule for your churches',es:'Proyectos y el cronograma de tus iglesias',fr:'Projets et planning de vos églises',de:'Projekte und der Plan für deine Gemeinden',ro:'Proiecte și programul bisericilor tale',it:'Progetti e programma delle tue chiese',pt:'Projetos e a programação das suas igrejas'})});
   return it;
 }
@@ -46859,10 +46837,23 @@ window.renderMeer=function(){
   h+='</div>';
   el.innerHTML=h;
 };
+window.renderGebed=function(){
+  var el=document.getElementById('s-gebed');if(!el)return;
+  var back=L({nl:'Meer',en:'More',es:'Más',fr:'Plus',de:'Mehr',ro:'Mai mult',it:'Altro',pt:'Mais'});
+  var h='<div class="vd-head" style="margin-bottom:10px"><div><a href="#" onclick="navTo(\'meer\');return false" style="font-size:12px;color:var(--brand);text-decoration:none;font-weight:600">&lsaquo; '+esc(back)+'</a><div class="vd-title">'+esc(t('prayer_title'))+'</div></div>'
+   +'<a href="#" onclick="openPrayerHistory();return false" style="font-size:12px;color:var(--brand);text-decoration:none;font-weight:500">'+esc(t('prayer_history'))+'</a></div>';
+  h+='<div class="card"><div style="display:flex;gap:6px;margin-bottom:10px">'
+   +'<input id="prayer-new-input" type="text" placeholder="'+esc(t('prayer_placeholder'))+'" style="flex:1;min-width:0" onkeydown="if(event.key===\'Enter\'){addPrayer();}">'
+   +'<button type="button" id="prayer-cat-toggle" onclick="event.stopPropagation();togglePrayerCatPicker()" title="'+esc(t('prayer_cat_personal')+' / '+t('prayer_cat_work'))+'" style="flex-shrink:0;width:38px;border-radius:var(--r-sm);border:1.5px solid var(--border2);background:var(--surface);cursor:pointer;display:flex;align-items:center;justify-content:center"><span id="prayer-cat-dot" style="width:10px;height:10px;border-radius:50%;background:var(--brand)"></span></button>'
+   +'<button onclick="addPrayer()" style="flex-shrink:0;width:38px;border-radius:var(--r-sm);background:var(--brand);color:#fff;border:none;font-size:18px;line-height:1;cursor:pointer">+</button></div>'
+   +'<div id="prayer-list"></div></div>';
+  el.innerHTML=h;
+  try{renderPrayerList();}catch(e){}
+};
 function syncNav(){
   var b=document.getElementById('nb-meer');if(b)b.style.display=meerItems().length?'':'none';
   var cs=(typeof currentScreen!=='undefined')?currentScreen:'';
-  if(cs==='bijbelstudies'||cs==='proyectos'||cs==='meer'){
+  if(cs==='bijbelstudies'||cs==='proyectos'||cs==='meer'||cs==='gebed'){
     document.querySelectorAll('.bn-btn').forEach(function(x){x.classList.remove('active');});
     if(b)b.classList.add('active');
   }
