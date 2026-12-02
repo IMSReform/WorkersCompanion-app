@@ -47193,8 +47193,8 @@ window.renderVandaag=function(){
   var done=(db.entries||[]).filter(function(e){return e.categorie&&e.datum===td;}).sort(function(a,b){return (a.tijd||'99:99')<(b.tijd||'99:99')?-1:1;});
   var tot=done.reduce(function(a,e){return a+(entryUren(e)||0);},0);
   var h='<div class="vd-wrap"><div class="vd-head"><div class="vd-title">'+esc(title)+'</div><div class="vd-date">'+esc(dl)+'</div></div>';
-  var vb=verseBar();if(vb)h+='<div class="vd-verse">'+vb+'</div>';
   h+='<div class="vd-left">';
+  var vb=verseBar();if(vb)h+='<div style="margin-bottom:12px">'+vb+'</div>';
   if(hoursOn()&&typeof swCard==='function')h+=swCard();
   else h+='<button class="action-fab" onclick="startWizard()" style="width:100%"><div class="action-fab-ico"><svg width="24" height="24" style="color:#fff"><use href="#ico-plus"/></svg></div><div class="action-fab-text"><div class="action-fab-title">'+t('register_or_plan_fab_title')+'</div></div></button>';
   h+='</div><div class="vd-right"><div class="vd-col">';
