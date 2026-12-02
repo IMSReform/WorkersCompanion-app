@@ -16029,7 +16029,7 @@ function _renderHomeInner(){
   h+='<svg width="15" height="15"><use href="#ico-calendar"/></svg>';
   h+='</button>';
   h+='<button type="button" id="todo-cat-toggle" onclick="event.stopPropagation();toggleTodoCatPicker()" title="'+t('todo_cat_personal')+' / '+t('todo_cat_work')+'" style="flex-shrink:0;width:38px;border-radius:var(--r-sm);border:1.5px solid var(--border2);background:var(--surface);cursor:pointer;display:flex;align-items:center;justify-content:center">';
-  h+='<span id="todo-cat-dot" style="width:10px;height:10px;border-radius:50%;background:var(--brand)"></span>';
+  h+='<span id="todo-cat-dot" style="width:10px;height:10px;border-radius:50%;background:'+(todoNewCategory==='work'?'var(--text3)':'var(--brand)')+'"></span>';
   h+='</button>';
   h+='<button onclick="addTodo()" style="flex-shrink:0;width:38px;border-radius:var(--r-sm);background:var(--brand);color:#fff;border:none;font-size:18px;line-height:1;cursor:pointer">+</button>';
   h+='</div>';
@@ -17794,7 +17794,8 @@ function getTodoDeadlineTier(item){
   if(days<=3)return'soon';
   return null;
 }
-var todoNewCategory='personal';
+// The last chosen category (personal/work) is remembered on this device for the next new to-do.
+var todoNewCategory=(function(){try{return localStorage.getItem('wc_todo_cat')==='work'?'work':'personal';}catch(e){return 'personal';}})();
 var todoNewDeadline=null;
 function toggleTodoDeadlinePicker(){
   var btn=document.getElementById('todo-deadline-toggle');
@@ -17863,6 +17864,7 @@ function todoCatOutsideClick(ev){
 }
 function setTodoCat(cat){
   todoNewCategory=cat;
+  try{localStorage.setItem('wc_todo_cat',cat);}catch(e){}
   var dot=document.getElementById('todo-cat-dot');
   if(dot)dot.style.background=cat==='work'?'var(--text3)':'var(--brand)';
   closeTodoCatPicker();
