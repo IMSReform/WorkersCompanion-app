@@ -46869,7 +46869,7 @@ function segTip(e){
 function dial(s,r){
   // Inner ring = the daily goal; hours beyond it continue as a thinner second lap on the outside, with the same divisions and colours.
   var R=88.5,C=2*Math.PI*R,R2=105,C2=2*Math.PI*R2,T=dayTarget(),td=ymd(now()),accMs=0;
-  var o='<circle class="sw-trk" cx="100" cy="100" r="'+R+'"/><circle class="sw-trk2" cx="100" cy="100" r="'+R2+'"/>';
+  var o='<circle class="sw-trk" cx="100" cy="100" r="'+R+'"/>';
   function arc(cls,rad,Cc,from,to,col,tip,extra){
     var len=(to-from)/T*Cc;if(len<=0)return '';
     return '<circle class="sw-seg'+cls+'" cx="100" cy="100" r="'+rad+'" stroke="'+col+'" stroke-dasharray="'+Math.max(.5,len-1.2).toFixed(1)+' 999" stroke-dashoffset="'+(-(from/T*Cc)).toFixed(1)+'" transform="rotate(-90 100 100)"'+(extra||'')+(tip?' data-tip="'+esc(tip)+'"':'')+'/>';
