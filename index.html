@@ -47122,7 +47122,7 @@ st.textContent=
 +'.vd-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:2px 2px 0}'
 +'.vd-title{font-size:20px;font-weight:800;color:var(--text)}.vd-date{font-size:12px;color:var(--text3);text-transform:capitalize}'
 +'.vd-sec{font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.04em;margin:4px 2px 6px;display:flex;justify-content:space-between}'
-+'.vd-empty{padding:14px 0;text-align:center;color:var(--text3);font-size:13px}.vd-list.card{padding:2px 8px}.vd-list>div:not(.vd-date){background:transparent!important;margin:0!important;border-radius:0!important;border-bottom:1px solid var(--border)}.vd-list>div:not(.vd-date):last-child{border-bottom:none}.vd-list>.vd-date{margin:10px 8px 2px!important;font-size:12px;font-weight:700;color:var(--text3);text-transform:capitalize}.vd-list>.vd-date:first-child{margin-top:8px!important}'
++'.vd-empty{padding:14px 0;text-align:center;color:var(--text3);font-size:13px}.vd-list.card{padding:2px 8px}.vd-hrs{display:flex;justify-content:flex-end;gap:16px;white-space:nowrap}.vd-ht{min-width:46px;text-align:right}.vd-hd{min-width:84px;text-align:right}.vd-list>div:not(.vd-date){background:transparent!important;margin:0!important;border-radius:0!important;border-bottom:1px solid var(--border)}.vd-list>div:not(.vd-date):last-child{border-bottom:none}.vd-list>.vd-date{margin:10px 8px 2px!important;font-size:12px;font-weight:700;color:var(--text3);text-transform:capitalize}.vd-list>.vd-date:first-child{margin-top:8px!important}'
 +'.vd-left .sw-card{padding:18px 16px}'
 +'.vd-tiles{display:grid;gap:10px;grid-template-columns:1fr}'
 +'.vd-tile{display:flex;align-items:center;gap:14px;padding:16px;border-radius:var(--r,14px);background:var(--surface);border:1px solid var(--border);cursor:pointer;text-align:left;font:inherit;color:var(--text);width:100%}'
@@ -47193,7 +47193,7 @@ function entryRow(e){
   var cat=findCatByLabel(e.categorie),col=AARDEN_COLORS[(cat&&cat.aard)||e.aard||'Overig']||'#A1A1AA';
   var idArg=ssIdArg(e.id),topic=e.thema?(getThemaDisplay(e.thema)||e.thema):(e.omschrijving||'');
   var who=activityTitle(e),sub=getCatLabel(e.categorie)+(topic&&topic!==who?' · '+topic:'');
-  return '<div class="activity-card" style="margin-bottom:6px;cursor:pointer" onclick="openEditEntryModal('+idArg+')"><div class="activity-card-inner"><div class="ac-stripe" style="background:'+col+'"></div><div class="ac-body"><div class="ac-top"><div class="ac-who">'+esc(who)+'</div><div class="ac-hours">'+(e.tijd?esc(e.tijd)+' · ':'')+fmtHM(entryUren(e)||0)+'</div></div><div style="font-size:12px;color:var(--text3)">'+esc(sub)+'</div></div></div></div>';
+  return '<div class="activity-card" style="margin-bottom:6px;cursor:pointer" onclick="openEditEntryModal('+idArg+')"><div class="activity-card-inner"><div class="ac-stripe" style="background:'+col+'"></div><div class="ac-body"><div class="ac-top"><div class="ac-who">'+esc(who)+'</div><div class="ac-hours vd-hrs"><span class="vd-ht">'+(e.tijd?esc(e.tijd):'')+'</span><span class="vd-hd">'+fmtHM(entryUren(e)||0)+'</span></div></div><div style="font-size:12px;color:var(--text3)">'+esc(sub)+'</div></div></div></div>';
 }
 window.renderVandaag=function(){
   var el=document.getElementById('s-vandaag');if(!el)return;
