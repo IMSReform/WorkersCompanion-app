@@ -15459,6 +15459,10 @@ function renderSubbar(screen){
     cs.innerHTML='<option value="grouped">'+t('sort_grouped')+'</option><option value="az">A–Z</option><option value="za">Z–A</option><option value="studies">'+t('sort_studies')+'</option><option value="gemeente">'+t('sort_gemeente')+'</option><option value="recent">'+t('sort_recent')+'</option><option value="inactive">'+t('sort_inactive')+'</option><option value="belwhatsapp">'+t('sort_belwhatsapp')+'</option><option value="archived">'+t('sort_archived')+'</option>';
     cs.value=db.settings.cursistSortMode||'grouped';
     sb.appendChild(cs);
+    // Country filter: only shown once contacts live in more than one country (see refreshLandFilter).
+    var ls=document.createElement('select');ls.id='cursist-land';ls.style.cssText='max-width:96px;font-size:12px;display:none';
+    ls.onchange=function(){db.settings.cursistLandFilter=ls.value;save();renderCursisten();};
+    sb.appendChild(ls);
     // Search (wider) — leading minimalist search icon instead of an emoji
     var csWrap=document.createElement('div');
     csWrap.style.cssText='position:relative;flex:3;min-width:100px;display:flex;align-items:center';
@@ -23416,7 +23420,30 @@ function gcExportPdfWorker(selectedKeys,sharePrivate,infra,lang){
   _gcArmPrintFrameCleanupWorker(_printFrame);
 }
 
+function cursistLandKey(cu){return normNameForMatch(String((cu&&cu.land)||'').trim());}
+function refreshLandFilter(){
+  var ls=document.getElementById('cursist-land');if(!ls)return;
+  var map={},none=0,order=[];
+  (db.cursisten||[]).forEach(function(cu){
+    var raw=String((cu&&cu.land)||'').trim(),k=cursistLandKey(cu);
+    if(!k){none++;return;}
+    if(!map[k]){map[k]=raw;order.push(k);}
+  });
+  if(order.length<2&&!(order.length===1&&none)){ls.style.display='none';return;}
+  order.sort(function(a,b){return map[a].localeCompare(map[b]);});
+  var all=tMap({nl:'Alle landen',en:'All countries',es:'Todos los países',fr:'Tous les pays',de:'Alle Länder',ro:'Toate țările',it:'Tutti i paesi',pt:'Todos os países'});
+  var nol=tMap({nl:'Zonder land',en:'No country',es:'Sin país',fr:'Sans pays',de:'Ohne Land',ro:'Fără țară',it:'Senza paese',pt:'Sem país'});
+  var h='<option value="">'+escapeHtml(all)+'</option>'+order.map(function(k){return '<option value="'+escapeHtml(k)+'">'+escapeHtml(map[k])+'</option>';}).join('')+(none?'<option value="__none">'+escapeHtml(nol)+'</option>':'');
+  var cur=db.settings.cursistLandFilter||'';
+  if(cur&&cur!=='__none'&&!map[cur])cur='';
+  if(cur==='__none'&&!none)cur='';
+  ls.innerHTML=h;ls.value=cur;ls.style.display='';
+}
+function landFilterVal(){var ls=document.getElementById('cursist-land');return ls&&ls.style.display!=='none'?ls.value:'';}
+function landMatch(cu,f){if(!f)return true;var k=cursistLandKey(cu);return f==='__none'?!k:k===f;}
 function renderCursisten(){
+  refreshLandFilter();
+  var landF=landFilterVal();
   renderCursistenSummary();
   const el=document.getElementById('cursisten-list');
   const sub=document.getElementById('cursist-sub');
@@ -23446,7 +23473,7 @@ function renderCursisten(){
   if(csQ&&sortMode!=='archived'){
     var searchMatches=db.cursisten.filter(function(cu){
       var h=normNameForMatch((cu.naam||'')+' '+(cu.adres||'')+' '+(cu.plaats||'')+' '+(cu.opmerking||''));
-      return h.indexOf(csQ)>=0;
+      return h.indexOf(csQ)>=0&&landMatch(cu,landF);
     }).sort(function(a,b){return cursistSortName(a).localeCompare(cursistSortName(b),'nl');});
     if(sub)sub.textContent=searchMatches.length+' '+(LANG==='en'?'persons':LANG==='es'?'personas':LANG==='it'?'persone':'personen');
     if(!searchMatches.length){
@@ -23461,6 +23488,7 @@ function renderCursisten(){
     return;
   }
   const list=db.cursisten.filter(function(cu){
+    if(!landMatch(cu,landF))return false;
     if(csQ){var h=normNameForMatch((cu.naam||'')+' '+(cu.adres||'')+' '+(cu.plaats||'')+' '+(cu.opmerking||''));if(h.indexOf(csQ)<0)return false;}
     var isArchived=!!(cu.status&&cu.status!=='actief');
     if(sortMode==='archived')return isArchived;
