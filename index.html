@@ -787,7 +787,7 @@ input[type="radio"]:checked::after{content:'';position:absolute;inset:3px;border
 #home-calendar-grid .cal-day{align-items:stretch;min-height:clamp(80px,7.5vw,100px);padding:4px 0 6px}
 #home-calendar-grid .cal-chip{font-size:clamp(10px,1.1vw,13px);line-height:clamp(16px,1.6vw,21px)}
 #home-calendar-grid .cal-day-num{align-self:flex-start;margin-left:4px}
-.cal-chip{color:#fff;font-size:12px;font-weight:500;line-height:20px;padding:0 7px;border-radius:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
+.cal-chip{cursor:pointer;color:#fff;font-size:12px;font-weight:500;line-height:20px;padding:0 7px;border-radius:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
 .cal-chip-plan{background:var(--amber)}
 .cal-chip-more{font-size:11px;color:var(--text3);text-align:left;padding-left:2px}
 }
@@ -33533,14 +33533,15 @@ function renderHomeCalendar(){
       var cat=findCatByLabel(e.categorie);
       var col=AARDEN_COLORS[(cat&&cat.aard)||e.aard||'Overig']||'#A1A1AA';
       var ttl=(e.cursistNaam||'').trim()||(e.omschrijving||'').trim()||catLbl(e.categorie);
-      chipItems.push('<div class="cal-chip" style="background:'+col+'">'+escapeHtml(ttl)+'</div>');
+      chipItems.push('<div class="cal-chip" style="background:'+col+'" onclick="event.stopPropagation();openEditEntryModal('+ssIdArg(e.id)+')">'+escapeHtml(ttl)+'</div>');
     });
     plans.slice().sort(sortByTimeAsc).forEach(function(p){
       var ttl=(p.cursistNaam||'').trim()||(p.omschrijving||'').trim()||(p.categorie?catLbl(p.categorie):'');
-      chipItems.push('<div class="cal-chip cal-chip-plan">'+escapeHtml(ttl||'…')+'</div>');
+      chipItems.push('<div class="cal-chip cal-chip-plan" onclick="event.stopPropagation();openPlanModal('+ssIdArg(p.id)+')">'+escapeHtml(ttl||'…')+'</div>');
     });
     var chips=chipItems.slice(0,3).join('')+(chipItems.length>3?'<div class="cal-chip-more">+'+(chipItems.length-3)+'</div>':'');
-    h+='<div class="cal-day'+(isToday?' today':'')+(isSel?' cal-day-selected':'')+'" onclick="calSelectDay('+d+');renderHomeCalendar();calRevealDayPanel()">';
+    var dsNew=calYear+'-'+String(calMonth+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+    h+='<div class="cal-day'+(isToday?' today':'')+(isSel?' cal-day-selected':'')+'" onclick="calSelectDay('+d+');renderHomeCalendar();calRevealDayPanel()" ondblclick="openPlanModal(null,\''+dsNew+'\')">';
     h+='<div class="cal-day-num">'+d+'</div>';
     h+='<div class="cal-dots">'+dots+'</div>';
     h+='<div class="cal-chips">'+chips+'</div>';
