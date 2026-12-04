@@ -35568,10 +35568,10 @@ function openPlanModal(planId, prefillDate){
     h += '<label class="calx-opt" style="display:flex;align-items:flex-start;gap:8px;font-size:13px;color:var(--text2);cursor:pointer;line-height:1.4"><input type="checkbox" id="plan-edit-repeat-cal" '+(getCalExportPref()?'checked':'')+' style="width:16px;height:16px;flex-shrink:0;margin-top:1px">'+editRepeatCalLbl+'</label>';
     h += '</div>';
   }
-  h += '<span class="form-label">'+t('wizard_cat')+'</span>';
-  h += '<select id="plan-cat" onchange="onPlanCatChange()" style="margin-bottom:8px"><option value="">'+( t('wizard_choose_cat')||'Kies categorie...')+'</option>'+catOpts+'</select>';
   h += '<span class="form-label">'+t('plan_contact')+'</span>';
   h += '<select id="plan-cursist" onchange="onPlanCursistChange()" style="margin-bottom:8px"><option value="">'+selContactLbl()+'</option>'+cursistenOpts+'</select>';
+  h += '<span class="form-label">'+t('wizard_cat')+'</span>';
+  h += '<select id="plan-cat" onchange="onPlanCatChange()" style="margin-bottom:8px"><option value="">'+( t('wizard_choose_cat')||'Kies categorie...')+'</option>'+catOpts+'</select>';
   // Everything below is secondary detail (description, km, notes, and —
   // for new items — repeat/calendar options) that most plans don't need to
   // touch. Collapsed by default so the common case is just date/time/cat/
