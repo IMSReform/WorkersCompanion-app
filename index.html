@@ -1315,11 +1315,11 @@ input[type="radio"]:checked::after{content:'';position:absolute;inset:3px;border
 .trip-addr .btn{white-space:nowrap}
 .trip-info{font-size:11.5px;color:var(--text3);margin-top:6px;min-height:14px}
 .trip-via{margin-top:10px}
-.trip-leg{display:grid;grid-template-columns:1fr 1fr 96px auto;gap:8px 12px;align-items:end;margin-top:10px}
+.trip-leg{display:grid;grid-template-columns:1fr 1fr 84px 84px auto;gap:8px 12px;align-items:end;margin-top:10px}
 .trip-leg .btn{white-space:nowrap}
 .trip-sub{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--text3);margin-top:14px;padding-top:10px;border-top:1px dashed var(--border)}
 .trip-total{margin-top:12px;font-size:13px;font-weight:800;text-align:right}
-@media(max-width:620px){.trip-leg{grid-template-columns:1fr 1fr}}
+@media(max-width:620px){.trip-leg{grid-template-columns:1fr 1fr 1fr}.trip-leg>div:nth-child(1),.trip-leg>div:nth-child(2){grid-column:1/-1}}
 .trip-via-row{display:flex;gap:8px;align-items:center;margin-bottom:6px}
 .trip-via-row input{flex:1;min-width:0}
 .trip-via-x{border:none;background:none;color:var(--text3);font-size:18px;line-height:1;cursor:pointer;padding:4px 8px}
@@ -19757,19 +19757,20 @@ function kmTripCardHtml(prefix,e,extraHtml){
   var notePh=tMap({nl:'bijv. afspraak geannuleerd, moest terugkeren, afslag gemist',en:'e.g. appointment canceled, had to turn back, missed the exit',es:'p. ej. cita cancelada, tuve que volver, salida perdida',fr:'p. ex. rendez-vous annulé, demi-tour, sortie ratée',de:'z. B. Termin abgesagt, umgekehrt, Ausfahrt verpasst',ro:'ex. programare anulată, a trebuit să mă întorc, ieșire ratată',it:'es. appuntamento annullato, dovuto tornare indietro, uscita persa',pt:'ex. compromisso cancelado, tive de voltar, saída perdida'});
   var rvan=e.retourVan||e.naarAdres||'', rnaar=e.retourNaar||e.vanAdres||'';
   var totLbl=tMap({nl:'Totaal',en:'Total',es:'Total',fr:'Total',de:'Gesamt',ro:'Total',it:'Totale',pt:'Total'});
-  function legHtml(pv,pn,vv,nv,kmId,kmVal,leg,infoId,noteId,noteVal){
+  function legHtml(pv,pn,vv,nv,kmId,kmVal,leg,infoId,noteId,noteVal,timeId,timeVal){
     return '<div class="trip-leg"><div><span class="form-label" style="font-size:11px">'+l1+'</span><input type="text" id="'+pv+'" list="addr-places" autocomplete="off" placeholder="'+escapeHtml(ph)+'" value="'+escapeHtml(vv||'')+'" onchange="kmAddrPicked(this)"></div>'
      +'<div><span class="form-label" style="font-size:11px">'+l2+'</span><input type="text" id="'+pn+'" list="addr-places" autocomplete="off" placeholder="'+escapeHtml(ph)+'" value="'+escapeHtml(nv||'')+'" onchange="kmAddrPicked(this)"></div>'
      +'<div><span class="form-label" style="font-size:11px">'+distLabel()+'</span><input type="number" id="'+kmId+'" min="0" step="1" placeholder="0" value="'+kmVal+'" style="width:100%"></div>'
+     +'<div class="hrs"><span class="form-label" style="font-size:11px">'+tMap({nl:'Rijtijd (u)',en:'Drive (h)',es:'Conducción (h)',fr:'Conduite (h)',de:'Fahrzeit (h)',ro:'Condus (h)',it:'Guida (h)',pt:'Condução (h)'})+'</span><input type="number" inputmode="decimal" id="'+timeId+'" min="0" step="0.25" placeholder="0" value="'+(timeVal?timeVal:'')+'" style="width:100%"></div>'
      +'<div style="display:flex;gap:6px"><button type="button" class="btn sm" onclick="kmAddrCalc(\''+prefix+'\''+(leg?',\'r\'':'')+')">'+calc+'</button>'
      +'<button type="button" class="btn sm" title="'+escapeHtml(noteLbl)+'" aria-label="'+escapeHtml(noteLbl)+'" onclick="var w=document.getElementById(\''+noteId+'-wrap\');w.style.display=w.style.display===\'none\'?\'block\':\'none\';if(w.style.display===\'block\')document.getElementById(\''+noteId+'\').focus()" style="padding:6px 9px"><svg width="14" height="14"><use href="#ico-edit"/></svg></button></div></div>'
      +'<div class="trip-info" id="'+infoId+'"></div>'
      +'<div id="'+noteId+'-wrap" style="display:'+(noteVal?'block':'none')+';margin-top:6px"><input type="text" id="'+noteId+'" placeholder="'+escapeHtml(notePh)+'" value="'+escapeHtml(noteVal||'')+'" style="width:100%"></div>';
   }
-  h+=legHtml(prefix+'-van',prefix+'-naar',e.vanAdres,e.naarAdres,prefix+'-km',heen,false,prefix+'-calc-info',prefix+'-trip-note',e.reisOpmerking);
+  h+=legHtml(prefix+'-van',prefix+'-naar',e.vanAdres,e.naarAdres,prefix+'-km',heen,false,prefix+'-calc-info',prefix+'-trip-note',e.reisOpmerking,prefix+'-reisuren',Math.max(0,(parseFloat(e.reisUren)||0)-(parseFloat(e.reisUrenRetour)||0)));
   h+='<div class="trip-via" id="'+prefix+'-via-wrap" style="display:'+((hasRet||vias.length)?'block':'none')+'"><span class="form-label" style="font-size:11px">'+viaLbl+'</span><div id="'+prefix+'-via-list">'+vias.map(function(v){return kmViaRowHtml(prefix,v);}).join('')+'</div><button type="button" class="btn sm" onclick="kmViaAdd(\''+prefix+'\')">'+addAddr+'</button></div>';
   h+='<div class="trip-foot"><button type="button" class="btn sm" id="'+prefix+'-retour-link" onclick="toggleKmRetour(\''+prefix+'\')">'+(hasRet?kmRetourRemoveLbl():kmRetourAddLbl())+'</button></div>';
-  h+='<div id="'+prefix+'-retour-wrap" style="display:'+(hasRet?'block':'none')+'"><div class="trip-sub">'+kmRetourWordLbl()+'</div>'+legHtml(prefix+'-rvan',prefix+'-rnaar',rvan,rnaar,prefix+'-km-retour',(hasRet?e.kmRetour:''),true,prefix+'-calc-info-r',prefix+'-trip-note-r',e.reisOpmerkingRetour)+'</div>';
+  h+='<div id="'+prefix+'-retour-wrap" style="display:'+(hasRet?'block':'none')+'"><div class="trip-sub">'+kmRetourWordLbl()+'</div>'+legHtml(prefix+'-rvan',prefix+'-rnaar',rvan,rnaar,prefix+'-km-retour',(hasRet?e.kmRetour:''),true,prefix+'-calc-info-r',prefix+'-trip-note-r',e.reisOpmerkingRetour,prefix+'-reisuren-r',e.reisUrenRetour)+'</div>';
   h+='<div class="trip-total" id="'+prefix+'-total" data-lbl="'+escapeHtml(totLbl)+'"></div>';
   h+=vehicleSelectHtml(prefix,e.vehicle||'');
   if(extraHtml)h+='<div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border)">'+extraHtml+'</div>';
@@ -43699,7 +43700,6 @@ function openEditEntryModal(entryId,skipSummary){
   // you fix that?"). With this order - Datum/Uren, Tijdstip/Reisuren,
   // Herhalen/Km - the last row is always Herhalen+Km on both the 2-col
   // (mobile) and 3-col (wide-screen) variants of .ee-fgrid; see its CSS.
-  h+='<div class="hrs"><span class="form-label">'+t('wizard_travel_hours')+'</span><input type="number" id="ee-reisuren" min="0" step="0.25" value="'+(e.reisUren||0)+'" style="width:100%"></div>';
   h+='<div><span class="form-label">'+t('repeat_lbl')+'</span>';
   // Gabriel: this cell had align-self:end left over from when it used to
   // share a row with the Tijdstip picker (which needs bottom-alignment to
@@ -43871,7 +43871,12 @@ function duplicateEditEntry(entryId){
     if(eeKmR2.kmHeen!=null){e.kmHeen=eeKmR2.kmHeen;e.kmRetour=eeKmR2.kmRetour;}
     else{delete e.kmHeen;delete e.kmRetour;}
   }
-  if(reisuren)e.reisUren=parseFloat(reisuren.value)||0;
+  if(reisuren){
+    var _rtH=parseFloat(reisuren.value)||0,_rtRel=document.getElementById('ee-reisuren-r'),_rtW=document.getElementById('ee-retour-wrap');
+    var _rtR=(_rtRel&&_rtW&&_rtW.style.display!=='none')?(parseFloat(_rtRel.value)||0):0;
+    e.reisUren=Math.round((_rtH+_rtR)*100)/100;
+    if(_rtR>0)e.reisUrenRetour=_rtR;else delete e.reisUrenRetour;
+  }
   if(kosten)e.kosten=parseFloat(kosten.value)||0;
   var _ktEl=document.getElementById('ee-kostentype');if(_ktEl)e.kostenType=_ktEl.value||'';
   if(cat)e.categorie=cat.value;
@@ -44050,7 +44055,12 @@ function saveEditEntry(entryId){
     if(eeKmR.kmHeen!=null){e.kmHeen=eeKmR.kmHeen;e.kmRetour=eeKmR.kmRetour;}
     else{delete e.kmHeen;delete e.kmRetour;}
   }
-  if(reisuren)e.reisUren=parseFloat(reisuren.value)||0;
+  if(reisuren){
+    var _rtH=parseFloat(reisuren.value)||0,_rtRel=document.getElementById('ee-reisuren-r'),_rtW=document.getElementById('ee-retour-wrap');
+    var _rtR=(_rtRel&&_rtW&&_rtW.style.display!=='none')?(parseFloat(_rtRel.value)||0):0;
+    e.reisUren=Math.round((_rtH+_rtR)*100)/100;
+    if(_rtR>0)e.reisUrenRetour=_rtR;else delete e.reisUrenRetour;
+  }
   if(kosten)e.kosten=parseFloat(kosten.value)||0;
   var _ktEl=document.getElementById('ee-kostentype');if(_ktEl)e.kostenType=_ktEl.value||'';
   if(cat)e.categorie=cat.value;
