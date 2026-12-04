@@ -43636,18 +43636,37 @@ function openEditEntryModal(entryId,skipSummary){
   // form (unchanged field IDs, so saveEditEntry/duplicateEditEntry keep
   // working) for the gray/empty fields that still need completing.
   var eeSumRows='';
-  var eeSumRow=function(label,val){eeSumRows+='<div'+(String(val).indexOf('ee-q-uren')>=0?' class="hrs"':'')+' style="display:flex;justify-content:space-between;align-items:center;gap:10px 16px;padding:7px 0;font-size:13px"><span style="color:var(--text3);flex:0 0 auto;max-width:38%">'+label+'</span><span style="font-weight:600;text-align:right;flex:1 1 0;min-width:0;max-width:640px;margin-left:auto;overflow-wrap:anywhere">'+val+'</span></div>';};
+  var eeSumRow=function(label,val){eeSumRows+='<div'+(String(val).indexOf('ee-q-uren')>=0?' class="hrs"':'')+' style="display:flex;justify-content:space-between;align-items:center;gap:10px 16px;padding:7px 0;font-size:13px"><span style="color:var(--text3);flex:0 0 130px;max-width:130px">'+label+'</span><span style="font-weight:600;text-align:left;flex:1 1 0;min-width:0;overflow-wrap:anywhere">'+val+'</span></div>';};
   // Quick-edit: date + hours are editable right in the summary (Save below),
   // so a small change like "2h -> 2.5h" doesn't need the full form.
   var eeQIn='style="width:100%;min-width:0;box-sizing:border-box;text-align:left;padding:10px 12px;border:none;outline:none;border-radius:10px;background:var(--surface2);font:inherit;font-weight:600"';
   eeSumRow(t('wizard_date'), '<input type="date" id="ee-q-datum" value="'+(e.datum||'')+'" '+eeQIn+'>');
   eeSumRow(t('wizard_hours'), '<input type="number" id="ee-q-uren" min="0" step="0.25" value="'+(parseFloat(e.uren)||0)+'" oninput="eeQuickAutoTime()" '+eeQIn+'>');
   eeSumRow(t('wizard_time'), renderTimePicker('ee-q-tijd',e.tijd||''));
-  if(parseFloat(e.km)>0)eeSumRow('Km', Math.round(parseFloat(e.km))+distUnit()+kmBreakdownSuffix(e.kmHeen,e.kmRetour));
-  if(parseFloat(e.km)>0&&(e.vanAdres||e.naarAdres))eeSumRow(tMap({nl:'Route',en:'Route',es:'Ruta',fr:'Trajet',de:'Route',ro:'Traseu',it:'Percorso',pt:'Rota'}), escapeHtml(e.vanAdres||'?')+' → '+((e.viaAdressen||[]).map(function(v){return escapeHtml(v)+' → ';}).join(''))+escapeHtml(e.naarAdres||'?')+((e.retourVan||e.retourNaar)?'<br>'+escapeHtml(kmRetourWordLbl())+': '+escapeHtml(e.retourVan||'?')+' → '+escapeHtml(e.retourNaar||'?'):''));
-  if(parseFloat(e.km)>0&&e.reisOpmerkingRetour)eeSumRow(kmRetourWordLbl()+' · '+tMap({nl:'opmerking',en:'note',es:'nota',fr:'remarque',de:'Anmerkung',ro:'observație',it:'nota',pt:'nota'}), escapeHtml(e.reisOpmerkingRetour));
-  if(parseFloat(e.km)>0&&e.reisOpmerking)eeSumRow(tMap({nl:'Opmerking reis',en:'Trip note',es:'Nota del viaje',fr:'Remarque trajet',de:'Fahrtnotiz',ro:'Observație deplasare',it:'Nota viaggio',pt:'Nota da viagem'}), escapeHtml(e.reisOpmerking));
-  if(parseFloat(e.reisUren)>0)eeSumRow(t('wizard_travel_hours'), parseFloat(e.reisUren)+t('hours_abbr'));
+  (function(){
+    var km=parseFloat(e.km)||0,rt=parseFloat(e.reisUren)||0;
+    var hasAddr=km>0&&(e.vanAdres||e.naarAdres);
+    var hasRet=e.kmRetour!=null&&parseFloat(e.kmRetour)>0;
+    var rtR=parseFloat(e.reisUrenRetour)||0,rtH=Math.max(0,rt-rtR);
+    var fmtLeg=function(k,h){var o=[];if(k>0)o.push(Math.round(k)+distUnit());if(h>0)o.push(h+t('hours_abbr'));return o.join(' · ');};
+    var sub=function(txt){return txt?'<div style="font-weight:400;font-size:12px;color:var(--text3);margin-top:2px">'+txt+'</div>':'';};
+    if(!hasAddr){
+      if(km>0)eeSumRow('Km', Math.round(km)+distUnit()+kmBreakdownSuffix(e.kmHeen,e.kmRetour));
+      if(km>0&&e.reisOpmerking)eeSumRow(tMap({nl:'Opmerking reis',en:'Trip note',es:'Nota del viaje',fr:'Remarque trajet',de:'Fahrtnotiz',ro:'Observație deplasare',it:'Nota viaggio',pt:'Nota da viagem'}), escapeHtml(e.reisOpmerking));
+      if(rt>0)eeSumRow(t('wizard_travel_hours'), rt+t('hours_abbr'));
+      return;
+    }
+    var heenLbl=tMap({nl:'Heen',en:'Outbound',es:'Ida',fr:'Aller',de:'Hinfahrt',ro:'Dus',it:'Andata',pt:'Ida'});
+    var retLbl=tMap({nl:'Retour',en:'Return',es:'Vuelta',fr:'Retour',de:'Rückfahrt',ro:'Întoarcere',it:'Ritorno',pt:'Volta'});
+    var totLbl=tMap({nl:'Totaal',en:'Total',es:'Total',fr:'Total',de:'Gesamt',ro:'Total',it:'Totale',pt:'Total'});
+    var route=escapeHtml(e.vanAdres||'?')+' → '+((e.viaAdressen||[]).map(function(v){return escapeHtml(v)+' → ';}).join(''))+escapeHtml(e.naarAdres||'?');
+    var heenKm=hasRet?(e.kmHeen!=null?e.kmHeen:km-parseFloat(e.kmRetour)):km;
+    eeSumRow(heenLbl, route+sub(fmtLeg(heenKm,rtH))+sub(e.reisOpmerking?escapeHtml(e.reisOpmerking):''));
+    if(hasRet){
+      eeSumRow(retLbl, escapeHtml(e.retourVan||e.naarAdres||'?')+' → '+escapeHtml(e.retourNaar||e.vanAdres||'?')+sub(fmtLeg(parseFloat(e.kmRetour),rtR))+sub(e.reisOpmerkingRetour?escapeHtml(e.reisOpmerkingRetour):''));
+      eeSumRow(totLbl, fmtLeg(km,rt));
+    }
+  })();
   if(parseFloat(e.kosten)>0)eeSumRow(t('col_kosten'), currencySymbol()+parseFloat(e.kosten).toFixed(2).replace('.',',')+(e.kostenType?' · '+kostenTypeLabel(e.kostenType):''));
   var eePhotos=entryPhotos(e);
   if(eePhotos.length)eeSumRow(receiptPhotoLabel(), eePhotos.map(function(p){return '<img src="'+p.thumb+'" style="width:32px;height:32px;object-fit:cover;border-radius:6px;border:1px solid var(--border);vertical-align:middle;margin-left:4px">';}).join(''));
