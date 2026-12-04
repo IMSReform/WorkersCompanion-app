@@ -24098,6 +24098,50 @@ function parseVcfContact(txt){
   return d;
 }
 
+// ── Address suggestions for contact address fields (OpenStreetMap/Nominatim) ──
+(function(){
+  var timer=null, map={}, seq=0;
+  function pre(id){return id==='c-adres'?'c-':(id==='edit-c-adres'?'edit-c-':null);}
+  function dl(){
+    var d=document.getElementById('addr-suggest');
+    if(!d){d=document.createElement('datalist');d.id='addr-suggest';document.body.appendChild(d);}
+    return d;
+  }
+  function fill(p,a){
+    function set(id,v){var el=document.getElementById(p+id);if(el&&v)el.value=v;}
+    set('adres',a.adres);set('postcode',a.postcode);set('plaats',a.plaats);set('land',a.land);
+  }
+  document.addEventListener('input',function(ev){
+    var el=ev.target,p=el&&pre(el.id);if(!p)return;
+    el.setAttribute('list','addr-suggest');el.setAttribute('autocomplete','off');
+    var v=el.value;
+    if(map[v]){fill(p,map[v]);return;}   // a suggestion was chosen
+    clearTimeout(timer);
+    if(v.trim().length<4)return;
+    var my=++seq;
+    timer=setTimeout(function(){
+      var lang=LANG||'nl';
+      fetch('https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=6&accept-language='+encodeURIComponent(lang)+'&q='+encodeURIComponent(v))
+        .then(function(r){return r.json();}).then(function(rs){
+          if(my!==seq)return;
+          var d=dl();d.innerHTML='';map={};
+          (rs||[]).forEach(function(r){
+            var a=r.address||{};
+            var street=a.road||a.pedestrian||a.footway||a.path||'';
+            if(!street)return;
+            var adres=street+(a.house_number?' '+a.house_number:'');
+            var plaats=a.city||a.town||a.village||a.municipality||a.hamlet||'';
+            var o={adres:adres,postcode:a.postcode||'',plaats:plaats,land:a.country||''};
+            var label=adres+(plaats?', '+plaats:'');
+            if(map[label])return;
+            map[label]=o;
+            var op=document.createElement('option');op.value=label;d.appendChild(op);
+          });
+        }).catch(function(){});
+    },600);
+  });
+})();
+
 // ── Legacy congregation member list import ──────────────────────────────
 // Single entry point for the Contacts-tab "Importeren" button. There is no
 // embedded member data of any kind here - the app never ships real people
