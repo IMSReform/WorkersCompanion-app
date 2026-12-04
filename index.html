@@ -20842,10 +20842,11 @@ function populateLogMonths(){
 function selThemaLbl(){return tMap({nl:'— kies thema —',en:'— choose topic —',es:'— elegir tema —',fr:'— choisir un sujet —',de:'— Thema wählen —',ro:'— alege tema —',it:'— scegli argomento —',pt:'— escolher tema —'});}
 function selContactLbl(){return tMap({nl:'— kies cursist —',en:'— select contact —',es:'— seleccionar contacto —',fr:'— choisir un contact —',de:'— Kontakt auswählen —',ro:'— selectează contact —',it:'— seleziona contatto —',pt:'— selecionar contato —'});}
 // Entries made from a stopwatch block that still needs its details get this marker next to their title.
+function incLblRun(){return tMap({nl:'loopt nog',en:'still running',es:'en curso',fr:'en cours',de:'läuft noch',ro:'în desfășurare',it:'in corso',pt:'em curso'});}
 function incLbl(){return tMap({nl:'nog invullen',en:'to complete',es:'por completar',fr:'à compléter',de:'noch ergänzen',ro:'de completat',it:'da completare',pt:'por completar'});}
 function activityTitle(e){
   // Smart title: person name, location, or description
-  var inc=e&&e.onvolledig?' · '+incLbl():'';
+  var inc=e&&e.onvolledig?' · '+(e.lopend?incLblRun():incLbl()):'';
   if(e.cursistNaam)return e.cursistNaam+inc;
   if(e.omschrijving)return ((e.omschrijving.length>40&&!e.isAutoTravel)?e.omschrijving.substring(0,40)+'…':e.omschrijving)+inc;
   return getCatLabel(e.categorie)+inc;
@@ -43627,7 +43628,7 @@ function duplicateEditEntry(entryId){
   if(datum)e.datum=datum.value;
   if(tijd)e.tijd=tijd.value||'';
   if(uren)e.uren=parseFloat(uren.value)||0;
-  if(!e.tijd&&e.uren>0){var _ai=autoStartInfo(e.uren,e.datum);if(_ai){e.tijd=_ai.tijd;e.datum=_ai.datum;}}if(e.onvolledig){delete e.onvolledig;delete e._swId;}
+  if(!e.tijd&&e.uren>0){var _ai=autoStartInfo(e.uren,e.datum);if(_ai){e.tijd=_ai.tijd;e.datum=_ai.datum;}}if(e.onvolledig){delete e.onvolledig;delete e._swId;delete e.lopend;delete e._swRun;}
   if(km){
     var eeKmR2=readKmWithRetour('ee');
     e.km=eeKmR2.km;
@@ -43802,7 +43803,7 @@ function saveEditEntry(entryId){
   if(datum)e.datum=datum.value;
   if(tijd)e.tijd=tijd.value||'';
   if(uren)e.uren=parseFloat(uren.value)||0;
-  if(!e.tijd&&e.uren>0){var _ai=autoStartInfo(e.uren,e.datum);if(_ai){e.tijd=_ai.tijd;e.datum=_ai.datum;}}if(e.onvolledig){delete e.onvolledig;delete e._swId;}
+  if(!e.tijd&&e.uren>0){var _ai=autoStartInfo(e.uren,e.datum);if(_ai){e.tijd=_ai.tijd;e.datum=_ai.datum;}}if(e.onvolledig){delete e.onvolledig;delete e._swId;delete e.lopend;delete e._swRun;}
   if(km){
     var eeKmR=readKmWithRetour('ee');
     e.km=eeKmR.km;
@@ -46946,7 +46947,7 @@ window.swPick=function(sel){
   if(s.run.cat===cat)return;
   var cid=s.run.cid||'';
   finishRun(s,t);
-  s.run={cat:cat,from:t,paused:0,pauseFrom:null,cid:''};s.last=cat;swPut(s);switchOpen=false;refresh();swGeoStart(s.run);
+  s.run={cat:cat,from:t,paused:0,pauseFrom:null,cid:''};s.last=cat;swPut(s);switchOpen=false;refresh();swGeoStart(s.run);swRunPlaceholder(s.run);
 };
 window.swCard=function(){return '<div class="card sw-card" id="sw-card">'+panel()+'</div>';};
 
@@ -46980,11 +46981,43 @@ function swGrab(cb){
 function swPlaceholder(p){
   if(!p||(db.entries||[]).some(function(e){return e._swId===p.id;}))return;
   var q=quarter(p.ms),trav=swIsTravel(p.cat);
+  // The entry created when this block started (see swRunPlaceholder) simply becomes the finished one.
+  var run=(db.entries||[]).find(function(x){return x._swRun===p.from;});
+  if(run){
+    run._swId=p.id;delete run._swRun;delete run.lopend;
+    run.uren=trav?0:q;run.reisUren=trav?q:0;run.categorie=p.cat;
+    if(p.fromLoc&&p.fromLoc.addr)run.vanAdres=p.fromLoc.addr;
+    if(p.toLoc&&p.toLoc.addr)run.naarAdres=p.toLoc.addr;
+    touch(run);save();return;
+  }
   var e={id:genEntryId(),datum:ymd(p.from),tijd:hm(p.from),categorie:p.cat,uren:trav?0:q,reisUren:trav?q:0,omschrijving:'',onvolledig:true,_swId:p.id};
   if(p.cid){var c=(db.cursisten||[]).find(function(x){return String(x.id)===String(p.cid);});if(c){e.cursistId=c.id;e.cursistNaam=c.naam;}}
   if(p.fromLoc&&p.fromLoc.addr)e.vanAdres=p.fromLoc.addr;
   if(p.toLoc&&p.toLoc.addr)e.naarAdres=p.toLoc.addr;
   touch(e);db.entries.unshift(e);save();
+}
+// While the stopwatch runs there is already an entry "still running" with the start time, so even if the app data is lost it is on Drive.
+function swRunPlaceholder(run){
+  if(!run||(db.entries||[]).some(function(e){return e._swRun===run.from;}))return;
+  var e={id:genEntryId(),datum:ymd(run.from),tijd:hm(run.from),categorie:run.cat,uren:0,reisUren:0,omschrijving:'',onvolledig:true,lopend:true,_swRun:run.from};
+  if(run.cid){var c=(db.cursisten||[]).find(function(x){return String(x.id)===String(run.cid);});if(c){e.cursistId=c.id;e.cursistNaam=c.naam;}}
+  touch(e);db.entries.unshift(e);save();
+  window._swLastSave=Date.now();
+}
+function swRunSync(run){
+  if(!run)return;
+  var e=(db.entries||[]).find(function(x){return x._swRun===run.from;});
+  if(!e)return;
+  var q=quarter(elapsed(run)),trav=swIsTravel(run.cat);
+  if((trav?e.reisUren:e.uren)===q)return;
+  e.uren=trav?0:q;e.reisUren=trav?q:0;touch(e);save();
+}
+function swRemoveRunPlaceholder(from){
+  var e=(db.entries||[]).find(function(x){return x._swRun===from;});
+  if(!e)return;
+  recordTombstone('entries',e.id);
+  db.entries=db.entries.filter(function(x){return x!==e;});
+  save();
 }
 function swRemovePlaceholder(id){
   var e=(db.entries||[]).find(function(x){return x._swId===id;});
@@ -47028,7 +47061,7 @@ function finishRun(s,t){
   var r=s.run;if(!r)return null;
   var end=r.pauseFrom||t,ms=elapsed(r,t);
   s.run=null;
-  if(ms<30000)return null; // accidental tap
+  if(ms<30000){swRemoveRunPlaceholder(r.from);return null;} // accidental tap
   var p={id:t,cat:r.cat,from:r.from,to:end,ms:ms,cid:r.cid||''};
   if(r.fromLoc)p.fromLoc=r.fromLoc;
   s.pending.push(p);
@@ -47042,7 +47075,7 @@ window.swStart=function(btn){
   var s=swGet();var cat=s.last||'';
   if(!cat){var _g=cats();if(_g.length&&_g[0].cats.length)cat=_g[0].cats[0].label;}
   if(!cat)return;
-  s.run={cat:cat,from:now(),paused:0,pauseFrom:null,cid:pe?pe.value:''};s.last=cat;swPut(s);switchOpen=false;refresh();swGeoStart(s.run);
+  s.run={cat:cat,from:now(),paused:0,pauseFrom:null,cid:pe?pe.value:''};s.last=cat;swPut(s);switchOpen=false;refresh();swGeoStart(s.run);swRunPlaceholder(s.run);
 };
 window.swPause=function(){var s=swGet();if(s.run&&!s.run.pauseFrom){s.run.pauseFrom=now();swPut(s);}refresh();};
 window.swResume=function(){var s=swGet();if(s.run&&s.run.pauseFrom){s.run.paused=(s.run.paused||0)+(now()-s.run.pauseFrom);s.run.pauseFrom=null;swPut(s);}refresh();};
@@ -47052,7 +47085,7 @@ window.swSwitch=function(btn){
   var s=swGet(),t=now();
   if(s.run&&s.run.cat===cat){switchOpen=false;refresh();return;}
   finishRun(s,t);
-  s.run={cat:cat,from:t,paused:0,pauseFrom:null};s.last=cat;swPut(s);switchOpen=false;refresh();swGeoStart(s.run);
+  s.run={cat:cat,from:t,paused:0,pauseFrom:null};s.last=cat;swPut(s);switchOpen=false;refresh();swGeoStart(s.run);swRunPlaceholder(s.run);
 };
 window.swStop=function(){
   var s=swGet(),p=finishRun(s,now());swPut(s);switchOpen=false;
@@ -47113,6 +47146,8 @@ if(typeof _origEditEntry==='function'){
     try{
       var e=(db.entries||[]).find(function(x){return String(x.id)===String(id);});
       if(e&&e.onvolledig&&e._swId&&swGet().pending.some(function(p){return p.id===e._swId;})){swFill(e._swId);return;}
+      var rn=swGet().run;
+      if(e&&e.lopend&&rn&&rn.from===e._swRun){navTo('vandaag');return;} // still running: stop it from the stopwatch
     }catch(err){}
     return _origEditEntry.apply(this,arguments);
   };
@@ -47201,6 +47236,7 @@ setInterval(function(){
   var mb=document.querySelector('#sw-mini b');if(mb&&s.run)mb.textContent=miniTime(elapsed(s.run));
   var b=document.getElementById('sw-pill-time');if(b)b.textContent=t;
   var ms=elapsed(s.run);
+  if(Date.now()-(window._swLastSave||0)>600000){window._swLastSave=Date.now();swRunSync(s.run);}
   document.querySelectorAll('.sw-runarc').forEach(function(a){var C=parseFloat(a.getAttribute('data-c')),base=parseFloat(a.getAttribute('data-base')),tg=parseFloat(a.getAttribute('data-t')),lap=a.getAttribute('data-lap')==='1'?1:0;var from=lap?Math.max(base,tg):Math.min(base,tg),to=Math.min(base+ms,(lap+1)*tg);var len=Math.max(0,to-from)/tg*C;a.setAttribute('stroke-dasharray',len.toFixed(1)+' 999');});
 },1000);
 document.addEventListener('visibilitychange',function(){if(!document.hidden)refresh();});
