@@ -1668,7 +1668,7 @@ function hideBootSplash(){
       <button class="g-icon-btn" id="g-voice-btn" onclick="navTo('voice')" title="Stem" aria-label="Voice" style="display:none">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
       </button>
-      <button class="g-icon-btn" id="g-refresh-btn" onclick="syncNow()" title="Synchroniseer nu: haalt wijzigingen van andere toestellen op en verstuurt je eigen wijzigingen naar Google Drive" style="display:none">
+      <button class="g-icon-btn" id="g-refresh-btn" onclick="headerRefresh()" title="Synchroniseer nu: haalt wijzigingen van andere toestellen op en verstuurt je eigen wijzigingen naar Google Drive" style="display:none">
         <svg width="18" height="18"><use href="#ico-reload"/></svg>
       </button>
       <button class="g-icon-btn" id="g-sync-badge-btn" onclick="openDriveSettings()" title="Sync status" style="position:relative">
@@ -9688,7 +9688,7 @@ function applyLanguage(){
   // attributes aren't covered by the generic [data-i18n] pass below, so
   // these are updated by id instead.
   var refreshBtn=document.getElementById('g-refresh-btn');
-  if(refreshBtn)refreshBtn.title=t('header_sync_tip');
+  if(refreshBtn)refreshBtn.title=t('header_sync_tip')+' + '+tMap({nl:'app bijwerken',en:'update app',es:'actualizar la app',fr:"mettre à jour l'app",de:'App aktualisieren',ro:'actualizează aplicația',it:"aggiorna l'app",pt:'atualizar a app'});
   var darkBtn=document.getElementById('dark-toggle-btn');
   if(darkBtn)darkBtn.title=t('header_darkmode_tip');
   var settingsBtn=document.getElementById('g-settings-btn');
@@ -13203,6 +13203,12 @@ async function syncNow(){
     if(btnLabel)btnLabel.textContent=t('sync_now_done');
   }catch(e){}
   setTimeout(function(){if(btn)btn.disabled=false;if(btnLabel)btnLabel.textContent=origLabel;},2000);
+}
+// Header refresh button: sync with Drive, then also load the newest app version (same as Settings > App bijwerken).
+async function headerRefresh(){
+  var connected=!!(useGoogleDrive&&accessToken);
+  try{await syncNow();}catch(e){}
+  if(connected)forceAppUpdate(true);
 }
 // Pull-to-refresh (mobile) — drag down from the very top of the page to
 // trigger the same refresh as syncNow()/the header button. Plain touch
@@ -44637,8 +44643,8 @@ function applyAppUpdate(){
 // unregister + cache-clear to break out. This only touches the Cache
 // Storage/service-worker registration - it does NOT touch localStorage,
 // where the actual app data lives, so nothing here can lose the user's data.
-function forceAppUpdate(){
-  if(!confirm(t('force_update_confirm')))return;
+function forceAppUpdate(skipConfirm){
+  if(skipConfirm!==true&&!confirm(t('force_update_confirm')))return;
   var tasks=[];
   if('serviceWorker' in navigator){
     tasks.push(navigator.serviceWorker.getRegistrations().then(function(regs){
