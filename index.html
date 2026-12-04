@@ -43652,8 +43652,6 @@ function openEditEntryModal(entryId,skipSummary){
   h+='<label style="flex:1;display:flex;align-items:center;justify-content:center;gap:7px;padding:8px 10px;border-radius:8px;background:var(--surface2);cursor:pointer"><input type="radio" name="ee-niveau" value="union"'+(e.niveau==='union'?' checked':'')+' style="accent-color:var(--brand)"><span style="font-size:13px;color:var(--text)">'+orgUnionLabel()+'</span></label>';
   h+='</div>';
   h+='</div>';
-  // Category & who first, then the trip card (km, addresses, costs).
-  h+=kmTripCardHtml('ee',e,_eeCosts);
   h+='<div class="settings-section-title" style="margin-top:22px;padding-top:14px;border-top:1px solid var(--border)">'+tMap({nl:'Thema & opmerkingen',en:'Topic & notes',es:'Tema y notas',fr:'Sujet et notes',de:'Thema & Notizen',ro:'Temă și note',it:'Argomento e note',pt:'Tema e notas'})+'</div>';
   h+='<span class="form-label">'+t('wizard_theme')+'</span>';
   h+='<select id="ee-thema" style="width:100%;margin-bottom:8px" onchange="toggleEeVrij()">'+themaOpts+'</select>';
@@ -43674,6 +43672,8 @@ function openEditEntryModal(entryId,skipSummary){
   h+='<span class="form-label">'+t('wizard_note')+'</span>';
   h+='<textarea id="ee-opmerking" style="width:100%;height:60px;margin-bottom:4px">'+(e.opmerking||'')+'</textarea>';
   h+='<div style="margin-bottom:12px">'+notePrivateCheckboxHtml('ee-opmerking-private',!!e.notitiePrive)+'</div>';
+  // The trip card (km, addresses, costs) comes last, just above the buttons.
+  h+=kmTripCardHtml('ee',e,_eeCosts);
   h+='<div style="display:flex;gap:8px;flex-wrap:wrap">';
   h+='<button class="btn danger sm" onclick="deleteEntry('+entryIdArg+');closeModals()" style="flex:0 0 auto">'
     +t('delete_btn')+'</button>';
