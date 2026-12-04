@@ -1317,6 +1317,8 @@ input[type="radio"]:checked::after{content:'';position:absolute;inset:3px;border
 .trip-addr .btn{white-space:nowrap}
 .trip-info{font-size:11.5px;color:var(--text3);margin-top:6px;min-height:14px}
 .trip-via{margin-top:10px}
+.ee-hdr-time select{font-family:Poppins,Roboto,sans-serif;font-weight:800;font-size:clamp(14px,3.4vw,19px);letter-spacing:-.3px;color:var(--brand);background:var(--surface);height:40px;padding:0 10px;border:none;border-radius:10px}
+.ee-hdr-time span{font-weight:800;color:var(--brand)}
 .trip-leg{display:grid;grid-template-columns:1fr 1fr 84px 84px auto;gap:8px 12px;align-items:end;margin-top:10px}
 .trip-leg .btn{white-space:nowrap}
 .trip-leg .form-label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -43761,7 +43763,7 @@ function openEditEntryModal(entryId,skipSummary){
     +'<div><span class="form-label" style="font-size:10px">'+t('wizard_date')+'</span><input type="date" id="ee-datum" value="'+(e.datum||'')+'" style="'+_tIn+';width:170px"></div>'
     +'<div style="flex:1 1 220px;min-width:0"><span class="form-label" style="font-size:10px">'+t('wizard_desc')+'</span><input type="text" id="ee-omschrijving" value="'+(e.omschrijving||'').replace(/"/g,'&quot;')+'" style="'+_tIn+';width:100%"></div>'
     +'<div class="hrs"><span class="form-label" style="font-size:10px">'+t('wizard_hours')+'</span><input type="number" id="ee-uren" min="0" step="0.25" value="'+(e.uren||0)+'" style="'+_tIn+';width:90px;height:40px;padding-top:0;padding-bottom:0"></div>'
-    +'<div><span class="form-label" style="font-size:10px">'+t('wizard_time')+'</span>'+renderTimePicker('ee-tijd',e.tijd||'')+'</div>'
+    +'<div><span class="form-label" style="font-size:10px">'+t('wizard_time')+'</span>'+'<div class="ee-hdr-time">'+renderTimePicker('ee-tijd',e.tijd||'')+'</div></div>'
     +'</div></div>';
   var _eeCosts='<div style="margin-bottom:8px"><span class="form-label">'+t('col_kosten')+' ('+currencySymbol()+')</span><input type="number" id="ee-kosten" min="0" step="0.01" value="'+(e.kosten||0)+'" style="width:100%">'+kostenTypeSelectHtml('ee-kostentype',e.kostenType,'margin-top:6px;width:100%')+'</div>'+receiptPhotoFieldHtml('ee-receipt-photo-widget');
   h+='<span class="form-label">'+contactFieldLbl()+'</span>';
@@ -43872,6 +43874,8 @@ function openEditEntryModal(entryId,skipSummary){
     +t('delete_btn')+'</button>';
   h+='<button class="btn" onclick="closeModals()" style="flex:1">'
     +t('cancel_btn')+'</button>';
+  h+='<button class="btn sm" onclick="duplicateEditEntry('+entryIdArg+')" style="display:flex;align-items:center;justify-content:center;gap:6px"><svg width="14" height="14"><use href="#ico-refresh"/></svg>'
+    +t('save_as_new_btn')+'</button>';
   h+='<button class="btn primary" onclick="saveEditEntry('+entryIdArg+')" style="flex:1">'
     +t('save_btn')+'</button>';
   h+='</div>';
@@ -43881,8 +43885,6 @@ function openEditEntryModal(entryId,skipSummary){
   // overwriting the original — lets you tweak the date/study/etc. and log
   // it as a repeat without losing the original entry. With a repeat option
   // selected above, this creates the whole series instead of just one copy.
-  h+='<button class="btn sm" onclick="duplicateEditEntry('+entryIdArg+')" style="width:100%;margin-top:8px;display:flex;align-items:center;justify-content:center;gap:6px"><svg width="14" height="14"><use href="#ico-refresh"/></svg>'
-    +t('save_as_new_btn')+'</button>';
   h+='</div>'; // close ee-full-form
   h+='</div>';
   showModalCentered(h,{wide:true});
