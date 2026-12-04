@@ -43728,25 +43728,6 @@ function openEditEntryModal(entryId,skipSummary){
   // you fix that?"). With this order - Datum/Uren, Tijdstip/Reisuren,
   // Herhalen/Km - the last row is always Herhalen+Km on both the 2-col
   // (mobile) and 3-col (wide-screen) variants of .ee-fgrid; see its CSS.
-  h+='<div><span class="form-label">'+t('repeat_lbl')+'</span>';
-  // Gabriel: this cell had align-self:end left over from when it used to
-  // share a row with the Tijdstip picker (which needs bottom-alignment to
-  // match its taller custom widget) - now that Herhalen sits in the row
-  // below with Reisuren and Km instead, that same align-self:end pushed its
-  // label down below where Reisuren/Km's labels start, especially once
-  // Km's cell grew taller from the "+ Retour toevoegen" link. Dropping it
-  // lets Herhalen's label line up at the top with Reisuren and Km, like the
-  // screenshot showed it should.
-  h+='<select id="ee-repeat" onchange="onEeRepeatChange()" style="width:100%">';
-  h+='<option value="">'+t('repeat_none')+'</option>';
-  h+='<option value="weekly">'+t('repeat_weekly')+'</option>';
-  h+='<option value="biweekly">'+t('repeat_biweekly')+'</option>';
-  h+='<option value="monthly">'+t('repeat_monthly')+'</option>';
-  h+='</select></div>';
-  h+='<div id="ee-repeat-count-wrap" style="display:none;grid-column:1/-1">';
-  h+='<span class="form-label">'+t('repeat_count_lbl')+'</span>';
-  h+='<input type="number" id="ee-repeat-count" value="8" min="2" max="52" style="width:100%">';
-  h+='</div>';
   h+='</div>'; // close .ee-fgrid
   var _eeCosts='<div style="margin-bottom:8px"><span class="form-label">'+t('col_kosten')+' ('+currencySymbol()+')</span><input type="number" id="ee-kosten" min="0" step="0.01" value="'+(e.kosten||0)+'" style="width:100%">'+kostenTypeSelectHtml('ee-kostentype',e.kostenType,'margin-top:6px;width:100%')+'</div>'+receiptPhotoFieldHtml('ee-receipt-photo-widget');
   h+='<div class="settings-section-title" style="margin-top:22px;padding-top:14px;border-top:1px solid var(--border)">'+tMap({nl:'Categorie & met wie',en:'Category & with whom',es:'Categoría y con quién',fr:'Catégorie et avec qui',de:'Kategorie & mit wem',ro:'Categorie și cu cine',it:'Categoria e con chi',pt:'Categoria e com quem'})+'</div>';
@@ -43778,6 +43759,8 @@ function openEditEntryModal(entryId,skipSummary){
   // categoryNeedsGemeente() instead of always showing, since the field is
   // genuinely needed when editing e.g. a Preken/Vergaderen entry. Toggled
   // live on category change by toggleEeMultiVisibility().
+  var eeOpen={gem:!!(e.gemeente),thema:!!(e.thema||e.themacode),react:!!e.reactie,note:!!e.opmerking};
+  h+='<div id="ee-opt-gem" style="display:'+(eeOpen.gem?'block':'none')+'">';
   h+='<div id="ee-gemeente-section" style="display:'+(eeNeedsGemeente?'block':'none')+'">';
   h+='<span class="form-label">'+t('wizard_gemeente')+'</span>';
   h+='<select id="ee-gemeente" style="width:100%;margin-bottom:4px" onchange="toggleEeGemeenteNew()">';
@@ -43785,6 +43768,7 @@ function openEditEntryModal(entryId,skipSummary){
   h+='</select>';
   h+='<div id="ee-gemeente-new-wrap" style="display:'+(eeIsNewChurch?'block':'none')+';margin-bottom:8px">';
   h+='<input type="text" id="ee-gemeente-new" placeholder="'+t('wizard_gemeente_ph')+'" value="'+(eeIsNewChurch?e.gemeente.replace(/"/g,'&quot;'):'')+'" style="width:100%">';
+  h+='</div>';
   h+='</div>';
   h+='</div>';
   // #1305 Field vs Union: only relevant (and only shown) when this worker's
@@ -43804,7 +43788,7 @@ function openEditEntryModal(entryId,skipSummary){
   h+='<label style="flex:1;display:flex;align-items:center;justify-content:center;gap:7px;padding:8px 10px;border-radius:8px;background:var(--surface2);cursor:pointer"><input type="radio" name="ee-niveau" value="union"'+(e.niveau==='union'?' checked':'')+' style="accent-color:var(--brand)"><span style="font-size:13px;color:var(--text)">'+orgUnionLabel()+'</span></label>';
   h+='</div>';
   h+='</div>';
-  h+='<div class="settings-section-title" style="margin-top:22px;padding-top:14px;border-top:1px solid var(--border)">'+tMap({nl:'Thema & opmerkingen',en:'Topic & notes',es:'Tema y notas',fr:'Sujet et notes',de:'Thema & Notizen',ro:'Temă și note',it:'Argomento e note',pt:'Tema e notas'})+'</div>';
+  h+='<div id="ee-opt-thema" style="display:'+(eeOpen.thema?'block':'none')+'">';
   h+='<span class="form-label">'+t('wizard_theme')+'</span>';
   h+='<select id="ee-thema" style="width:100%;margin-bottom:8px" onchange="toggleEeVrij()">'+themaOpts+'</select>';
   h+='<div id="ee-vrij-wrap" style="display:'+(e.themacode==='Vrij onderwerp'?'block':'none')+';margin-bottom:8px">';
@@ -43820,10 +43804,36 @@ function openEditEntryModal(entryId,skipSummary){
   h+='<div id="ee-thema-completed-wrap" style="display:'+(e.thema?'block':'none')+';margin-bottom:8px">';
   h+='<label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer"><input id="ee-thema-completed" type="checkbox" '+(e.themaCompleted===false?'':'checked')+' style="width:16px;height:16px;flex-shrink:0;margin-top:2px"><span><span style="font-size:13px;display:block">'+t('thema_completed_lbl')+'</span><span style="font-size:11px;color:var(--text3)">'+t('thema_completed_hint')+'</span></span></label>';
   h+='</div>';
+  h+='</div>';
+  h+='<div id="ee-opt-react" style="display:'+(eeOpen.react?'block':'none')+'">';
   h+=reactPickerHtml('ee-reactie',e.reactie||'');
+  h+='</div>';
+  h+='<div id="ee-opt-note" style="display:'+(eeOpen.note?'block':'none')+'">';
   h+='<span class="form-label">'+t('wizard_note')+'</span>';
   h+='<textarea id="ee-opmerking" style="width:100%;height:60px;margin-bottom:4px">'+(e.opmerking||'')+'</textarea>';
   h+='<div style="margin-bottom:12px">'+notePrivateCheckboxHtml('ee-opmerking-private',!!e.notitiePrive)+'</div>';
+  h+='</div>';
+  h+='<div id="ee-opt-repeat" style="display:none;margin-bottom:12px">'+(function(){var h='';
+  h+='<div><span class="form-label">'+t('repeat_lbl')+'</span>';
+  h+='<select id="ee-repeat" onchange="onEeRepeatChange()" style="width:100%">';
+  h+='<option value="">'+t('repeat_none')+'</option>';
+  h+='<option value="weekly">'+t('repeat_weekly')+'</option>';
+  h+='<option value="biweekly">'+t('repeat_biweekly')+'</option>';
+  h+='<option value="monthly">'+t('repeat_monthly')+'</option>';
+  h+='</select></div>';
+  h+='<div id="ee-repeat-count-wrap" style="display:none;grid-column:1/-1">';
+  h+='<span class="form-label">'+t('repeat_count_lbl')+'</span>';
+  h+='<input type="number" id="ee-repeat-count" value="8" min="2" max="52" style="width:100%">';
+  h+='</div>';
+
+  return h;})()+'</div>';
+  var _chip=function(id,lbl,show){return '<button type="button" class="btn sm" id="ee-chip-'+id+'" onclick="eeOptShow(\''+id+'\')" style="display:'+(show?'inline-flex':'none')+';margin:0 6px 6px 0">+ '+lbl+'</button>';};
+  h+='<div id="ee-chips" style="margin:14px 0 4px;padding-top:12px;border-top:1px solid var(--border)">'
+    +_chip('gem',t('wizard_gemeente'),!eeOpen.gem&&eeNeedsGemeente)
+    +_chip('thema',t('wizard_theme'),!eeOpen.thema)
+    +_chip('react',tMap({nl:'Reactie',en:'Reaction',es:'Reacción',fr:'Réaction',de:'Reaktion',ro:'Reacție',it:'Reazione',pt:'Reação'}),!eeOpen.react)
+    +_chip('note',t('wizard_note'),!eeOpen.note)
+    +_chip('repeat',t('repeat_lbl'),true)+'</div>';
   // The trip card (km, addresses, costs) comes last, just above the buttons.
   h+=kmTripCardHtml('ee',e,_eeCosts);
   h+='<div style="display:flex;gap:8px;flex-wrap:wrap">';
@@ -44307,6 +44317,11 @@ function onEeRepeatChange(){
 // wizard's cursist step already applies. Called on category change so
 // switching away from Bijbelstudie geven doesn't leave a stale, hidden-but-
 // still-checked companion list that would otherwise get read on save.
+function eeOptShow(id){
+  var box=document.getElementById('ee-opt-'+id),chip=document.getElementById('ee-chip-'+id);
+  if(box)box.style.display='block';
+  if(chip)chip.style.display='none';
+}
 function toggleEeMultiVisibility(){
   var cat=document.getElementById('ee-cat');
   var sec=document.getElementById('ee-multi-section');
@@ -44331,6 +44346,8 @@ function toggleEeMultiVisibility(){
   // at all - see categoryNeedsGemeente() (#1077b).
   var gemSec=document.getElementById('ee-gemeente-section');
   if(gemSec)gemSec.style.display=categoryNeedsGemeente(cat.value)?'block':'none';
+  var gemChip=document.getElementById('ee-chip-gem'),gemBox=document.getElementById('ee-opt-gem');
+  if(gemChip&&gemBox)gemChip.style.display=(categoryNeedsGemeente(cat.value)&&gemBox.style.display==='none')?'inline-flex':'none';
 }
 function toggleEeMultiStudent(){
   var cb=document.getElementById('ee-multi-toggle'),wrap=document.getElementById('ee-multi-wrap');
