@@ -33532,11 +33532,11 @@ function renderHomeCalendar(){
     ents.slice().sort(sortByTimeAsc).forEach(function(e){
       var cat=findCatByLabel(e.categorie);
       var col=AARDEN_COLORS[(cat&&cat.aard)||e.aard||'Overig']||'#A1A1AA';
-      var ttl=(e.cursistNaam||'').trim()||(e.omschrijving||'').trim()||catLbl(e.categorie);
+      var ttl=(e.cursistNaam||'').trim()||(e.omschrijving||'').trim()||getCatLabel(e.categorie);
       chipItems.push('<div class="cal-chip" style="background:'+col+'" onclick="event.stopPropagation();openEditEntryModal('+ssIdArg(e.id)+')">'+escapeHtml(ttl)+'</div>');
     });
     plans.slice().sort(sortByTimeAsc).forEach(function(p){
-      var ttl=(p.cursistNaam||'').trim()||(p.omschrijving||'').trim()||(p.categorie?catLbl(p.categorie):'');
+      var ttl=(p.cursistNaam||'').trim()||(p.omschrijving||'').trim()||(p.categorie?getCatLabel(p.categorie):'');
       chipItems.push('<div class="cal-chip cal-chip-plan" onclick="event.stopPropagation();openPlanModal('+ssIdArg(p.id)+')">'+escapeHtml(ttl||'…')+'</div>');
     });
     var chips=chipItems.slice(0,3).join('')+(chipItems.length>3?'<div class="cal-chip-more">+'+(chipItems.length-3)+'</div>':'');
