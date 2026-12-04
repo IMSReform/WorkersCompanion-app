@@ -1317,6 +1317,7 @@ input[type="radio"]:checked::after{content:'';position:absolute;inset:3px;border
 .trip-via{margin-top:10px}
 .trip-leg{display:grid;grid-template-columns:1fr 1fr 84px 84px auto;gap:8px 12px;align-items:end;margin-top:10px}
 .trip-leg .btn{white-space:nowrap}
+.trip-leg .form-label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .trip-sub{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--text3);margin-top:14px;padding-top:10px;border-top:1px dashed var(--border)}
 .trip-total{margin-top:12px;font-size:13px;font-weight:800;text-align:right}
 @media(max-width:620px){.trip-leg{grid-template-columns:1fr 1fr 1fr}.trip-leg>div:nth-child(1),.trip-leg>div:nth-child(2){grid-column:1/-1}}
@@ -19733,10 +19734,11 @@ function kmAddrWarnHtml(list,blocking){
 // Trip card (edit form): kilometres, addresses with a Calculate button, optional return trip and via stops, all in one card.
 function kmViaRowHtml(prefix,val){
   var ph=tMap({nl:'Tussenstop: adres of persoon',en:'Stop on the way: address or person',es:'Parada: dirección o persona',fr:'Étape : adresse ou personne',de:'Zwischenhalt: Adresse oder Person',ro:'Oprire: adresă sau persoană',it:'Tappa: indirizzo o persona',pt:'Paragem: endereço ou pessoa'});
-  return '<div class="trip-via-row"><input type="text" list="addr-places" autocomplete="off" placeholder="'+escapeHtml(ph)+'" value="'+escapeHtml(val||'')+'" onchange="kmAddrPicked(this)"><button type="button" class="trip-via-x" onclick="this.parentNode.remove()" aria-label="x">&times;</button></div>';
+  return '<div class="trip-via-row"><input type="text" list="addr-places" autocomplete="off" placeholder="'+escapeHtml(ph)+'" value="'+escapeHtml(val||'')+'" onchange="kmAddrPicked(this)"><button type="button" class="trip-via-x" onclick="this.parentNode.remove()" aria-label="-">&minus;</button></div>';
 }
 function kmViaAdd(prefix){
   var list=document.getElementById(prefix+'-via-list');if(!list)return;
+  var vw=document.getElementById(prefix+'-via-wrap');if(vw)vw.style.display='block';
   list.insertAdjacentHTML('beforeend',kmViaRowHtml(prefix,''));
   var inp=list.querySelector('.trip-via-row:last-child input');if(inp)inp.focus();
 }
@@ -19746,8 +19748,8 @@ function kmTripCardHtml(prefix,e,extraHtml){
   var hasRet=e.kmRetour!=null&&parseFloat(e.kmRetour)>0;
   var vias=(e.viaAdressen||[]).filter(Boolean);
   var ph=tMap({nl:'Kies of typ een adres of persoon',en:'Pick or type an address or person',es:'Elige o escribe una dirección o persona',fr:'Choisissez ou saisissez une adresse ou personne',de:'Adresse oder Person wählen oder tippen',ro:'Alege sau scrie o adresă sau persoană',it:'Scegli o scrivi un indirizzo o persona',pt:'Escolha ou escreva um endereço ou pessoa'});
-  var l1=tMap({nl:'Van (vertrekadres)',en:'From (departure address)',es:'Desde (dirección de salida)',fr:'De (adresse de départ)',de:'Von (Abfahrtsadresse)',ro:'De la (adresa de plecare)',it:'Da (indirizzo di partenza)',pt:'De (endereço de partida)'});
-  var l2=tMap({nl:'Naar (bestemmingsadres)',en:'To (destination address)',es:'Hasta (dirección de destino)',fr:'Vers (adresse de destination)',de:'Nach (Zieladresse)',ro:'Către (adresa destinației)',it:'A (indirizzo di destinazione)',pt:'Para (endereço de destino)'});
+  var l1=tMap({nl:'Van',en:'From',es:'Desde',fr:'De',de:'Von',ro:'De la',it:'Da',pt:'De'});
+  var l2=tMap({nl:'Naar',en:'To',es:'Hasta',fr:'Vers',de:'Nach',ro:'Către',it:'A',pt:'Para'});
   var title=tMap({nl:'Reis, kilometers & kosten',en:'Trip, kilometres & costs',es:'Viaje, kilómetros y gastos',fr:'Trajet, kilomètres et frais',de:'Fahrt, Kilometer & Kosten',ro:'Deplasare, kilometri și costuri',it:'Viaggio, chilometri e costi',pt:'Viagem, quilómetros e custos'});
   var calc=tMap({nl:'Berekenen',en:'Calculate',es:'Calcular',fr:'Calculer',de:'Berechnen',ro:'Calculează',it:'Calcola',pt:'Calcular'});
   var viaLbl=tMap({nl:'Via (tussenstop)',en:'Via (stop on the way)',es:'Vía (parada)',fr:'Via (étape)',de:'Über (Zwischenhalt)',ro:'Prin (oprire)',it:'Via (tappa)',pt:'Via (paragem)'});
@@ -19763,13 +19765,13 @@ function kmTripCardHtml(prefix,e,extraHtml){
      +'<div><span class="form-label" style="font-size:11px">'+distLabel()+'</span><input type="number" id="'+kmId+'" min="0" step="1" placeholder="0" value="'+kmVal+'" style="width:100%"></div>'
      +'<div class="hrs"><span class="form-label" style="font-size:11px">'+tMap({nl:'Rijtijd (u)',en:'Drive (h)',es:'Conducción (h)',fr:'Conduite (h)',de:'Fahrzeit (h)',ro:'Condus (h)',it:'Guida (h)',pt:'Condução (h)'})+'</span><input type="number" inputmode="decimal" id="'+timeId+'" min="0" step="0.25" placeholder="0" value="'+(timeVal?timeVal:'')+'" style="width:100%"></div>'
      +'<div style="display:flex;gap:6px"><button type="button" class="btn sm" onclick="kmAddrCalc(\''+prefix+'\''+(leg?',\'r\'':'')+')">'+calc+'</button>'
-     +'<button type="button" class="btn sm" title="'+escapeHtml(noteLbl)+'" aria-label="'+escapeHtml(noteLbl)+'" onclick="var w=document.getElementById(\''+noteId+'-wrap\');w.style.display=w.style.display===\'none\'?\'block\':\'none\';if(w.style.display===\'block\')document.getElementById(\''+noteId+'\').focus()" style="padding:6px 9px"><svg width="14" height="14"><use href="#ico-edit"/></svg></button></div></div>'
+     +'<button type="button" class="btn sm" title="'+escapeHtml(noteLbl)+'" aria-label="'+escapeHtml(noteLbl)+'" onclick="var w=document.getElementById(\''+noteId+'-wrap\');w.style.display=w.style.display===\'none\'?\'block\':\'none\';if(w.style.display===\'block\')document.getElementById(\''+noteId+'\').focus()" style="padding:6px 9px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="M8 13h8M8 17h5"/></svg></button></div></div>'
      +'<div class="trip-info" id="'+infoId+'"></div>'
      +'<div id="'+noteId+'-wrap" style="display:'+(noteVal?'block':'none')+';margin-top:6px"><input type="text" id="'+noteId+'" placeholder="'+escapeHtml(notePh)+'" value="'+escapeHtml(noteVal||'')+'" style="width:100%"></div>';
   }
   h+=legHtml(prefix+'-van',prefix+'-naar',e.vanAdres,e.naarAdres,prefix+'-km',heen,false,prefix+'-calc-info',prefix+'-trip-note',e.reisOpmerking,prefix+'-reisuren',Math.max(0,(parseFloat(e.reisUren)||0)-(parseFloat(e.reisUrenRetour)||0)));
-  h+='<div class="trip-via" id="'+prefix+'-via-wrap" style="display:'+((hasRet||vias.length)?'block':'none')+'"><span class="form-label" style="font-size:11px">'+viaLbl+'</span><div id="'+prefix+'-via-list">'+vias.map(function(v){return kmViaRowHtml(prefix,v);}).join('')+'</div><button type="button" class="btn sm" onclick="kmViaAdd(\''+prefix+'\')">'+addAddr+'</button></div>';
-  h+='<div class="trip-foot"><button type="button" class="btn sm" id="'+prefix+'-retour-link" onclick="toggleKmRetour(\''+prefix+'\')">'+(hasRet?kmRetourRemoveLbl():kmRetourAddLbl())+'</button>'+kmSwImportBtnHtml(prefix)+'</div><div id="'+prefix+'-swimp-list" style="display:none;margin-top:8px"></div>';
+  h+='<div class="trip-via" id="'+prefix+'-via-wrap" style="display:'+(vias.length?'block':'none')+'"><span class="form-label" style="font-size:11px">'+viaLbl+'</span><div id="'+prefix+'-via-list">'+vias.map(function(v){return kmViaRowHtml(prefix,v);}).join('')+'</div></div>';
+  h+='<div class="trip-foot"><button type="button" class="btn sm" id="'+prefix+'-retour-link" onclick="toggleKmRetour(\''+prefix+'\')">'+(hasRet?kmRetourRemoveLbl():kmRetourAddLbl())+'</button><button type="button" class="btn sm" title="'+escapeHtml(viaLbl+' — '+addAddr)+'" aria-label="'+escapeHtml(addAddr)+'" onclick="kmViaAdd(\''+prefix+'\')" style="padding:6px 14px;font-weight:800">+</button>'+kmSwImportBtnHtml(prefix)+'</div><div id="'+prefix+'-swimp-list" style="display:none;margin-top:8px"></div>';
   h+='<div id="'+prefix+'-retour-wrap" style="display:'+(hasRet?'block':'none')+'"><div class="trip-sub">'+kmRetourWordLbl()+'</div>'+legHtml(prefix+'-rvan',prefix+'-rnaar',rvan,rnaar,prefix+'-km-retour',(hasRet?e.kmRetour:''),true,prefix+'-calc-info-r',prefix+'-trip-note-r',e.reisOpmerkingRetour,prefix+'-reisuren-r',e.reisUrenRetour)+'</div>';
   h+='<div class="trip-total" id="'+prefix+'-total" data-lbl="'+escapeHtml(totLbl)+'"></div>';
   h+=vehicleSelectHtml(prefix,e.vehicle||'');
@@ -19845,7 +19847,7 @@ function toggleKmRetour(prefix){
     if(viaWrap&&!viaWrap.querySelector('.trip-via-row input'))viaWrap.style.display='none';
   }else{
     wrap.style.display='block';
-    if(viaWrap)viaWrap.style.display='block';
+    if(viaWrap&&!document.getElementById(prefix+'-trip-card'))viaWrap.style.display='block';
     link.textContent=kmRetourRemoveLbl();
     setTimeout(function(){try{kmTotalUpdate(prefix);}catch(e){}},0);
     if(retourInput&&!retourInput.value&&kmInput&&kmInput.value)retourInput.value=kmInput.value;
