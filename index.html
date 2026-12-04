@@ -24166,6 +24166,36 @@ function parseVcfContact(txt){
   return d;
 }
 
+
+// Modal action buttons stay compact in the lower right corner instead of stretching over the whole width.
+(function(){
+  function tidy(){
+    document.querySelectorAll('.modal-box,.pmc-box,.reminder-box,.travel-box').forEach(function(box){
+      box.querySelectorAll('div').forEach(function(row){
+        if(row.__tidy)return;
+        var st=row.getAttribute('style')||'';
+        if(st.indexOf('display:flex')<0||st.indexOf('flex-direction:column')>=0)return;
+        var kids=Array.prototype.slice.call(row.children);
+        if(!kids.length||kids.length>4)return;
+        if(!kids.every(function(k){return k.tagName==='BUTTON'&&k.classList.contains('btn');}))return;
+        var isAction=kids.some(function(k){return k.classList.contains('primary')||k.classList.contains('danger')||/closeModals\(\)/.test(k.getAttribute('onclick')||'');});
+        if(!isAction)return;
+        row.__tidy=1;
+        row.style.justifyContent='flex-end';
+        kids.forEach(function(k){
+          k.style.flex='0 0 auto';k.style.width='auto';
+          if(k.classList.contains('danger'))k.style.marginRight='auto';
+        });
+      });
+      var last=box.lastElementChild;
+      if(last&&last.tagName==='BUTTON'&&last.classList.contains('btn')&&!last.__tidy&&/closeModals\(\)/.test(last.getAttribute('onclick')||'')){
+        last.__tidy=1;last.style.display='block';last.style.width='auto';last.style.marginLeft='auto';
+      }
+    });
+  }
+  var tmr=null;
+  new MutationObserver(function(){clearTimeout(tmr);tmr=setTimeout(tidy,30);}).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
+})();
 // ── Address suggestions for contact address fields (OpenStreetMap/Nominatim) ──
 (function(){
   var timer=null, map={}, seq=0;
@@ -43697,24 +43727,24 @@ function openEditEntryModal(entryId,skipSummary){
   if(e.gemeente)eeSumRow(t('wizard_gemeente'), escapeHtml(e.gemeente));
   if(e.thema)eeSumRow(t('wizard_theme'), escapeHtml(getThemaDisplay(e.thema)||e.thema));
   if(e.opmerking)eeSumRow(t('wizard_note'), escapeHtml(e.opmerking));
-  var eeMoreLbl=tMap({nl:'Alle velden',en:'All fields',es:'Todos los campos',fr:'Tous les champs',de:'Alle Felder',ro:'Toate câmpurile',it:'Tutti i campi',pt:'Todos os campos'});
+  var eeMoreLbl=tMap({nl:'Meer weergeven',en:'Show more',es:'Ver más',fr:'Afficher plus',de:'Mehr anzeigen',ro:'Arată mai mult',it:'Mostra altro',pt:'Mostrar mais'});
   var eeSaveLbl=tMap({nl:'Opslaan',en:'Save',es:'Guardar',fr:'Enregistrer',de:'Speichern',ro:'Salvează',it:'Salva',pt:'Salvar'});
   var _eeDate='';try{_eeDate=e.datum?parseLocalDate(e.datum).toLocaleDateString(getLocale(),{day:'numeric',month:'long',year:'numeric'}):'';}catch(_x){_eeDate=e.datum||'';}
   var _eeDesc=(e.omschrijving||'').trim()||e.cursistNaam||'';
   var _eeDescShort=_eeDesc.length>90?_eeDesc.substring(0,90)+'…':_eeDesc;
-  var _eeHeader='<div style="margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border,#e5e7eb)">'
+  var _eeHeader='<div style="margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border,#e5e7eb);padding-right:34px">'
+    +'<button type="button" onclick="closeModals()" aria-label="'+escapeHtml(t('close_btn'))+'" title="'+escapeHtml(t('close_btn'))+'" style="position:absolute;top:0;right:0;width:32px;height:32px;border:none;background:var(--surface2);color:var(--text2);border-radius:50%;font-size:20px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center">&times;</button>'
     +'<div style="display:flex;flex-wrap:wrap;gap:2px 20px;align-items:baseline">'
     +'<div style="font-family:Poppins,Roboto,sans-serif;font-size:clamp(13px,3.6vw,20px);font-weight:800;line-height:1.2;letter-spacing:-.3px;color:var(--brand);flex:0 0 auto">'+escapeHtml(_eeDate)+'</div>'
     +'<div style="font-family:Poppins,Roboto,sans-serif;font-size:clamp(13px,3.6vw,20px);font-weight:800;line-height:1.2;letter-spacing:-.3px;color:var(--brand);word-break:break-word;flex:1 1 220px;min-width:0">'+escapeHtml(_eeDescShort)+'</div>'
     +'<div style="flex:1 0 100%;font-size:12px;font-weight:500;color:var(--text3);margin-top:2px;text-transform:uppercase;letter-spacing:.06em">'+escapeHtml(getCatLabel(e.categorie)||'')+'</div>'
     +'</div></div>';
-  var sumH='<div id="ee-summary"'+(skipSummary?' style="display:none"':'')+'>';
+  var sumH='<div id="ee-summary" style="position:relative;'+(skipSummary?'display:none':'')+'">';
   sumH+=_eeHeader;
   sumH+='<div style="margin-bottom:14px">'+eeSumRows+'</div>';
-  sumH+='<div style="display:flex;gap:8px;flex-wrap:wrap">';
-  sumH+='<button class="btn" onclick="closeModals()" style="flex:1">'+t('close_btn')+'</button>';
-  sumH+='<button class="btn" onclick="document.getElementById(\'ee-summary\').style.display=\'none\';document.getElementById(\'ee-full-form\').style.display=\'block\'" style="flex:1">'+eeMoreLbl+'</button>';
-  sumH+='<button class="btn primary" onclick="eeApplyQuick();saveEditEntry('+entryIdArg+')" style="flex:1">'+eeSaveLbl+'</button>';
+  sumH+='<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">';
+  sumH+='<button class="btn" onclick="document.getElementById(\'ee-summary\').style.display=\'none\';document.getElementById(\'ee-full-form\').style.display=\'block\'">'+eeMoreLbl+'</button>';
+  sumH+='<button class="btn primary" onclick="eeApplyQuick();saveEditEntry('+entryIdArg+')">'+eeSaveLbl+'</button>';
   sumH+='</div></div>';
 
   var h='<div style="padding:16px;max-height:85vh;overflow-y:auto">';
