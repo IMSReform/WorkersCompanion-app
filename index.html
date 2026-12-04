@@ -1532,9 +1532,6 @@ function hideBootSplash(){
     <line x1="12" y1="2" x2="12" y2="6"/><line x1="10" y1="4" x2="14" y2="4"/>
     <path d="M5 10h14l1 10H4z"/><path d="M8 20v-5a2 2 0 0 1 4 0v5"/><line x1="5" y1="14" x2="19" y2="14"/>
   </symbol>
-  <symbol id="ico-prayer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
-    <g transform="rotate(12 12 14)"><path d="M12 2.4C9.6 3.4 8.3 7.2 8.1 13.6h7.8C15.7 7.2 14.4 3.4 12 2.4z" style="fill:var(--surface,#fff)"/><path d="M12 3v10.6"/><path d="M8.6 8.4c1.8.2 2.8 1.5 2.8 4.4"/><path d="M13.6 5.8c.9.5 1.4 1.4 1.6 2.6"/><path d="M8.1 13.6h7.8l1.2 6.6H6.9z" style="fill:var(--brand);stroke:var(--brand)"/></g>
-  </symbol>
   <symbol id="ico-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
     <line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/>
     <line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>
@@ -47781,7 +47778,7 @@ window.renderVandaag=function(){
 function meerItems(){
   var it=[],kantoor=false;try{kantoor=db.settings.workRole==='kantoor';}catch(e){}
   if(!kantoor&&uiFeat('bible'))it.push({s:'bijbelstudies',ic:'ico-book',t:L({nl:'Bijbelstudies',en:'Bible studies',es:'Estudios bíblicos',fr:'Études bibliques',de:'Bibelstudien',ro:'Studii biblice',it:'Studi biblici',pt:'Estudos bíblicos'}),d:L({nl:'Studies, een andere manier om studies te geven',en:'Studies, another way to give studies',es:'Estudios, otra forma de dar estudios',fr:'Études, une autre façon de donner des études',de:'Studien, eine andere Art Studien zu geben',ro:'Studii, un alt mod de a da studii',it:'Studi, un altro modo di dare studi',pt:'Estudos, outra forma de dar estudos'})});
-  if(uiFeat('todo'))it.push({s:'gebed',ic:'ico-prayer',t:t('prayer_title'),d:L({nl:'Gebedspunten die elke dag terugkomen',en:'Prayer points that come back every day',es:'Puntos de oración que vuelven cada día',fr:'Sujets de prière qui reviennent chaque jour',de:'Gebetsanliegen, die jeden Tag wiederkommen',ro:'Subiecte de rugăciune care revin zilnic',it:'Motivi di preghiera che tornano ogni giorno',pt:'Motivos de oração que voltam todos os dias'})});
+  if(uiFeat('todo'))it.push({s:'gebed',ic:'ico-list',t:t('prayer_title'),d:L({nl:'Gebedspunten die elke dag terugkomen',en:'Prayer points that come back every day',es:'Puntos de oración que vuelven cada día',fr:'Sujets de prière qui reviennent chaque jour',de:'Gebetsanliegen, die jeden Tag wiederkommen',ro:'Subiecte de rugăciune care revin zilnic',it:'Motivi di preghiera che tornano ogni giorno',pt:'Motivos de oração que voltam todos os dias'})});
   if(uiFeat('projects'))it.push({s:'proyectos',ic:'ico-clipboard',t:L({nl:'Projecten en roosters',en:'Projects and schedules',es:'Proyectos y cronogramas',fr:'Projets et plannings',de:'Projekte und Zeitpläne',ro:'Proiecte și programe',it:'Progetti e cronoprogrammi',pt:'Projetos e cronogramas'}),d:L({nl:'Projecten en het rooster voor je gemeenten',en:'Projects and the schedule for your churches',es:'Proyectos y el cronograma de tus iglesias',fr:'Projets et planning de vos églises',de:'Projekte und der Plan für deine Gemeinden',ro:'Proiecte și programul bisericilor tale',it:'Progetti e programma delle tue chiese',pt:'Projetos e a programação das suas igrejas'})});
   return it;
 }
