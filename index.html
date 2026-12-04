@@ -26662,7 +26662,7 @@ ${(function(){
         return`<div class="rp-act-row3 rp-sec-timeline-detail">
               <div class="rp-act-r3-date">${idx===0?dateShort:''}</div>
               <div class="rp-act-r3-cat"><div class="rp-act-group-bar" style="background:${color}"></div><span class="rp-act-r3-cat-txt">${catLabel}</span></div>
-              <div class="rp-act-r3-desc"><span class="rp-name-real">${name}</span><span class="rp-name-anon">${nameAnon}</span>${(e.opmerking&&!e.notitiePrive)?' <span class="rp-act-r3-note">— '+escapeHtml(e.opmerking)+'</span>':''}${((parseFloat(e.km)||0)>0&&(e.vanAdres||e.naarAdres))?'<div class="rp-act-r3-note">'+escapeHtml(e.vanAdres||'?')+' → '+escapeHtml(e.naarAdres||'?')+'</div>':''}</div>
+              <div class="rp-act-r3-desc"><span class="rp-name-real">${name}</span><span class="rp-name-anon">${nameAnon}</span>${(e.opmerking&&!e.notitiePrive)?' <span class="rp-act-r3-note">— '+escapeHtml(e.opmerking)+'</span>':''}${((parseFloat(e.km)||0)>0&&(e.vanAdres||e.naarAdres))?'<div class="rp-act-r3-note">'+escapeHtml(e.vanAdres||'?')+' → '+((e.viaAdressen||[]).map(function(v){return escapeHtml(v)+' → ';}).join(''))+escapeHtml(e.naarAdres||'?')+'</div>':''}${((parseFloat(e.km)||0)>0&&e.reisOpmerking)?'<div class="rp-act-r3-note">'+escapeHtml(e.reisOpmerking)+'</div>':''}</div>
               <div class="rp-act-r3-km">${kmKostenTxt}${receiptThumb}</div>
               <div class="rp-act-r3-hrs">${displayU}${t('hours_abbr')}</div>
               <div class="rp-act-r3-total"></div>
@@ -31178,7 +31178,7 @@ function parseLegacyReportCSV(text){
 // copy of a single entry according to the user's saved prefs.
 function filterExportEntry(e,prefs){
   var ee=Object.assign({},e);
-  if(prefs.km===false){delete ee.km;delete ee.vanAdres;delete ee.naarAdres;}
+  if(prefs.km===false){delete ee.km;delete ee.vanAdres;delete ee.naarAdres;delete ee.viaAdressen;delete ee.reisOpmerking;}
   if(prefs.kosten===false)delete ee.kosten;
   if(prefs.timelineDetail===false){
     delete ee.omschrijving;
@@ -31435,12 +31435,12 @@ function exportCSV(prefs){
     :(rapportYear?db.entries.filter(e=>(e.datum||'').startsWith(String(rapportYear))):db.entries);
   const data=prefs.timeline===false?[]:rawData.map(e=>filterExportEntry(e,prefs));
   const includeContact=!!(prefs.contactPhone||prefs.contactAddress);
-  const headers=['Datum','Maand','Categorie','Aard','Urencriterium','Omschrijving','Uren','Reisuren','Km','Vertrekadres','Bestemmingsadres','Kosten','Cursist','Themacode','Thema','Opmerkingen','Reminder'];
+  const headers=['Datum','Maand','Categorie','Aard','Urencriterium','Omschrijving','Uren','Reisuren','Km','Vertrekadres','Via','Bestemmingsadres','Opmerking reis','Kosten','Cursist','Themacode','Thema','Opmerkingen','Reminder'];
   if(prefs.contactPhone)headers.push('Telefoon');
   if(prefs.contactAddress)headers.push('Adres');
   const rows=data.map(e=>{
     const cat=findCatByLabel(e.categorie);
-    const vals=[e.datum,e.datum?.substring(0,7),e.categorie,cat?.aard||'',cat?.crit?'Ja':'Nee',e.omschrijving||'',e.uren||'',e.reisUren||'',e.km||'',e.vanAdres||'',e.naarAdres||'',e.kosten||'',e.cursistNaam||'',e.themacode||'',e.thema||'',e.opmerking||'',e.reminder||''];
+    const vals=[e.datum,e.datum?.substring(0,7),e.categorie,cat?.aard||'',cat?.crit?'Ja':'Nee',e.omschrijving||'',e.uren||'',e.reisUren||'',e.km||'',e.vanAdres||'',(e.viaAdressen||[]).join(' | '),e.naarAdres||'',e.reisOpmerking||'',e.kosten||'',e.cursistNaam||'',e.themacode||'',e.thema||'',e.opmerking||'',e.reminder||''];
     if(includeContact){
       const cu=e.cursistId?db.cursisten.find(c=>String(c.id)===String(e.cursistId)):(e.cursistNaam?db.cursisten.find(c=>c.naam===e.cursistNaam):null);
       if(prefs.contactPhone)vals.push((cu&&cu.tel)?(Array.isArray(cu.tel)?cu.tel.filter(Boolean).join(', '):cu.tel):'');
@@ -43464,7 +43464,8 @@ function openEditEntryModal(entryId,skipSummary){
   eeSumRow(t('wizard_hours'), '<input type="number" id="ee-q-uren" min="0" step="0.25" value="'+(parseFloat(e.uren)||0)+'" oninput="eeQuickAutoTime()" '+eeQIn+'>');
   eeSumRow(t('wizard_time'), renderTimePicker('ee-q-tijd',e.tijd||''));
   if(parseFloat(e.km)>0)eeSumRow('Km', Math.round(parseFloat(e.km))+distUnit()+kmBreakdownSuffix(e.kmHeen,e.kmRetour));
-  if(parseFloat(e.km)>0&&(e.vanAdres||e.naarAdres))eeSumRow(tMap({nl:'Route',en:'Route',es:'Ruta',fr:'Trajet',de:'Route',ro:'Traseu',it:'Percorso',pt:'Rota'}), escapeHtml(e.vanAdres||'?')+' → '+escapeHtml(e.naarAdres||'?'));
+  if(parseFloat(e.km)>0&&(e.vanAdres||e.naarAdres))eeSumRow(tMap({nl:'Route',en:'Route',es:'Ruta',fr:'Trajet',de:'Route',ro:'Traseu',it:'Percorso',pt:'Rota'}), escapeHtml(e.vanAdres||'?')+' → '+((e.viaAdressen||[]).map(function(v){return escapeHtml(v)+' → ';}).join(''))+escapeHtml(e.naarAdres||'?'));
+  if(parseFloat(e.km)>0&&e.reisOpmerking)eeSumRow(tMap({nl:'Opmerking reis',en:'Trip note',es:'Nota del viaje',fr:'Remarque trajet',de:'Fahrtnotiz',ro:'Observație deplasare',it:'Nota viaggio',pt:'Nota da viagem'}), escapeHtml(e.reisOpmerking));
   if(parseFloat(e.reisUren)>0)eeSumRow(t('wizard_travel_hours'), parseFloat(e.reisUren)+t('hours_abbr'));
   if(parseFloat(e.kosten)>0)eeSumRow(t('col_kosten'), currencySymbol()+parseFloat(e.kosten).toFixed(2).replace('.',',')+(e.kostenType?' · '+kostenTypeLabel(e.kostenType):''));
   var eePhotos=entryPhotos(e);
