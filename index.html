@@ -19806,6 +19806,7 @@ function renderWiz(){
         <div style="font-size:11px;color:var(--text3);margin-top:3px">${wizMultiHint}</div>
       </div>
       <span class="form-label">${t('wizard_time')} <span style="font-size:11px;color:var(--text3);font-weight:400">(${t('optional')||'opt.'})</span></span>${renderTimePicker('w-time',draft.tijd||'')}
+      <div style="font-size:11px;color:var(--text3);margin-top:4px">${tMap({nl:'Leeg laten: de starttijd wordt berekend uit de tijdsduur (huidige tijd min tijdsduur).',en:'Leave empty: the start time is worked out from the duration (current time minus duration).',es:'Déjalo vacío: la hora de inicio se calcula a partir de la duración (hora actual menos duración).',fr:'Laissez vide : l\'heure de début est calculée à partir de la durée (heure actuelle moins durée).',de:'Leer lassen: Die Startzeit wird aus der Dauer berechnet (aktuelle Uhrzeit minus Dauer).',ro:'Lasă gol: ora de start se calculează din durată (ora curentă minus durata).',it:'Lascia vuoto: l\'ora di inizio viene calcolata dalla durata (ora attuale meno durata).',pt:'Deixe vazio: a hora de início é calculada pela duração (hora atual menos duração).'})}</div>
       <div class="btn-row"><button class="btn" onclick="wBack()">${t('wizard_back')}</button><button class="btn" onclick="wQuickSave()">${t('save_btn')}</button><button class="btn primary" onclick="wSet('omschrijving','w-desc');wSet('datum','w-date');wSet('tijd','w-time');wSetMultiDay();wNext()">${t('wizard_next')}</button></div>`;
     wizAttachSuggest('w-desc','omschrijving');
   }else if(s==='tijd'){
