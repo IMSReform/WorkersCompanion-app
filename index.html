@@ -19759,20 +19759,22 @@ function kmTripCardHtml(prefix,e,extraHtml){
   var notePh=tMap({nl:'bijv. afspraak geannuleerd, moest terugkeren, afslag gemist',en:'e.g. appointment canceled, had to turn back, missed the exit',es:'p. ej. cita cancelada, tuve que volver, salida perdida',fr:'p. ex. rendez-vous annulé, demi-tour, sortie ratée',de:'z. B. Termin abgesagt, umgekehrt, Ausfahrt verpasst',ro:'ex. programare anulată, a trebuit să mă întorc, ieșire ratată',it:'es. appuntamento annullato, dovuto tornare indietro, uscita persa',pt:'ex. compromisso cancelado, tive de voltar, saída perdida'});
   var rvan=e.retourVan||e.naarAdres||'', rnaar=e.retourNaar||e.vanAdres||'';
   var totLbl=tMap({nl:'Totaal',en:'Total',es:'Total',fr:'Total',de:'Gesamt',ro:'Total',it:'Totale',pt:'Total'});
-  function legHtml(pv,pn,vv,nv,kmId,kmVal,leg,infoId,noteId,noteVal,timeId,timeVal){
+  function legHtml(pv,pn,vv,nv,kmId,kmVal,leg,infoId,noteId,noteVal,timeId,timeVal,extraBtn){
     return '<div class="trip-leg"><div><span class="form-label" style="font-size:11px">'+l1+'</span><input type="text" id="'+pv+'" list="addr-places" autocomplete="off" placeholder="'+escapeHtml(ph)+'" value="'+escapeHtml(vv||'')+'" onchange="kmAddrPicked(this)"></div>'
      +'<div><span class="form-label" style="font-size:11px">'+l2+'</span><input type="text" id="'+pn+'" list="addr-places" autocomplete="off" placeholder="'+escapeHtml(ph)+'" value="'+escapeHtml(nv||'')+'" onchange="kmAddrPicked(this)"></div>'
      +'<div><span class="form-label" style="font-size:11px">'+distLabel()+'</span><input type="number" id="'+kmId+'" min="0" step="1" placeholder="0" value="'+kmVal+'" style="width:100%"></div>'
      +'<div class="hrs"><span class="form-label" style="font-size:11px">'+tMap({nl:'Rijtijd (u)',en:'Drive (h)',es:'Conducción (h)',fr:'Conduite (h)',de:'Fahrzeit (h)',ro:'Condus (h)',it:'Guida (h)',pt:'Condução (h)'})+'</span><input type="number" inputmode="decimal" id="'+timeId+'" min="0" step="0.25" placeholder="0" value="'+(timeVal?timeVal:'')+'" style="width:100%"></div>'
      +'<div style="display:flex;gap:6px"><button type="button" class="btn sm" onclick="kmAddrCalc(\''+prefix+'\''+(leg?',\'r\'':'')+')">'+calc+'</button>'
-     +'<button type="button" class="btn sm" title="'+escapeHtml(noteLbl)+'" aria-label="'+escapeHtml(noteLbl)+'" onclick="var w=document.getElementById(\''+noteId+'-wrap\');w.style.display=w.style.display===\'none\'?\'block\':\'none\';if(w.style.display===\'block\')document.getElementById(\''+noteId+'\').focus()" style="padding:6px 9px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="M8 13h8M8 17h5"/></svg></button></div></div>'
+     +'<button type="button" class="btn sm" title="'+escapeHtml(noteLbl)+'" aria-label="'+escapeHtml(noteLbl)+'" onclick="var w=document.getElementById(\''+noteId+'-wrap\');w.style.display=w.style.display===\'none\'?\'block\':\'none\';if(w.style.display===\'block\')document.getElementById(\''+noteId+'\').focus()" style="padding:6px 9px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="M8 13h8M8 17h5"/></svg></button>'+(extraBtn||'')+'</div></div>'
      +'<div class="trip-info" id="'+infoId+'"></div>'
      +'<div id="'+noteId+'-wrap" style="display:'+(noteVal?'block':'none')+';margin-top:6px"><input type="text" id="'+noteId+'" placeholder="'+escapeHtml(notePh)+'" value="'+escapeHtml(noteVal||'')+'" style="width:100%"></div>';
   }
-  h+=legHtml(prefix+'-van',prefix+'-naar',e.vanAdres,e.naarAdres,prefix+'-km',heen,false,prefix+'-calc-info',prefix+'-trip-note',e.reisOpmerking,prefix+'-reisuren',Math.max(0,(parseFloat(e.reisUren)||0)-(parseFloat(e.reisUrenRetour)||0)));
+  h+=legHtml(prefix+'-van',prefix+'-naar',e.vanAdres,e.naarAdres,prefix+'-km',heen,false,prefix+'-calc-info',prefix+'-trip-note',e.reisOpmerking,prefix+'-reisuren',Math.max(0,(parseFloat(e.reisUren)||0)-(parseFloat(e.reisUrenRetour)||0)),
+    '<button type="button" class="btn sm" id="'+prefix+'-retour-link" data-compact="1" title="'+escapeHtml(kmRetourAddLbl())+'" aria-label="'+escapeHtml(kmRetourAddLbl())+'" onclick="toggleKmRetour(\\\''+prefix+'\\\')" style="padding:6px 14px;font-weight:800;display:'+(hasRet?'none':'inline-flex')+'">+</button>');
   h+='<div class="trip-via" id="'+prefix+'-via-wrap" style="display:'+(vias.length?'block':'none')+'"><span class="form-label" style="font-size:11px">'+viaLbl+'</span><div id="'+prefix+'-via-list">'+vias.map(function(v){return kmViaRowHtml(prefix,v);}).join('')+'</div></div>';
-  h+='<div class="trip-foot"><button type="button" class="btn sm" id="'+prefix+'-retour-link" onclick="toggleKmRetour(\''+prefix+'\')">'+(hasRet?kmRetourRemoveLbl():kmRetourAddLbl())+'</button><button type="button" class="btn sm" title="'+escapeHtml(viaLbl+' — '+addAddr)+'" aria-label="'+escapeHtml(addAddr)+'" onclick="kmViaAdd(\''+prefix+'\')" style="padding:6px 14px;font-weight:800">+</button>'+kmSwImportBtnHtml(prefix)+'</div><div id="'+prefix+'-swimp-list" style="display:none;margin-top:8px"></div>';
-  h+='<div id="'+prefix+'-retour-wrap" style="display:'+(hasRet?'block':'none')+'"><div class="trip-sub">'+kmRetourWordLbl()+'</div>'+legHtml(prefix+'-rvan',prefix+'-rnaar',rvan,rnaar,prefix+'-km-retour',(hasRet?e.kmRetour:''),true,prefix+'-calc-info-r',prefix+'-trip-note-r',e.reisOpmerkingRetour,prefix+'-reisuren-r',e.reisUrenRetour)+'</div>';
+  h+='<div class="trip-foot"><button type="button" class="btn sm" onclick="kmViaAdd(\''+prefix+'\')">+ '+viaLbl+'</button>'+kmSwImportBtnHtml(prefix)+'</div><div id="'+prefix+'-swimp-list" style="display:none;margin-top:8px"></div>';
+  h+='<div id="'+prefix+'-retour-wrap" style="display:'+(hasRet?'block':'none')+'"><div class="trip-sub">'+kmRetourWordLbl()+'</div>'+legHtml(prefix+'-rvan',prefix+'-rnaar',rvan,rnaar,prefix+'-km-retour',(hasRet?e.kmRetour:''),true,prefix+'-calc-info-r',prefix+'-trip-note-r',e.reisOpmerkingRetour,prefix+'-reisuren-r',e.reisUrenRetour,
+    '<button type="button" class="btn sm" id="'+prefix+'-retour-rm" title="'+escapeHtml(kmRetourRemoveLbl())+'" aria-label="'+escapeHtml(kmRetourRemoveLbl())+'" onclick="toggleKmRetour(\\\''+prefix+'\\\')" style="padding:6px 14px;font-weight:800">&minus;</button>')+'</div>';
   h+='<div class="trip-total" id="'+prefix+'-total" data-lbl="'+escapeHtml(totLbl)+'"></div>';
   h+=vehicleSelectHtml(prefix,e.vehicle||'');
   if(extraHtml)h+='<div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border)">'+extraHtml+'</div>';
@@ -19840,7 +19842,7 @@ function toggleKmRetour(prefix){
   var viaWrap=document.getElementById(prefix+'-via-wrap');
   if(showing){
     wrap.style.display='none';
-    link.textContent=kmRetourAddLbl();
+    if(!link.hasAttribute('data-compact'))link.textContent=kmRetourAddLbl();else link.style.display='inline-flex';
     setTimeout(function(){try{kmTotalUpdate(prefix);}catch(e){}},0);
     if(retourInput)retourInput.value='';
     var _rv0=document.getElementById(prefix+'-rvan'),_rn0=document.getElementById(prefix+'-rnaar');if(_rv0)_rv0.value='';if(_rn0)_rn0.value='';
@@ -19848,7 +19850,7 @@ function toggleKmRetour(prefix){
   }else{
     wrap.style.display='block';
     if(viaWrap&&!document.getElementById(prefix+'-trip-card'))viaWrap.style.display='block';
-    link.textContent=kmRetourRemoveLbl();
+    if(!link.hasAttribute('data-compact'))link.textContent=kmRetourRemoveLbl();else link.style.display='none';
     setTimeout(function(){try{kmTotalUpdate(prefix);}catch(e){}},0);
     if(retourInput&&!retourInput.value&&kmInput&&kmInput.value)retourInput.value=kmInput.value;
     var _v=document.getElementById(prefix+'-van'),_n=document.getElementById(prefix+'-naar'),_rv=document.getElementById(prefix+'-rvan'),_rn=document.getElementById(prefix+'-rnaar');
