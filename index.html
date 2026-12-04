@@ -19719,7 +19719,7 @@ function kmViaAdd(prefix){
   list.insertAdjacentHTML('beforeend',kmViaRowHtml(prefix,''));
   var inp=list.querySelector('.trip-via-row:last-child input');if(inp)inp.focus();
 }
-function kmTripCardHtml(prefix,e){
+function kmTripCardHtml(prefix,e,extraHtml){
   try{addrPlacesRefresh();}catch(err){}
   var heen=e.kmHeen!=null?e.kmHeen:(e.km||0);
   var hasRet=e.kmRetour!=null&&parseFloat(e.kmRetour)>0;
@@ -19727,7 +19727,7 @@ function kmTripCardHtml(prefix,e){
   var ph=tMap({nl:'Kies of typ een adres of persoon',en:'Pick or type an address or person',es:'Elige o escribe una dirección o persona',fr:'Choisissez ou saisissez une adresse ou personne',de:'Adresse oder Person wählen oder tippen',ro:'Alege sau scrie o adresă sau persoană',it:'Scegli o scrivi un indirizzo o persona',pt:'Escolha ou escreva um endereço ou pessoa'});
   var l1=tMap({nl:'Van (vertrekadres)',en:'From (departure address)',es:'Desde (dirección de salida)',fr:'De (adresse de départ)',de:'Von (Abfahrtsadresse)',ro:'De la (adresa de plecare)',it:'Da (indirizzo di partenza)',pt:'De (endereço de partida)'});
   var l2=tMap({nl:'Naar (bestemmingsadres)',en:'To (destination address)',es:'Hasta (dirección de destino)',fr:'Vers (adresse de destination)',de:'Nach (Zieladresse)',ro:'Către (adresa destinației)',it:'A (indirizzo di destinazione)',pt:'Para (endereço de destino)'});
-  var title=tMap({nl:'Reis & kilometers',en:'Trip & kilometres',es:'Viaje y kilómetros',fr:'Trajet et kilomètres',de:'Fahrt & Kilometer',ro:'Deplasare și kilometri',it:'Viaggio e chilometri',pt:'Viagem e quilómetros'});
+  var title=tMap({nl:'Reis, kilometers & kosten',en:'Trip, kilometres & costs',es:'Viaje, kilómetros y gastos',fr:'Trajet, kilomètres et frais',de:'Fahrt, Kilometer & Kosten',ro:'Deplasare, kilometri și costuri',it:'Viaggio, chilometri e costi',pt:'Viagem, quilómetros e custos'});
   var calc=tMap({nl:'Berekenen',en:'Calculate',es:'Calcular',fr:'Calculer',de:'Berechnen',ro:'Calculează',it:'Calcola',pt:'Calcular'});
   var viaLbl=tMap({nl:'Via (tussenstop)',en:'Via (stop on the way)',es:'Vía (parada)',fr:'Via (étape)',de:'Über (Zwischenhalt)',ro:'Prin (oprire)',it:'Via (tappa)',pt:'Via (paragem)'});
   var addAddr=tMap({nl:'+ Adres toevoegen',en:'+ Add address',es:'+ Añadir dirección',fr:'+ Ajouter une adresse',de:'+ Adresse hinzufügen',ro:'+ Adaugă adresă',it:'+ Aggiungi indirizzo',pt:'+ Adicionar endereço'});
@@ -19744,6 +19744,7 @@ function kmTripCardHtml(prefix,e){
   var notePh=tMap({nl:'bijv. afspraak geannuleerd, moest terugkeren, afslag gemist',en:'e.g. appointment canceled, had to turn back, missed the exit',es:'p. ej. cita cancelada, tuve que volver, salida perdida',fr:'p. ex. rendez-vous annulé, demi-tour, sortie ratée',de:'z. B. Termin abgesagt, umgekehrt, Ausfahrt verpasst',ro:'ex. programare anulată, a trebuit să mă întorc, ieșire ratată',it:'es. appuntamento annullato, dovuto tornare indietro, uscita persa',pt:'ex. compromisso cancelado, tive de voltar, saída perdida'});
   h+='<div style="margin-top:10px"><span class="form-label" style="font-size:11px">'+noteLbl+'</span><input type="text" id="'+prefix+'-trip-note" placeholder="'+escapeHtml(notePh)+'" value="'+escapeHtml(e.reisOpmerking||'')+'" style="width:100%"></div>';
   h+='<div class="trip-foot"><button type="button" class="btn sm" id="'+prefix+'-retour-link" onclick="toggleKmRetour(\''+prefix+'\')">'+(hasRet?kmRetourRemoveLbl():kmRetourAddLbl())+'</button></div>';
+  if(extraHtml)h+='<div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border)">'+extraHtml+'</div>';
   h+='</div>';
   return h;
 }
@@ -43566,9 +43567,8 @@ function openEditEntryModal(entryId,skipSummary){
   h+='<input type="number" id="ee-repeat-count" value="8" min="2" max="52" style="width:100%">';
   h+='</div>';
   h+='</div>'; // close .ee-fgrid
-  h+=kmTripCardHtml('ee',e);
-  h+='<div style="margin-bottom:8px"><span class="form-label">'+t('col_kosten')+' ('+currencySymbol()+')</span><input type="number" id="ee-kosten" min="0" step="0.01" value="'+(e.kosten||0)+'" style="width:100%">'+kostenTypeSelectHtml('ee-kostentype',e.kostenType,'margin-top:6px;width:100%')+'</div>';
-  h+=receiptPhotoFieldHtml('ee-receipt-photo-widget');
+  var _eeCosts='<div style="margin-bottom:8px"><span class="form-label">'+t('col_kosten')+' ('+currencySymbol()+')</span><input type="number" id="ee-kosten" min="0" step="0.01" value="'+(e.kosten||0)+'" style="width:100%">'+kostenTypeSelectHtml('ee-kostentype',e.kostenType,'margin-top:6px;width:100%')+'</div>'+receiptPhotoFieldHtml('ee-receipt-photo-widget');
+  h+=kmTripCardHtml('ee',e,_eeCosts);
   h+='<div class="settings-section-title" style="margin-top:22px;padding-top:14px;border-top:1px solid var(--border)">'+tMap({nl:'Categorie & met wie',en:'Category & with whom',es:'Categoría y con quién',fr:'Catégorie et avec qui',de:'Kategorie & mit wem',ro:'Categorie și cu cine',it:'Categoria e con chi',pt:'Categoria e com quem'})+'</div>';
   h+='<span class="form-label">'+t('wizard_cat')+'</span>';
   h+='<select id="ee-cat" style="width:100%;margin-bottom:8px" onchange="toggleEeMultiVisibility()">'+catOpts+'</select>';
