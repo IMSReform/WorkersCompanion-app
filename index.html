@@ -788,7 +788,7 @@ input[type="radio"]:checked::after{content:'';position:absolute;inset:3px;border
 #home-calendar-grid .cal-chip{font-size:clamp(10px,1.1vw,13px);line-height:clamp(16px,1.6vw,21px)}
 #home-calendar-grid .cal-day-num{align-self:flex-start;margin-left:4px}
 .cal-chip{cursor:pointer;color:#fff;font-size:12px;font-weight:500;line-height:20px;padding:0 7px;border-radius:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
-.cal-chip-plan{background:var(--amber)}
+.cal-chip-plan{background:var(--amber)}.cal-chip-inc{outline:1.5px dashed rgba(255,255,255,.9);outline-offset:-3px}
 .cal-chip-more{font-size:11px;color:var(--text3);text-align:left;padding-left:2px}
 }
 .cal-day-panel{background:var(--surface);border-radius:var(--r);padding:14px;margin-top:8px;box-shadow:var(--shadow);scroll-margin-bottom:110px}
@@ -20841,11 +20841,14 @@ function populateLogMonths(){
 // Placeholder for an empty topic select: tells the user what to do.
 function selThemaLbl(){return tMap({nl:'— kies thema —',en:'— choose topic —',es:'— elegir tema —',fr:'— choisir un sujet —',de:'— Thema wählen —',ro:'— alege tema —',it:'— scegli argomento —',pt:'— escolher tema —'});}
 function selContactLbl(){return tMap({nl:'— kies cursist —',en:'— select contact —',es:'— seleccionar contacto —',fr:'— choisir un contact —',de:'— Kontakt auswählen —',ro:'— selectează contact —',it:'— seleziona contatto —',pt:'— selecionar contato —'});}
+// Entries made from a stopwatch block that still needs its details get this marker next to their title.
+function incLbl(){return tMap({nl:'nog invullen',en:'to complete',es:'por completar',fr:'à compléter',de:'noch ergänzen',ro:'de completat',it:'da completare',pt:'por completar'});}
 function activityTitle(e){
   // Smart title: person name, location, or description
-  if(e.cursistNaam)return e.cursistNaam;
-  if(e.omschrijving)return (e.omschrijving.length>40&&!e.isAutoTravel)?e.omschrijving.substring(0,40)+'…':e.omschrijving;
-  return getCatLabel(e.categorie);
+  var inc=e&&e.onvolledig?' · '+incLbl():'';
+  if(e.cursistNaam)return e.cursistNaam+inc;
+  if(e.omschrijving)return ((e.omschrijving.length>40&&!e.isAutoTravel)?e.omschrijving.substring(0,40)+'…':e.omschrijving)+inc;
+  return getCatLabel(e.categorie)+inc;
 }
 function categoryChip(cat){
   const aard=cat?.aard||'Overig';
@@ -33533,7 +33536,8 @@ function renderHomeCalendar(){
       var cat=findCatByLabel(e.categorie);
       var col=AARDEN_COLORS[(cat&&cat.aard)||e.aard||'Overig']||'#A1A1AA';
       var ttl=(e.cursistNaam||'').trim()||(e.omschrijving||'').trim()||getCatLabel(e.categorie);
-      chipItems.push('<div class="cal-chip" style="background:'+col+'" onclick="event.stopPropagation();openEditEntryModal('+ssIdArg(e.id)+')">'+escapeHtml(ttl)+'</div>');
+      if(e.onvolledig)ttl='\u2022 '+ttl;
+      chipItems.push('<div class="cal-chip'+(e.onvolledig?' cal-chip-inc':'')+'" style="background:'+col+'" onclick="event.stopPropagation();openEditEntryModal('+ssIdArg(e.id)+')">'+escapeHtml(ttl)+'</div>');
     });
     plans.slice().sort(sortByTimeAsc).forEach(function(p){
       var ttl=(p.cursistNaam||'').trim()||(p.omschrijving||'').trim()||(p.categorie?getCatLabel(p.categorie):'');
@@ -43623,7 +43627,7 @@ function duplicateEditEntry(entryId){
   if(datum)e.datum=datum.value;
   if(tijd)e.tijd=tijd.value||'';
   if(uren)e.uren=parseFloat(uren.value)||0;
-  if(!e.tijd&&e.uren>0){var _ai=autoStartInfo(e.uren,e.datum);if(_ai){e.tijd=_ai.tijd;e.datum=_ai.datum;}}
+  if(!e.tijd&&e.uren>0){var _ai=autoStartInfo(e.uren,e.datum);if(_ai){e.tijd=_ai.tijd;e.datum=_ai.datum;}}if(e.onvolledig){delete e.onvolledig;delete e._swId;}
   if(km){
     var eeKmR2=readKmWithRetour('ee');
     e.km=eeKmR2.km;
@@ -43798,7 +43802,7 @@ function saveEditEntry(entryId){
   if(datum)e.datum=datum.value;
   if(tijd)e.tijd=tijd.value||'';
   if(uren)e.uren=parseFloat(uren.value)||0;
-  if(!e.tijd&&e.uren>0){var _ai=autoStartInfo(e.uren,e.datum);if(_ai){e.tijd=_ai.tijd;e.datum=_ai.datum;}}
+  if(!e.tijd&&e.uren>0){var _ai=autoStartInfo(e.uren,e.datum);if(_ai){e.tijd=_ai.tijd;e.datum=_ai.datum;}}if(e.onvolledig){delete e.onvolledig;delete e._swId;}
   if(km){
     var eeKmR=readKmWithRetour('ee');
     e.km=eeKmR.km;
@@ -46972,6 +46976,38 @@ function swGrab(cb){
     swRev(lat,lon,function(addr){cb({lat:lat,lon:lon,addr:addr||''});});
   },function(){cb(null);},{enableHighAccuracy:true,timeout:15000,maximumAge:20000});
 }
+// A finished block counts right away as a real entry marked "to complete" (onvolledig); completing it replaces that entry.
+function swPlaceholder(p){
+  if(!p||(db.entries||[]).some(function(e){return e._swId===p.id;}))return;
+  var q=quarter(p.ms),trav=swIsTravel(p.cat);
+  var e={id:genEntryId(),datum:ymd(p.from),tijd:hm(p.from),categorie:p.cat,uren:trav?0:q,reisUren:trav?q:0,omschrijving:'',onvolledig:true,_swId:p.id};
+  if(p.cid){var c=(db.cursisten||[]).find(function(x){return String(x.id)===String(p.cid);});if(c){e.cursistId=c.id;e.cursistNaam=c.naam;}}
+  if(p.fromLoc&&p.fromLoc.addr)e.vanAdres=p.fromLoc.addr;
+  if(p.toLoc&&p.toLoc.addr)e.naarAdres=p.toLoc.addr;
+  touch(e);db.entries.unshift(e);save();
+}
+function swRemovePlaceholder(id){
+  var e=(db.entries||[]).find(function(x){return x._swId===id;});
+  if(!e)return;
+  recordTombstone('entries',e.id);
+  db.entries=db.entries.filter(function(x){return x!==e;});
+  save();
+}
+function swSyncLoc(p){
+  var e=(db.entries||[]).find(function(x){return x._swId===p.id;});
+  if(!e)return;
+  var ch=false;
+  if(p.fromLoc&&p.fromLoc.addr&&e.vanAdres!==p.fromLoc.addr){e.vanAdres=p.fromLoc.addr;ch=true;}
+  if(p.toLoc&&p.toLoc.addr&&e.naarAdres!==p.toLoc.addr){e.naarAdres=p.toLoc.addr;ch=true;}
+  if(ch){touch(e);save();}
+  if(e.vanAdres&&e.naarAdres&&!(parseFloat(e.km)>0)&&!e._kmBusy){
+    e._kmBusy=true;
+    calcKmDistance(e.vanAdres,e.naarAdres,function(km){
+      delete e._kmBusy;
+      if(km&&e.onvolledig&&!(parseFloat(e.km)>0)){e.km=km;touch(e);save();}
+    });
+  }
+}
 function swSetLoc(kind,stamp,loc){
   if(!loc)return;
   var s=swGet(),done=false;
@@ -46981,7 +47017,7 @@ function swSetLoc(kind,stamp,loc){
   }else{
     s.pending.forEach(function(p){if(p.id===stamp){p.toLoc=loc;done=true;}});
   }
-  if(done){swPut(s);refresh();}
+  if(done){swPut(s);s.pending.forEach(swSyncLoc);refresh();}
 }
 function swGeoStart(run){if(run&&swIsTravel(run.cat)&&swGeoOn()){var st=run.from;swGrab(function(l){swSetLoc('from',st,l);});}}
 window.swSetGeo=function(on){
@@ -46996,6 +47032,7 @@ function finishRun(s,t){
   var p={id:t,cat:r.cat,from:r.from,to:end,ms:ms,cid:r.cid||''};
   if(r.fromLoc)p.fromLoc=r.fromLoc;
   s.pending.push(p);
+  swPlaceholder(p);
   if(swIsTravel(r.cat)&&swGeoOn()){var pid=p.id;swGrab(function(l){swSetLoc('to',pid,l);});}
   return p;
 }
@@ -47024,7 +47061,7 @@ window.swStop=function(){
 };
 window.swDrop=function(id){
   if(!confirm(L({nl:'Dit tijdblok verwijderen?',en:'Delete this time block?',es:'¿Eliminar este bloque de tiempo?',fr:'Supprimer ce bloc de temps ?',de:'Diesen Zeitblock löschen?',ro:'Ștergi acest interval?',it:'Eliminare questo blocco di tempo?',pt:'Excluir este bloco de tempo?'})))return;
-  var s=swGet();s.pending=s.pending.filter(function(p){return p.id!==id;});swPut(s);refresh();
+  var s=swGet();s.pending=s.pending.filter(function(p){return p.id!==id;});swPut(s);swRemovePlaceholder(id);refresh();
 };
 window.swFill=function(id){
   var s=swGet(),p=s.pending.find(function(x){return x.id===id;});if(!p)return;
@@ -47063,12 +47100,25 @@ if(typeof _origWSave==='function'){
     var id=(typeof draft!=='undefined'&&draft)?draft._swId:null;
     if(id){delete draft._swId;if(draft.categorie==='Vervoer')draft.uren=0;}
     var r=_origWSave.apply(this,arguments);
-    if(id){var s=swGet();s.pending=s.pending.filter(function(p){return p.id!==id;});swPut(s);}
+    if(id){var s=swGet();s.pending=s.pending.filter(function(p){return p.id!==id;});swPut(s);swRemovePlaceholder(id);}
     clearWizBar();
     setTimeout(refresh,0);
     return r;
   };
 }
+// Tapping an entry that still needs completing continues in the wizard, with the stopwatch block's data.
+var _origEditEntry=window.openEditEntryModal;
+if(typeof _origEditEntry==='function'){
+  window.openEditEntryModal=function(id){
+    try{
+      var e=(db.entries||[]).find(function(x){return String(x.id)===String(id);});
+      if(e&&e.onvolledig&&e._swId&&swGet().pending.some(function(p){return p.id===e._swId;})){swFill(e._swId);return;}
+    }catch(err){}
+    return _origEditEntry.apply(this,arguments);
+  };
+}
+// Blocks finished before this feature existed also become entries once.
+setTimeout(function(){try{swGet().pending.forEach(swPlaceholder);}catch(e){}},1500);
 var _origCancel=window.cancelWiz;
 if(typeof _origCancel==='function'){window.cancelWiz=function(){clearWizBar();var r=_origCancel.apply(this,arguments);setTimeout(refresh,0);return r;};}
 var _origStartWiz=window.startWizard;
