@@ -46985,7 +46985,8 @@ function swPlaceholder(p){
   var run=(db.entries||[]).find(function(x){return x._swRun===p.from;});
   if(run){
     run._swId=p.id;delete run._swRun;delete run.lopend;
-    run.uren=trav?0:q;run.reisUren=trav?q:0;run.categorie=p.cat;
+    if(trav){run.uren=0;run.reisUren=q;}else run.uren=q;
+    run.categorie=p.cat;
     if(p.fromLoc&&p.fromLoc.addr)run.vanAdres=p.fromLoc.addr;
     if(p.toLoc&&p.toLoc.addr)run.naarAdres=p.toLoc.addr;
     touch(run);save();return;
@@ -47003,6 +47004,34 @@ function swRunPlaceholder(run){
   if(run.cid){var c=(db.cursisten||[]).find(function(x){return String(x.id)===String(run.cid);});if(c){e.cursistId=c.id;e.cursistNaam=c.naam;}}
   touch(e);db.entries.unshift(e);save();
   window._swLastSave=Date.now();
+  swMergeTravel(e,run.from);
+}
+// Km for an entry that has both addresses (one way, over the road).
+function swKmFor(e){
+  if(!(e.vanAdres&&e.naarAdres)||parseFloat(e.km)>0||e._kmBusy)return;
+  e._kmBusy=true;
+  calcKmDistance(e.vanAdres,e.naarAdres,function(km){
+    delete e._kmBusy;
+    if(km&&e.onvolledig&&!(parseFloat(e.km)>0)){e.km=km;touch(e);save();}
+  });
+}
+// A trip (Vervoer block) that ended just before this activity started is added to it as travel time + km + addresses,
+// so one visit stays one entry instead of three.
+function swMergeTravel(e,runFrom){
+  if(!e||swIsTravel(e.categorie))return;
+  var s=swGet(),q=null;
+  s.pending.forEach(function(x){
+    if(swIsTravel(x.cat)&&x.to<=runFrom+60000&&runFrom-x.to<=10*60000&&(!q||x.to>q.to))q=x;
+  });
+  if(!q)return;
+  e.reisUren=(parseFloat(e.reisUren)||0)+quarter(q.ms);
+  if(q.fromLoc&&q.fromLoc.addr)e.vanAdres=q.fromLoc.addr;
+  if(q.toLoc&&q.toLoc.addr)e.naarAdres=q.toLoc.addr;
+  e._travId=q.id;e._travFrom=q.from;
+  s.pending=s.pending.filter(function(x){return x!==q;});swPut(s);
+  swRemovePlaceholder(q.id);
+  touch(e);save();
+  swKmFor(e);
 }
 function swRunSync(run){
   if(!run)return;
@@ -47010,7 +47039,8 @@ function swRunSync(run){
   if(!e)return;
   var q=quarter(elapsed(run)),trav=swIsTravel(run.cat);
   if((trav?e.reisUren:e.uren)===q)return;
-  e.uren=trav?0:q;e.reisUren=trav?q:0;touch(e);save();
+  if(trav){e.uren=0;e.reisUren=q;}else e.uren=q;
+  touch(e);save();
 }
 function swRemoveRunPlaceholder(from){
   var e=(db.entries||[]).find(function(x){return x._swRun===from;});
@@ -47050,6 +47080,10 @@ function swSetLoc(kind,stamp,loc){
   }else{
     s.pending.forEach(function(p){if(p.id===stamp){p.toLoc=loc;done=true;}});
   }
+  (db.entries||[]).forEach(function(e){
+    if(kind==='to'&&e._travId===stamp&&loc.addr&&e.naarAdres!==loc.addr){e.naarAdres=loc.addr;touch(e);save();swKmFor(e);done=true;}
+    if(kind==='from'&&e._travFrom===stamp&&loc.addr&&e.vanAdres!==loc.addr){e.vanAdres=loc.addr;touch(e);save();swKmFor(e);done=true;}
+  });
   if(done){swPut(s);s.pending.forEach(swSyncLoc);refresh();}
 }
 function swGeoStart(run){if(run&&swIsTravel(run.cat)&&swGeoOn()){var st=run.from;swGrab(function(l){swSetLoc('from',st,l);});}}
@@ -47115,6 +47149,18 @@ window.swFill=function(id){
     }
   }
   if(p.cat==='Vervoer')draft.reisUren=q;else draft.uren=q;
+  var _pe=(db.entries||[]).find(function(x){return x._swId===p.id;});
+  if(_pe&&!swIsTravel(p.cat)){
+    if(parseFloat(_pe.reisUren)>0)draft.reisUren=_pe.reisUren;
+    if(parseFloat(_pe.km)>0)draft.km=_pe.km;
+    if(_pe.vanAdres)draft.vanAdres=_pe.vanAdres;
+    if(_pe.naarAdres)draft.naarAdres=_pe.naarAdres;
+    if(draft.vanAdres&&draft.naarAdres&&!(parseFloat(draft.km)>0)){
+      calcKmDistance(draft.vanAdres,draft.naarAdres,function(km){
+        if(km&&typeof draft!=='undefined'&&draft&&draft._swId===p.id&&!(parseFloat(draft.km)>0)){draft.km=km;var el=document.getElementById('w-km');if(el&&!el.value)el.value=km;}
+      });
+    }
+  }
   wDecideType();
   var b=document.getElementById('sw-wizbar');
   var host=document.getElementById('wiz-content');
