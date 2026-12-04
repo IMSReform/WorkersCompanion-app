@@ -43669,8 +43669,8 @@ function openEditEntryModal(entryId,skipSummary){
   // already filled in. "Meer weergeven" below reveals the exact same full
   // form (unchanged field IDs, so saveEditEntry/duplicateEditEntry keep
   // working) for the gray/empty fields that still need completing.
-  var eeSumRows='';
-  var eeSumRow=function(label,val){eeSumRows+='<div'+(String(val).indexOf('ee-q-uren')>=0?' class="hrs"':'')+' style="display:flex;justify-content:space-between;align-items:center;gap:10px 16px;padding:7px 0;font-size:13px"><span style="color:var(--text3);flex:0 0 130px;max-width:130px">'+label+'</span><span style="font-weight:600;text-align:left;flex:1 1 0;min-width:0;overflow-wrap:anywhere">'+val+'</span></div>';};
+  var eeSumRows='',eeTop={};
+  var eeSumRow=function(label,val,slot){var _prev=eeSumRows;eeSumRows=slot?'':eeSumRows;var _r='<div'+(String(val).indexOf('ee-q-uren')>=0?' class="hrs"':'')+' style="display:flex;justify-content:space-between;align-items:center;gap:10px 16px;padding:7px 0;font-size:13px"><span style="color:var(--text3);flex:0 0 130px;max-width:130px">'+label+'</span><span style="font-weight:600;text-align:left;flex:1 1 0;min-width:0;overflow-wrap:anywhere">'+val+'</span></div>';if(slot){eeTop[slot]=_r;eeSumRows=_prev;}else{eeSumRows=_prev+_r;}};
   // Quick-edit: date + hours are editable right in the summary (Save below),
   // so a small change like "2h -> 2.5h" doesn't need the full form.
   var eeQIn='style="width:100%;min-width:0;box-sizing:border-box;text-align:left;padding:10px 12px;border:none;outline:none;border-radius:10px;background:var(--surface2);font:inherit;font-weight:600"';
@@ -43705,8 +43705,8 @@ function openEditEntryModal(entryId,skipSummary){
   if(parseFloat(e.kosten)>0)eeSumRow(t('col_kosten'), currencySymbol()+parseFloat(e.kosten).toFixed(2).replace('.',',')+(e.kostenType?' · '+kostenTypeLabel(e.kostenType):''));
   var eePhotos=entryPhotos(e);
   if(eePhotos.length)eeSumRow(receiptPhotoLabel(), eePhotos.map(function(p){return '<img src="'+p.thumb+'" style="width:32px;height:32px;object-fit:cover;border-radius:6px;border:1px solid var(--border);vertical-align:middle;margin-left:4px">';}).join(''));
-  eeSumRow(t('wizard_cat'), '<select id="ee-q-cat" '+eeQIn+'>'+catOpts.replace(/ selected(="selected")?/g,'').replace('value="'+String(e.categorie||'').replace(/"/g,'&quot;')+'"','value="'+String(e.categorie||'').replace(/"/g,'&quot;')+'" selected')+'</select>');
-  eeSumRow(t('wizard_desc'), '<input type="text" id="ee-q-omsch" value="'+(e.omschrijving||'').replace(/"/g,'&quot;')+'" '+eeQIn+'>');
+  eeSumRow(t('wizard_cat'), '<select id="ee-q-cat" '+eeQIn+'>'+catOpts.replace(/ selected(="selected")?/g,'').replace('value="'+String(e.categorie||'').replace(/"/g,'&quot;')+'"','value="'+String(e.categorie||'').replace(/"/g,'&quot;')+'" selected')+'</select>','k');
+  eeSumRow(t('wizard_desc'), '<input type="text" id="ee-q-omsch" value="'+(e.omschrijving||'').replace(/"/g,'&quot;')+'" '+eeQIn+'>','d');
   // Gabriel: with a group visit, "Met wie" used to only ever show this
   // entry's own single contact (whichever of the group happened to be
   // opened) which read as if only that one person was involved. Now this
@@ -43716,14 +43716,14 @@ function openEditEntryModal(entryId,skipSummary){
   // ("Contact: Martha" / "Met wie: Martha, Nellis"), so "Met wie" now
   // lists only the OTHER attendees (the companions), not this entry's own
   // name again.
-  if(e.cursistNaam)eeSumRow(contactFieldLbl(), escapeHtml(e.cursistNaam));
+  if(e.cursistNaam)eeSumRow(contactFieldLbl(), escapeHtml(e.cursistNaam),'c');
   if(eeGroupSiblings.length){
     var eeOtherAttendeeNames=eeGroupSiblings.map(function(s){
       if(s.cursistNaam)return s.cursistNaam;
       var sc=db.cursisten.find(function(cc){return String(cc.id)===String(s.cursistId);});
       return sc?sc.naam:'';
     }).filter(Boolean);
-    if(eeOtherAttendeeNames.length)eeSumRow(t('wizard_with_who').replace('?',''), eeOtherAttendeeNames.map(escapeHtml).join(', '));
+    if(eeOtherAttendeeNames.length)eeSumRow(t('wizard_with_who').replace('?',''), eeOtherAttendeeNames.map(escapeHtml).join(', '),'w');
   }
   if(e.gemeente)eeSumRow(t('wizard_gemeente'), escapeHtml(e.gemeente));
   if(e.thema)eeSumRow(t('wizard_theme'), escapeHtml(getThemaDisplay(e.thema)||e.thema));
@@ -43742,7 +43742,7 @@ function openEditEntryModal(entryId,skipSummary){
     +'</div></div>';
   var sumH='<div id="ee-summary" style="position:relative;'+(skipSummary?'display:none':'')+'">';
   sumH+=_eeHeader;
-  sumH+='<div style="margin-bottom:14px">'+eeSumRows+'</div>';
+  sumH+='<div style="margin-bottom:14px">'+(eeTop.c||'')+(eeTop.w||'')+(eeTop.d||'')+(eeTop.k||'')+eeSumRows+'</div>';
   sumH+='<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">';
   sumH+='<button class="btn" onclick="document.getElementById(\'ee-summary\').style.display=\'none\';document.getElementById(\'ee-full-form\').style.display=\'block\'">'+eeMoreLbl+'</button>';
   sumH+='<button class="btn primary" onclick="eeApplyQuick();saveEditEntry('+entryIdArg+')">'+eeSaveLbl+'</button>';
