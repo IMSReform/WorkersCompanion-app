@@ -19769,13 +19769,41 @@ function kmTripCardHtml(prefix,e,extraHtml){
   }
   h+=legHtml(prefix+'-van',prefix+'-naar',e.vanAdres,e.naarAdres,prefix+'-km',heen,false,prefix+'-calc-info',prefix+'-trip-note',e.reisOpmerking,prefix+'-reisuren',Math.max(0,(parseFloat(e.reisUren)||0)-(parseFloat(e.reisUrenRetour)||0)));
   h+='<div class="trip-via" id="'+prefix+'-via-wrap" style="display:'+((hasRet||vias.length)?'block':'none')+'"><span class="form-label" style="font-size:11px">'+viaLbl+'</span><div id="'+prefix+'-via-list">'+vias.map(function(v){return kmViaRowHtml(prefix,v);}).join('')+'</div><button type="button" class="btn sm" onclick="kmViaAdd(\''+prefix+'\')">'+addAddr+'</button></div>';
-  h+='<div class="trip-foot"><button type="button" class="btn sm" id="'+prefix+'-retour-link" onclick="toggleKmRetour(\''+prefix+'\')">'+(hasRet?kmRetourRemoveLbl():kmRetourAddLbl())+'</button></div>';
+  h+='<div class="trip-foot"><button type="button" class="btn sm" id="'+prefix+'-retour-link" onclick="toggleKmRetour(\''+prefix+'\')">'+(hasRet?kmRetourRemoveLbl():kmRetourAddLbl())+'</button>'+kmSwImportBtnHtml(prefix)+'</div><div id="'+prefix+'-swimp-list" style="display:none;margin-top:8px"></div>';
   h+='<div id="'+prefix+'-retour-wrap" style="display:'+(hasRet?'block':'none')+'"><div class="trip-sub">'+kmRetourWordLbl()+'</div>'+legHtml(prefix+'-rvan',prefix+'-rnaar',rvan,rnaar,prefix+'-km-retour',(hasRet?e.kmRetour:''),true,prefix+'-calc-info-r',prefix+'-trip-note-r',e.reisOpmerkingRetour,prefix+'-reisuren-r',e.reisUrenRetour)+'</div>';
   h+='<div class="trip-total" id="'+prefix+'-total" data-lbl="'+escapeHtml(totLbl)+'"></div>';
   h+=vehicleSelectHtml(prefix,e.vehicle||'');
   if(extraHtml)h+='<div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border)">'+extraHtml+'</div>';
   h+='</div>';
   return h;
+}
+function kmSwImportLbl(){return tMap({nl:'Importeren uit stopwatch',en:'Import from stopwatch',es:'Importar del cronómetro',fr:'Importer du chronomètre',de:'Aus Stoppuhr importieren',ro:'Importă din cronometru',it:'Importa dal cronometro',pt:'Importar do cronómetro'});}
+function kmSwImportBtnHtml(prefix){
+  var n=0;try{n=(window.swTripsForImport?window.swTripsForImport():[]).length;}catch(e){}
+  if(!n)return '';
+  return '<button type="button" class="btn sm" onclick="kmSwImportList(\''+prefix+'\')">'+kmSwImportLbl()+'</button>';
+}
+function kmSwImportList(prefix){
+  var box=document.getElementById(prefix+'-swimp-list');if(!box)return;
+  var trips=window.swTripsForImport?window.swTripsForImport():[];
+  box.innerHTML=trips.map(function(x){
+    var d=new Date(x.from),tm=('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);
+    var dt=d.getDate()+'/'+(d.getMonth()+1);
+    var route=(x.van||x.naar)?' · '+escapeHtml(x.van||'?')+' → '+escapeHtml(x.naar||'?'):'';
+    return '<button type="button" class="btn sm full" style="text-align:left;margin-bottom:6px" onclick="kmSwImportPick(\''+prefix+'\',\''+String(x.id).replace(/'/g,"")+'\')">'+dt+' '+tm+' · '+fmtHM(x.h)+route+'</button>';
+  }).join('');
+  box.style.display=box.style.display==='none'?'block':'none';
+}
+function kmSwImportPick(prefix,id){
+  var x=(window.swTripsForImport?window.swTripsForImport():[]).find(function(t){return String(t.id)===String(id);});
+  if(!x)return;
+  var g=function(i){return document.getElementById(prefix+i);};
+  if(g('-van')&&x.van)g('-van').value=x.van;
+  if(g('-naar')&&x.naar)g('-naar').value=x.naar;
+  if(g('-reisuren'))g('-reisuren').value=x.h;
+  window._swImp=x.id;
+  var box=g('-swimp-list');if(box)box.style.display='none';
+  if(g('-van')&&g('-naar')&&g('-van').value&&g('-naar').value&&!(parseFloat((g('-km')||{}).value)>0))kmAddrCalc(prefix);
 }
 function kmTotalUpdate(prefix){
   var tot=document.getElementById(prefix+'-total');if(!tot)return;
@@ -43872,6 +43900,7 @@ function duplicateEditEntry(entryId){
     else{delete e.kmHeen;delete e.kmRetour;}
   }
   if(reisuren){
+    try{swImportCommit(e);}catch(_e){}
     var _rtH=parseFloat(reisuren.value)||0,_rtRel=document.getElementById('ee-reisuren-r'),_rtW=document.getElementById('ee-retour-wrap');
     var _rtR=(_rtRel&&_rtW&&_rtW.style.display!=='none')?(parseFloat(_rtRel.value)||0):0;
     e.reisUren=Math.round((_rtH+_rtR)*100)/100;
@@ -44056,6 +44085,7 @@ function saveEditEntry(entryId){
     else{delete e.kmHeen;delete e.kmRetour;}
   }
   if(reisuren){
+    try{swImportCommit(e);}catch(_e){}
     var _rtH=parseFloat(reisuren.value)||0,_rtRel=document.getElementById('ee-reisuren-r'),_rtW=document.getElementById('ee-retour-wrap');
     var _rtR=(_rtRel&&_rtW&&_rtW.style.display!=='none')?(parseFloat(_rtRel.value)||0):0;
     e.reisUren=Math.round((_rtH+_rtR)*100)/100;
@@ -47306,6 +47336,21 @@ function swMergeTravel(e,runFrom){
   touch(e);save();
   swKmFor(e);
 }
+window.swTripsForImport=function(){
+  return (swGet().pending||[]).filter(function(x){return swIsTravel(x.cat);}).map(function(x){
+    return {id:x.id,from:x.from,to:x.to,h:quarter(x.ms),van:(x.fromLoc&&x.fromLoc.addr)||'',naar:(x.toLoc&&x.toLoc.addr)||''};
+  });
+};
+// Called when an entry is saved after a stopwatch trip was imported into it: the loose trip is then used up.
+window.swImportCommit=function(e){
+  var imp=window._swImp;window._swImp=null;
+  if(!imp||!e)return;
+  var s=swGet(),q=(s.pending||[]).find(function(x){return x.id===imp;});
+  if(!q)return;
+  s.pending=s.pending.filter(function(x){return x!==q;});swPut(s);
+  swRemovePlaceholder(q.id);
+  e._travId=q.id;e._travFrom=q.from;
+};
 function swRunSync(run){
   if(!run)return;
   var e=(db.entries||[]).find(function(x){return x._swRun===run.from;});
