@@ -46916,12 +46916,12 @@ function panel(){
     h+='<div class="sw-hint" style="text-align:center;margin-top:6px">'+L({nl:'Andere activiteit kiezen = wisselen',en:'Choosing another activity = switch',es:'Elegir otra actividad = cambiar',fr:'Choisir une autre activité = changer',de:'Andere Aktivität wählen = wechseln',ro:'Alegerea altei activități = schimbare',it:'Scegliere un\'altra attività = cambiare',pt:'Escolher outra atividade = mudar'})+(paused?'':' · <a href="#" onclick="swPause();return false" class="sw-link2">'+L({nl:'Pauze',en:'Pause',es:'Pausa',fr:'Pause',de:'Pause',ro:'Pauză',it:'Pausa',pt:'Pausa'})+'</a>')+'</div>';
   }
   var tot=todayMs()+(r?elapsed(r):0),tg=dayTarget();
-  h+='<div class="sw-goal" style="align-items:center"><span>'+L({nl:'Afronden op',en:'Round to',es:'Redondear a',fr:'Arrondir à',de:'Runden auf',ro:'Rotunjire la',it:'Arrotonda a',pt:'Arredondar a'})+' <select class="sw-rnd" onchange="swSetRound(this.value)" style="width:auto;display:inline-block;padding:2px 6px;height:auto;min-height:0;font-size:12px">'+[0,5,10,15].map(function(n){return '<option value="'+n+'"'+(roundMin()===n?' selected':'')+'>'+n+' min'+(n===0?' ('+L({nl:'exact',en:'exact',es:'exacto',fr:'exact',de:'exakt',ro:'exact',it:'esatto',pt:'exato'})+')':'')+'</option>';}).join('')+'</select></span></div>';
+  h+='<div class="sw-goal" style="align-items:center"><span>'+L({nl:'Afronden op',en:'Round to',es:'Redondear a',fr:'Arrondir à',de:'Runden auf',ro:'Rotunjire la',it:'Arrotonda a',pt:'Arredondar a'})+' <select class="sw-rnd" onchange="swSetRound(this.value)" style="width:auto;display:inline-block;padding:2px 6px;height:auto;min-height:0;font-size:12px">'+[0,5,10,15].map(function(n){return '<option value="'+n+'"'+(roundMin()===n?' selected':'')+'>'+n+' min'+(n===0?' ('+L({nl:'exact',en:'exact',es:'exacto',fr:'exact',de:'exakt',ro:'exact',it:'esatto',pt:'exato'})+')':'')+'</option>';}).join('')+'</select></span><label style="display:inline-flex;align-items:center;gap:5px;margin-left:14px;font-size:12px;color:var(--text3);cursor:pointer"><input type="checkbox" onchange="swSetGeo(this.checked)"'+(swGeoOn()?' checked':'')+' style="width:14px;height:14px;margin:0">'+L({nl:'Adres vastleggen bij reizen',en:'Record address on trips',es:'Registrar dirección en viajes',fr:'Enregistrer l\'adresse en déplacement',de:'Adresse bei Fahrten erfassen',ro:'Înregistrează adresa la deplasări',it:'Registra l\'indirizzo nei viaggi',pt:'Registar a morada em viagens'})+'</label></div>';
   h+='<div class="sw-total"><b>'+dur(tot)+'</b><small>'+L({nl:'Vandaag',en:'Today',es:'Hoy',fr:'Aujourd\'hui',de:'Heute',ro:'Astăzi',it:'Oggi',pt:'Hoje'})+' · '+L({nl:'doel',en:'goal',es:'meta',fr:'objectif',de:'Ziel',ro:'țintă',it:'obiettivo',pt:'meta'})+' '+dur(tg)+'</small></div>';
   if(s.pending.length){
     h+='<div class="sw-sub">'+L({nl:'Nog in te vullen',en:'Still to complete',es:'Por completar',fr:'À compléter',de:'Noch eintragen',ro:'De completat',it:'Da completare',pt:'Por completar'})+'</div>';
     h+=s.pending.map(function(p){
-      return '<div class="sw-pend"><span><b>'+esc(catLbl(p.cat))+'</b><small>'+hm(p.from)+'–'+hm(p.to)+' · '+dur(p.ms)+' → '+hrs(quarter(p.ms))+'</small></span>'
+      return '<div class="sw-pend"><span><b>'+esc(catLbl(p.cat))+'</b><small>'+hm(p.from)+'–'+hm(p.to)+' · '+dur(p.ms)+' → '+hrs(quarter(p.ms))+'</small>'+((p.fromLoc&&p.fromLoc.addr)||(p.toLoc&&p.toLoc.addr)?'<small>'+esc((p.fromLoc&&p.fromLoc.addr)||'?')+' &rarr; '+esc((p.toLoc&&p.toLoc.addr)||'?')+'</small>':'')+'</span>'
         +'<button class="sw-fill" onclick="swFill('+p.id+')">'+L({nl:'Invullen',en:'Complete',es:'Completar',fr:'Compléter',de:'Eintragen',ro:'Completează',it:'Completa',pt:'Completar'})+'</button>'
         +'<button class="sw-x" onclick="swDrop('+p.id+')" aria-label="×">×</button></div>';
     }).join('');
@@ -46942,7 +46942,7 @@ window.swPick=function(sel){
   if(s.run.cat===cat)return;
   var cid=s.run.cid||'';
   finishRun(s,t);
-  s.run={cat:cat,from:t,paused:0,pauseFrom:null,cid:''};s.last=cat;swPut(s);switchOpen=false;refresh();
+  s.run={cat:cat,from:t,paused:0,pauseFrom:null,cid:''};s.last=cat;swPut(s);switchOpen=false;refresh();swGeoStart(s.run);
 };
 window.swCard=function(){return '<div class="card sw-card" id="sw-card">'+panel()+'</div>';};
 
@@ -46951,13 +46951,52 @@ function refresh(){
   var sh=document.getElementById('sw-sheet-body');if(sh)sh.innerHTML=panel();
   pill();
 }
+// Travel addresses: with "Adres vastleggen bij reizen" on, a Vervoer block records where it started and where it ended.
+function swGeoOn(){try{return localStorage.getItem('wc_sw_geo')==='1';}catch(e){return false;}}
+function swIsTravel(cat){return cat==='Vervoer';}
+function swRev(lat,lon,cb){
+  fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&zoom=18&lat='+lat+'&lon='+lon,{headers:{'Accept-Language':'nl,en'}})
+    .then(function(r){return r.json();})
+    .then(function(j){
+      var a=(j&&j.address)||{};
+      var street=[a.road||a.pedestrian||a.footway||a.path||'',a.house_number||''].filter(Boolean).join(' ');
+      var place=a.city||a.town||a.village||a.municipality||a.hamlet||'';
+      var line=[street,[a.postcode||'',place].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+      cb(line||(j&&j.display_name)||'');
+    }).catch(function(){cb('');});
+}
+function swGrab(cb){
+  if(!navigator.geolocation){cb(null);return;}
+  navigator.geolocation.getCurrentPosition(function(pos){
+    var lat=pos.coords.latitude,lon=pos.coords.longitude;
+    swRev(lat,lon,function(addr){cb({lat:lat,lon:lon,addr:addr||''});});
+  },function(){cb(null);},{enableHighAccuracy:true,timeout:15000,maximumAge:20000});
+}
+function swSetLoc(kind,stamp,loc){
+  if(!loc)return;
+  var s=swGet(),done=false;
+  if(kind==='from'){
+    if(s.run&&s.run.from===stamp){s.run.fromLoc=loc;done=true;}
+    s.pending.forEach(function(p){if(p.from===stamp&&!p.fromLoc){p.fromLoc=loc;done=true;}});
+  }else{
+    s.pending.forEach(function(p){if(p.id===stamp){p.toLoc=loc;done=true;}});
+  }
+  if(done){swPut(s);refresh();}
+}
+function swGeoStart(run){if(run&&swIsTravel(run.cat)&&swGeoOn()){var st=run.from;swGrab(function(l){swSetLoc('from',st,l);});}}
+window.swSetGeo=function(on){
+  try{localStorage.setItem('wc_sw_geo',on?'1':'0');}catch(e){}
+  if(on)swGrab(function(){}); // triggers the phone's one-time permission question
+};
 function finishRun(s,t){
   var r=s.run;if(!r)return null;
   var end=r.pauseFrom||t,ms=elapsed(r,t);
   s.run=null;
   if(ms<30000)return null; // accidental tap
   var p={id:t,cat:r.cat,from:r.from,to:end,ms:ms,cid:r.cid||''};
+  if(r.fromLoc)p.fromLoc=r.fromLoc;
   s.pending.push(p);
+  if(swIsTravel(r.cat)&&swGeoOn()){var pid=p.id;swGrab(function(l){swSetLoc('to',pid,l);});}
   return p;
 }
 window.swStart=function(btn){
@@ -46966,7 +47005,7 @@ window.swStart=function(btn){
   var s=swGet();var cat=s.last||'';
   if(!cat){var _g=cats();if(_g.length&&_g[0].cats.length)cat=_g[0].cats[0].label;}
   if(!cat)return;
-  s.run={cat:cat,from:now(),paused:0,pauseFrom:null,cid:pe?pe.value:''};s.last=cat;swPut(s);switchOpen=false;refresh();
+  s.run={cat:cat,from:now(),paused:0,pauseFrom:null,cid:pe?pe.value:''};s.last=cat;swPut(s);switchOpen=false;refresh();swGeoStart(s.run);
 };
 window.swPause=function(){var s=swGet();if(s.run&&!s.run.pauseFrom){s.run.pauseFrom=now();swPut(s);}refresh();};
 window.swResume=function(){var s=swGet();if(s.run&&s.run.pauseFrom){s.run.paused=(s.run.paused||0)+(now()-s.run.pauseFrom);s.run.pauseFrom=null;swPut(s);}refresh();};
@@ -46976,7 +47015,7 @@ window.swSwitch=function(btn){
   var s=swGet(),t=now();
   if(s.run&&s.run.cat===cat){switchOpen=false;refresh();return;}
   finishRun(s,t);
-  s.run={cat:cat,from:t,paused:0,pauseFrom:null};s.last=cat;swPut(s);switchOpen=false;refresh();
+  s.run={cat:cat,from:t,paused:0,pauseFrom:null};s.last=cat;swPut(s);switchOpen=false;refresh();swGeoStart(s.run);
 };
 window.swStop=function(){
   var s=swGet(),p=finishRun(s,now());swPut(s);switchOpen=false;
@@ -46997,6 +47036,14 @@ window.swFill=function(id){
   draft.categorie=p.cat;
   if(p.cid){var _pc=(db.cursisten||[]).find(function(c){return String(c.id)===String(p.cid);});if(_pc){draft.cursistId=_pc.id;draft.cursistNaam=_pc.naam;}}
   draft._swId=p.id;
+  if(swIsTravel(p.cat)&&((p.fromLoc&&p.fromLoc.addr)||(p.toLoc&&p.toLoc.addr))){
+    draft.vanAdres=(p.fromLoc&&p.fromLoc.addr)||'';draft.naarAdres=(p.toLoc&&p.toLoc.addr)||'';
+    if(draft.vanAdres&&draft.naarAdres){
+      calcKmDistance(draft.vanAdres,draft.naarAdres,function(km){
+        if(km&&typeof draft!=='undefined'&&draft&&draft._swId===p.id&&!(parseFloat(draft.km)>0)){draft.km=km;var el=document.getElementById('w-km');if(el&&!el.value)el.value=km;}
+      });
+    }
+  }
   if(p.cat==='Vervoer')draft.reisUren=q;else draft.uren=q;
   wDecideType();
   var b=document.getElementById('sw-wizbar');
@@ -47004,7 +47051,7 @@ window.swFill=function(id){
   if(host&&host.parentNode){
     if(!b){b=document.createElement('div');b.id='sw-wizbar';host.parentNode.insertBefore(b,host);}
     b.className='sw-wizbar';
-    b.innerHTML=ICON+'<span>'+L({nl:'Uit de stopwatch',en:'From the stopwatch',es:'Del cronómetro',fr:'Du chronomètre',de:'Aus der Stoppuhr',ro:'Din cronometru',it:'Dal cronometro',pt:'Do cronômetro'})+': <b>'+esc(catLbl(p.cat))+'</b> · '+hm(p.from)+'–'+hm(p.to)+' · '+hrs(q)+'</span>';
+    b.innerHTML=ICON+'<span>'+L({nl:'Uit de stopwatch',en:'From the stopwatch',es:'Del cronómetro',fr:'Du chronomètre',de:'Aus der Stoppuhr',ro:'Din cronometru',it:'Dal cronometro',pt:'Do cronômetro'})+': <b>'+esc(catLbl(p.cat))+'</b> · '+hm(p.from)+'–'+hm(p.to)+' · '+hrs(q)+'</span>'+((p.fromLoc&&p.fromLoc.addr)||(p.toLoc&&p.toLoc.addr)?'<small style="display:block;margin-top:2px">'+esc((p.fromLoc&&p.fromLoc.addr)||'?')+' &rarr; '+esc((p.toLoc&&p.toLoc.addr)||'?')+'</small>':'');
   }
 };
 function clearWizBar(){var b=document.getElementById('sw-wizbar');if(b)b.remove();}
