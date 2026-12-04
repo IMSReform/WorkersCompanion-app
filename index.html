@@ -43609,6 +43609,7 @@ function saveStudyEntry(cursistId){
 
 
 function openEditEntryModal(entryId,skipSummary){
+  skipSummary=true; // the short read-only summary was dropped: the form itself is now compact enough
   var e=db.entries.find(function(x){return x.id==entryId;});
   if(!e)return;
   resetReceiptPhotoWidget(entryPhotos(e));
