@@ -43683,6 +43683,7 @@ function openEditEntryModal(entryId,skipSummary){
     var hasRet=e.kmRetour!=null&&parseFloat(e.kmRetour)>0;
     var rtR=parseFloat(e.reisUrenRetour)||0,rtH=Math.max(0,rt-rtR);
     var fmtLeg=function(k,h){var o=[];if(k>0)o.push(Math.round(k)+distUnit());if(h>0)o.push(h+t('hours_abbr'));return o.join(' · ');};
+    var legRow=function(left,right){return '<div style="display:flex;gap:12px;align-items:baseline"><span style="flex:1 1 0;min-width:0">'+left+'</span><span style="flex:0 0 auto;margin-left:auto;text-align:right;white-space:nowrap">'+right+'</span></div>';};
     var sub=function(txt){return txt?'<div style="font-weight:400;font-size:12px;color:var(--text3);margin-top:2px">'+txt+'</div>':'';};
     if(!hasAddr){
       if(km>0)eeSumRow('Km', Math.round(km)+distUnit()+kmBreakdownSuffix(e.kmHeen,e.kmRetour));
@@ -43695,10 +43696,10 @@ function openEditEntryModal(entryId,skipSummary){
     var totLbl=tMap({nl:'Totaal',en:'Total',es:'Total',fr:'Total',de:'Gesamt',ro:'Total',it:'Totale',pt:'Total'});
     var route=escapeHtml(e.vanAdres||'?')+' → '+((e.viaAdressen||[]).map(function(v){return escapeHtml(v)+' → ';}).join(''))+escapeHtml(e.naarAdres||'?');
     var heenKm=hasRet?(e.kmHeen!=null?e.kmHeen:km-parseFloat(e.kmRetour)):km;
-    eeSumRow(heenLbl, route+sub(fmtLeg(heenKm,rtH))+sub(e.reisOpmerking?escapeHtml(e.reisOpmerking):''));
+    eeSumRow(heenLbl, legRow(route,fmtLeg(heenKm,rtH))+sub(e.reisOpmerking?escapeHtml(e.reisOpmerking):''));
     if(hasRet){
-      eeSumRow(retLbl, escapeHtml(e.retourVan||e.naarAdres||'?')+' → '+escapeHtml(e.retourNaar||e.vanAdres||'?')+sub(fmtLeg(parseFloat(e.kmRetour),rtR))+sub(e.reisOpmerkingRetour?escapeHtml(e.reisOpmerkingRetour):''));
-      eeSumRow(totLbl, fmtLeg(km,rt));
+      eeSumRow(retLbl, legRow(escapeHtml(e.retourVan||e.naarAdres||'?')+' → '+escapeHtml(e.retourNaar||e.vanAdres||'?'),fmtLeg(parseFloat(e.kmRetour),rtR))+sub(e.reisOpmerkingRetour?escapeHtml(e.reisOpmerkingRetour):''));
+      eeSumRow(totLbl, legRow('',fmtLeg(km,rt)));
     }
   })();
   if(parseFloat(e.kosten)>0)eeSumRow(t('col_kosten'), currencySymbol()+parseFloat(e.kosten).toFixed(2).replace('.',',')+(e.kostenType?' · '+kostenTypeLabel(e.kostenType):''));
