@@ -43699,7 +43699,7 @@ function openEditEntryModal(entryId,skipSummary){
     eeSumRow(heenLbl, legRow(route,fmtLeg(heenKm,rtH))+sub(e.reisOpmerking?escapeHtml(e.reisOpmerking):''));
     if(hasRet){
       eeSumRow(retLbl, legRow(escapeHtml(e.retourVan||e.naarAdres||'?')+' → '+escapeHtml(e.retourNaar||e.vanAdres||'?'),fmtLeg(parseFloat(e.kmRetour),rtR))+sub(e.reisOpmerkingRetour?escapeHtml(e.reisOpmerkingRetour):''));
-      eeSumRow(totLbl, legRow('',fmtLeg(km,rt)));
+      eeSumRow(totLbl, '<div style="font-size:16px;font-weight:800;text-align:right;padding-right:0">'+fmtLeg(km,rt)+'</div>');
     }
   })();
   if(parseFloat(e.kosten)>0)eeSumRow(t('col_kosten'), currencySymbol()+parseFloat(e.kosten).toFixed(2).replace('.',',')+(e.kostenType?' · '+kostenTypeLabel(e.kostenType):''));
@@ -43716,7 +43716,7 @@ function openEditEntryModal(entryId,skipSummary){
   // ("Contact: Martha" / "Met wie: Martha, Nellis"), so "Met wie" now
   // lists only the OTHER attendees (the companions), not this entry's own
   // name again.
-  if(e.cursistNaam)eeSumRow(contactFieldLbl(), escapeHtml(e.cursistNaam),'c');
+  if(e.cursistNaam)eeSumRow(contactFieldLbl(), '<span style="display:block;padding:0 12px;font-size:16px;font-weight:800">'+escapeHtml(e.cursistNaam)+'</span>','c');
   if(eeGroupSiblings.length){
     var eeOtherAttendeeNames=eeGroupSiblings.map(function(s){
       if(s.cursistNaam)return s.cursistNaam;
