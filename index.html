@@ -34042,7 +34042,7 @@ function renderHomeCalendar(){
     });
     var chips=chipItems.slice(0,3).join('')+(chipItems.length>3?'<div class="cal-chip-more">+'+(chipItems.length-3)+'</div>':'');
     var dsNew=calYear+'-'+String(calMonth+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
-    h+='<div class="cal-day'+(isToday?' today':'')+(isSel?' cal-day-selected':'')+'" onclick="homeCalDayPopup('+d+')" ondblclick="closeFcYdPopup();openPlanModal(null,\''+dsNew+'\')">';
+    h+='<div class="cal-day'+(isToday?' today':'')+(isSel?' cal-day-selected':'')+'" onclick="calSelectDay('+d+');renderHomeCalendar();calRevealDayPanel()" ondblclick="openPlanModal(null,\''+dsNew+'\')">';
     h+='<div class="cal-day-num">'+d+'</div>';
     h+='<div class="cal-dots">'+dots+'</div>';
     h+='<div class="cal-chips">'+chips+'</div>';
