@@ -1393,11 +1393,6 @@ input[type="radio"]:checked::after{content:'';position:absolute;inset:3px;border
    breakpoint (see .dash-2col-wrap above). Below the breakpoint this class
    does nothing and the two children just stack like plain divs. */
 .verse-card-flex{display:block}
-@media(min-width:900px){
-  .verse-card-flex{display:flex;align-items:stretch;gap:18px}
-  .verse-card-flex>.verse-card-main{flex:1;min-width:0}
-  .verse-card-flex>.verse-card-ai{flex:1;min-width:0;border-top:none!important;border-left:1px solid rgba(51,87,129,.15);padding-top:0!important;padding-left:16px;margin-top:0!important}
-}
 
 /* ═══ SPREADSHEET ═══ */
 .ss-table{width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed}
@@ -16606,7 +16601,9 @@ function getVerseCard(){
   h+='<div class="dm-amber-accent" style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--brand)">';
   h+='<svg width="12" height="12" style="vertical-align:-1px;margin-right:4px"><use href="#ico-church"/></svg>';
   h+=t('verse_title')+'</div>';
+  h+='<div style="display:flex;align-items:center;gap:10px">'+(isAiEnabled()?'<button onclick="toggleDvAiAccordion()" title="'+escapeHtml(tMap({nl:'AI-toelichting',en:'AI commentary',es:'Comentario IA',fr:'Commentaire IA',de:'KI-Erläuterung',ro:'Comentariu AI',it:'Commento AI',pt:'Comentário IA'}))+'" style="border:1px solid rgba(51,87,129,.3);background:transparent;color:var(--brand);cursor:pointer;padding:1px 9px;border-radius:20px;font-size:11px;font-weight:700;display:flex;align-items:center;gap:4px"><svg width="10" height="10"><use href="#ico-sparkle"/></svg>AI</button>':'');
   h+='<button onclick="cycleVerse()" title="'+nextTitle+'" style="border:none;background:transparent;color:var(--brand);cursor:pointer;padding:2px;display:flex;align-items:center"><svg width="14" height="14"><use href="#ico-refresh"/></svg></button>';
+  h+='</div>';
   h+='</div>';
   h+='<div style="font-size:14px;color:var(--text);line-height:1.6;font-style:italic;margin-bottom:8px">&ldquo;'+verse.text+'&rdquo;</div>';
   h+='<div class="dm-amber-accent" style="font-size:12px;font-weight:600;color:var(--brand)">— '+verse.ref+'</div>';
@@ -16676,12 +16673,8 @@ function renderDailyVerseAiSection(){
   // accordions in the app, just implemented locally (toggleDvAiAccordion)
   // rather than via the shared card-level toggleAccordion(), since this
   // section is a sub-block inside the verse card rather than its own .card.
-  var h='<div class="verse-card-ai" style="margin-top:12px;padding-top:12px;border-top:1px solid rgba(51,87,129,.15)">';
-  h+='<div onclick="toggleDvAiAccordion()" style="cursor:pointer;display:flex;align-items:center;justify-content:space-between">';
-  h+='<div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--brand);display:flex;align-items:center;gap:5px"><svg width="11" height="11"><use href="#ico-sparkle"/></svg>'+tMap({nl:'AI-toelichting',en:'AI commentary',es:'Comentario con IA',fr:'Commentaire IA',de:'KI-Erklärung',ro:'Comentariu AI',it:'Commento IA',pt:'Comentário de IA'})+'</div>';
-  h+='<svg id="dv-ai-chevron" width="11" height="11" style="color:var(--brand);flex-shrink:0;transition:transform .15s"><use href="#ico-chevron-right"/></svg>';
-  h+='</div>';
-  h+='<div id="dv-ai-body" style="display:none;margin-top:10px">';
+  var h='<div class="verse-card-ai">';
+  h+='<div id="dv-ai-body" style="display:none;margin-top:12px;padding-top:12px;border-top:1px solid rgba(51,87,129,.15)">';
   // #1243 Gabriel: "remove the strokes to the buttons, make them just text
   // to click, no buttons" - plain underlined text instead of the old
   // bordered .btn.sm pills.
