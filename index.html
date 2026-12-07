@@ -24167,8 +24167,8 @@ async function importPhoneContact(prefix){
     var c=contacts[0], ad=(c.address&&c.address[0])||null;
     applyImportedContact(pre,{
       name:(c.name&&c.name[0])||'',
-      tel:(c.tel&&c.tel[0])||'',
-      tels:(c.tel||[]).slice(),
+      tel:((c.tel||[]).slice().sort(function(a,b){return isMobileGuess(b)-isMobileGuess(a);})[0])||'',
+      tels:(c.tel||[]).slice().sort(function(a,b){return isMobileGuess(b)-isMobileGuess(a);}),
       adres:ad?((ad.addressLine||[]).join(', ')):'',
       postcode:ad?(ad.postalCode||''):'',
       plaats:ad?(ad.city||''):'',
@@ -24220,6 +24220,8 @@ function importContactVcf(pre){
   try{alert(t('import_contact_vcf_tip'));}catch(e){}
   inp.click();
 }
+// Rough guess that a number is a mobile (Dutch 06 / +31 6, and common mobile-only patterns); used only when the contact has no type labels.
+function isMobileGuess(n){var d=String(n||'').replace(/[^\d+]/g,'');return /^(\+?316|06|00316)/.test(d)?1:0;}
 function parseVcfContact(txt){
   // unfold lines, take the first card
   txt=txt.replace(/\r?\n[ \t]/g,'');
@@ -24230,7 +24232,11 @@ function parseVcfContact(txt){
   if(fn)d.name=fn[1].trim();
   else if(n){var q=n[1].split(';');d.name=((q[1]||'')+' '+(q[0]||'')).trim();}
   var telAll=card.match(new RegExp('^'+G+'TEL[^:]*:.*$','gmi'))||[];
-  d.tels=telAll.map(function(l){return l.replace(new RegExp('^'+G+'TEL[^:]*:','i'),'').trim();}).filter(Boolean);
+  // Mobile numbers first (vCard TYPE=CELL/MOBILE/iPhone, else a guess from the number), so Telefoon gets the mobile.
+  d.tels=telAll.map(function(l,i){var mob=/(CELL|MOBILE|IPHONE)/i.test(l.split(':')[0]);return {n:l.replace(new RegExp('^'+G+'TEL[^:]*:','i'),'').trim(),m:mob,i:i};})
+    .filter(function(x){return x.n;})
+    .sort(function(a,b){return (b.m-a.m)||(isMobileGuess(b.n)-isMobileGuess(a.n))||(a.i-b.i);})
+    .map(function(x){return x.n;});
   if(d.tels.length)d.tel=d.tels[0];
   var ad=card.match(new RegExp('^'+G+'ADR[^:]*:(.*)$','mi'));
   if(ad){var a=ad[1].split(';').map(function(x){return x.replace(/\\n/g,', ').replace(/\\,/g,',').trim();});
