@@ -2410,7 +2410,7 @@ function hideBootSplash(){
       <div><span class="form-label" data-i18n="form_country">Land</span><input id="c-land" type="text" name="country" autocomplete="country-name" placeholder="Nederland"></div>
       <div><span class="form-label" style="display:flex;justify-content:space-between;align-items:center"><span data-i18n="form_phone_lbl">Telefoon</span><span id="c-wa1"></span></span><div style="display:flex;gap:6px;align-items:center"><input id="c-tel" type="tel" placeholder="+31..." style="flex:1;min-width:0"><span id="c-minus1"></span></div><input type="hidden" id="c-wa" value=""></div>
     </div>
-    <div class="field-row">
+    <div class="field-row" id="c-tel2-row" style="display:none">
       <div><span class="form-label" style="display:flex;justify-content:space-between;align-items:center"><span id="c-tel2-lbl">Telefoon 2</span><span id="c-wa2"></span></span><div style="display:flex;gap:6px;align-items:center"><input id="c-tel2" type="tel" placeholder="+31..." style="flex:1;min-width:0"><span id="c-minus2"></span></div></div>
       <div></div>
     </div>
@@ -24101,7 +24101,7 @@ function renderCursistenArchiveAccordion(){
 }
 
 function showAddCursist(){
-  setTimeout(function(){var a=document.getElementById('c-wa1'),b=document.getElementById('c-wa2'),h=document.getElementById('c-wa');if(h)h.value='';if(a)a.innerHTML=waToggleHtml('c-','tel',true);if(b)b.innerHTML=waToggleHtml('c-','tel2',false);var m1=document.getElementById('c-minus1'),m2=document.getElementById('c-minus2');if(m1)m1.innerHTML=telClearHtml('c-','tel');if(m2)m2.innerHTML=telClearHtml('c-','tel2');},0);
+  setTimeout(function(){var a=document.getElementById('c-wa1'),b=document.getElementById('c-wa2'),h=document.getElementById('c-wa');if(h)h.value='';if(a)a.innerHTML=waToggleHtml('c-','tel',true);if(b)b.innerHTML=waToggleHtml('c-','tel2',false);var m1=document.getElementById('c-minus1'),m2=document.getElementById('c-minus2');if(m1)m1.innerHTML=telClearHtml('c-','tel')+' '+telAddHtml('c-',false);var r2=document.getElementById('c-tel2-row');if(r2)r2.style.display='none';if(m2)m2.innerHTML=telClearHtml('c-','tel2');},0);
   setTimeout(function(){var l=document.getElementById('c-tel2-lbl');if(l)l.textContent=tMap({nl:'Telefoon 2',en:'Phone 2',es:'Teléfono 2',fr:'Téléphone 2',de:'Telefon 2',ro:'Telefon 2',it:'Telefono 2',pt:'Telefone 2'});},0);
   document.getElementById('modal-cursist').classList.add('show');
   // Person type chips: static markup, so reset to the default (just
@@ -24136,15 +24136,27 @@ function telClearHtml(pre,which){
   var tl=tMap({nl:'Nummer verwijderen',en:'Remove number',es:'Quitar número',fr:'Retirer le numéro',de:'Nummer entfernen',ro:'Elimină numărul',it:'Rimuovi numero',pt:'Remover número'});
   return '<button type="button" title="'+escapeHtml(tl)+'" aria-label="'+escapeHtml(tl)+'" onclick="telClear(\''+pre+'\',\''+which+'\')" style="border:1px solid var(--border2,#c9ced6);background:transparent;color:var(--text3);width:22px;height:22px;border-radius:11px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;font-size:15px;line-height:1">&minus;</button>';
 }
+function telAddHtml(pre,hidden){
+  var tl=tMap({nl:'Ander nummer toevoegen',en:'Add another number',es:'Añadir otro número',fr:'Ajouter un autre numéro',de:'Weitere Nummer hinzufügen',ro:'Adaugă alt număr',it:'Aggiungi un altro numero',pt:'Adicionar outro número'});
+  return '<button type="button" id="'+pre+'tel-plus" title="'+escapeHtml(tl)+'" aria-label="'+escapeHtml(tl)+'" onclick="telShow2(\''+pre+'\')" style="display:'+(hidden?'none':'inline-flex')+';border:1px solid var(--border2,#c9ced6);background:transparent;color:var(--text3);width:22px;height:22px;border-radius:11px;cursor:pointer;align-items:center;justify-content:center;padding:0;font-size:15px;line-height:1">+</button>';
+}
+function telShow2(pre,show){
+  var row=document.getElementById(pre+'tel2-row'),plus=document.getElementById(pre+'tel-plus');
+  if(show===false){if(row)row.style.display='none';if(plus)plus.style.display='inline-flex';return;}
+  if(row)row.style.display='';if(plus)plus.style.display='none';
+  var i=document.getElementById(pre+'tel2');if(i&&show!==true)i.focus();
+}
 function telClear(pre,which){
   var t1=document.getElementById(pre+'tel'),t2=document.getElementById(pre+'tel2'),wa=document.getElementById(pre+'wa');
   if(which==='tel2'){
     if(t2)t2.value='';
     waSetField(pre,'tel');
+    telShow2(pre,false);
   }else{
     if(t1)t1.value=t2?t2.value:'';
     if(t2)t2.value='';
     waSetField(pre,'tel');
+    telShow2(pre,false);
   }
 }
 function waSetField(pre,which){
@@ -24204,7 +24216,7 @@ function applyImportedContact(pre,d){
   var seen={},tels=(d.tels||[]).filter(function(x){var k=String(x).replace(/\D/g,'');if(!k||seen[k])return false;seen[k]=1;return true;});
   var oldAlt=document.getElementById(pre+'tel-alt');if(oldAlt)oldAlt.remove();
   if(tels.length>1){
-    set('tel2',tels[1],true);
+    set('tel2',tels[1],true);telShow2(pre,true);
     if(tels.length>2){
       var note=document.getElementById(pre+'opmerking');
       if(note){
@@ -24735,8 +24747,8 @@ function openCursistDetail(id){
     +'<input id="edit-c-land" type="text" name="country" autocomplete="country-name" value="'+(cu.land||'')+'" style="width:100%;padding:8px;font-size:13px;border:none;border-radius:8px;font-family:inherit;background:var(--surface)"></div>'
     +'<div><div style="font-size:11px;font-weight:600;color:var(--text3);margin-bottom:3px;display:flex;justify-content:space-between;align-items:center"><span>'+t('tel_lbl')+'</span>'+'<span style="display:inline-flex;gap:6px;align-items:center">'+waToggleHtml('edit-c-','tel',cu.waField!=='tel2')+'</span></div>'
     +'<input type="hidden" id="edit-c-wa" value="'+(cu.waField==='tel2'?'tel2':'')+'">'
-    +'<div style="display:flex;gap:6px;align-items:center"><input id="edit-c-tel" type="tel" value="'+(cu.tel||'')+'" style="flex:1;min-width:0;padding:8px;font-size:13px;border:none;border-radius:8px;font-family:inherit;background:var(--surface)">'+telClearHtml('edit-c-','tel')+'</div></div>'
-    +'<div><div style="font-size:11px;font-weight:600;color:var(--text3);margin-bottom:3px;display:flex;justify-content:space-between;align-items:center"><span>'+tMap({nl:'Telefoon 2',en:'Phone 2',es:'Teléfono 2',fr:'Téléphone 2',de:'Telefon 2',ro:'Telefon 2',it:'Telefono 2',pt:'Telefone 2'})+'</span>'+'<span style="display:inline-flex;gap:6px;align-items:center">'+waToggleHtml('edit-c-','tel2',cu.waField==='tel2')+'</span></div>'
+    +'<div style="display:flex;gap:6px;align-items:center"><input id="edit-c-tel" type="tel" value="'+(cu.tel||'')+'" style="flex:1;min-width:0;padding:8px;font-size:13px;border:none;border-radius:8px;font-family:inherit;background:var(--surface)">'+telClearHtml('edit-c-','tel')+telAddHtml('edit-c-',!!cu.tel2)+'</div></div>'
+    +'<div id="edit-c-tel2-row" style="display:'+(cu.tel2?'':'none')+'"><div style="font-size:11px;font-weight:600;color:var(--text3);margin-bottom:3px;display:flex;justify-content:space-between;align-items:center"><span>'+tMap({nl:'Telefoon 2',en:'Phone 2',es:'Teléfono 2',fr:'Téléphone 2',de:'Telefon 2',ro:'Telefon 2',it:'Telefono 2',pt:'Telefone 2'})+'</span>'+'<span style="display:inline-flex;gap:6px;align-items:center">'+waToggleHtml('edit-c-','tel2',cu.waField==='tel2')+'</span></div>'
     +'<div style="display:flex;gap:6px;align-items:center"><input id="edit-c-tel2" type="tel" value="'+escapeHtml(cu.tel2||'')+'" style="flex:1;min-width:0;padding:8px;font-size:13px;border:none;border-radius:8px;font-family:inherit;background:var(--surface)">'+telClearHtml('edit-c-','tel2')+'</div></div>'
     +'</div>'
     +'<div style="margin-bottom:8px"><div style="font-size:11px;font-weight:600;color:var(--text3);margin-bottom:3px">'+t('contact_freq_lbl')+'</div>'
@@ -25068,8 +25080,8 @@ function openLidDetail(id){
     +'<input id="edit-c-land" type="text" name="country" autocomplete="country-name" value="'+(cu.land||'')+'" style="width:100%;padding:8px;font-size:13px;border:none;border-radius:8px;font-family:inherit;background:var(--surface)"></div>'
     +'<div><div style="font-size:11px;font-weight:600;color:var(--text3);margin-bottom:3px;display:flex;justify-content:space-between;align-items:center"><span>'+t('tel_lbl')+'</span>'+'<span style="display:inline-flex;gap:6px;align-items:center">'+waToggleHtml('edit-c-','tel',cu.waField!=='tel2')+'</span></div>'
     +'<input type="hidden" id="edit-c-wa" value="'+(cu.waField==='tel2'?'tel2':'')+'">'
-    +'<div style="display:flex;gap:6px;align-items:center"><input id="edit-c-tel" type="tel" value="'+(cu.tel||'')+'" style="flex:1;min-width:0;padding:8px;font-size:13px;border:none;border-radius:8px;font-family:inherit;background:var(--surface)">'+telClearHtml('edit-c-','tel')+'</div></div>'
-    +'<div><div style="font-size:11px;font-weight:600;color:var(--text3);margin-bottom:3px;display:flex;justify-content:space-between;align-items:center"><span>'+tMap({nl:'Telefoon 2',en:'Phone 2',es:'Teléfono 2',fr:'Téléphone 2',de:'Telefon 2',ro:'Telefon 2',it:'Telefono 2',pt:'Telefone 2'})+'</span>'+'<span style="display:inline-flex;gap:6px;align-items:center">'+waToggleHtml('edit-c-','tel2',cu.waField==='tel2')+'</span></div>'
+    +'<div style="display:flex;gap:6px;align-items:center"><input id="edit-c-tel" type="tel" value="'+(cu.tel||'')+'" style="flex:1;min-width:0;padding:8px;font-size:13px;border:none;border-radius:8px;font-family:inherit;background:var(--surface)">'+telClearHtml('edit-c-','tel')+telAddHtml('edit-c-',!!cu.tel2)+'</div></div>'
+    +'<div id="edit-c-tel2-row" style="display:'+(cu.tel2?'':'none')+'"><div style="font-size:11px;font-weight:600;color:var(--text3);margin-bottom:3px;display:flex;justify-content:space-between;align-items:center"><span>'+tMap({nl:'Telefoon 2',en:'Phone 2',es:'Teléfono 2',fr:'Téléphone 2',de:'Telefon 2',ro:'Telefon 2',it:'Telefono 2',pt:'Telefone 2'})+'</span>'+'<span style="display:inline-flex;gap:6px;align-items:center">'+waToggleHtml('edit-c-','tel2',cu.waField==='tel2')+'</span></div>'
     +'<div style="display:flex;gap:6px;align-items:center"><input id="edit-c-tel2" type="tel" value="'+escapeHtml(cu.tel2||'')+'" style="flex:1;min-width:0;padding:8px;font-size:13px;border:none;border-radius:8px;font-family:inherit;background:var(--surface)">'+telClearHtml('edit-c-','tel2')+'</div></div>'
     +'</div>'
     +'<div style="margin-bottom:8px"><div style="font-size:11px;font-weight:600;color:var(--text3);margin-bottom:3px">'+t('contact_freq_lbl')+'</div>'
