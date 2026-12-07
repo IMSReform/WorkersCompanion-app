@@ -10038,8 +10038,9 @@ function renderSpreadsheet(){
   var _dedupedEntries=Object.keys(_dedupById).map(function(k){return _dedupById[k];});
   var entries=_dedupedEntries.filter(function(e){
     if(!e)return false;
-    if(logYear&&(e.datum||"").indexOf(logYear)!==0)return false;
-    if(filterMonth&&(e.datum||"").indexOf(filterMonth)!==0)return false;
+    // While searching, look through every year and month (a hit in another month is still a hit).
+    if(!ssSearch&&logYear&&(e.datum||"").indexOf(logYear)!==0)return false;
+    if(!ssSearch&&filterMonth&&(e.datum||"").indexOf(filterMonth)!==0)return false;
     // 'reis' (Reistijd) used to only match entries whose categorie is one of
     // the 5 dedicated travel categories, or the auto-generated wizard travel
     // entry (isAutoTravel) - so km/kosten typed directly onto an ordinary
@@ -21145,8 +21146,8 @@ function _renderLogInner(){
     // Rows started via "+ Nieuwe rij" but never given a category are drafts,
     // not registered activities — keep them out of the list until they have one.
     if(!e.categorie)return false;
-    if(logYear&&!(e.datum||'').startsWith(logYear))return false;
-    if(mF&&!(e.datum||'').startsWith(mF))return false;
+    if(!sF&&logYear&&!(e.datum||'').startsWith(logYear))return false;
+    if(!sF&&mF&&!(e.datum||'').startsWith(mF))return false;
     if(tF==='kostenzonder')return costNoTypeFilter(e);
     if(tF==='reis')return !!(findCatByLabel(e.categorie)?.isTravel||e.isAutoTravel||parseFloat(e.km)||parseFloat(e.kosten)||parseFloat(e.reisUren));
     if(tF&&e.categorie!==tF)return false;
