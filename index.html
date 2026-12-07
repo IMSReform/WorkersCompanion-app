@@ -47894,6 +47894,26 @@ function placeMini(el){
     el.style.top=top+'px';
   }catch(e){}
 }
+// Tap on the small clock while a block runs: small menu to pause/resume, or open the stopwatch.
+function miniMenuClose(){var m=document.getElementById('sw-minimenu');if(m)m.remove();document.removeEventListener('pointerdown',miniMenuOut,true);}
+function miniMenuOut(e){var m=document.getElementById('sw-minimenu');if(m&&!m.contains(e.target)&&e.target.id!=='sw-mini'&&!(e.target.closest&&e.target.closest('#sw-mini')))miniMenuClose();}
+function miniMenu(btn){
+  if(document.getElementById('sw-minimenu')){miniMenuClose();return;}
+  var st=swGet();if(!st.run)return;
+  var paused=!!st.run.pauseFrom;
+  var lPause=L({nl:'Pauzeren',en:'Pause',es:'Pausar',fr:'Pause',de:'Pausieren',ro:'Pauză',it:'Pausa',pt:'Pausar'});
+  var lRes=L({nl:'Hervatten',en:'Resume',es:'Reanudar',fr:'Reprendre',de:'Fortsetzen',ro:'Reia',it:'Riprendi',pt:'Retomar'});
+  var lOpen=L({nl:'Stopwatch openen',en:'Open stopwatch',es:'Abrir cronómetro',fr:'Ouvrir le chrono',de:'Stoppuhr öffnen',ro:'Deschide cronometrul',it:'Apri cronometro',pt:'Abrir cronómetro'});
+  var r=btn.getBoundingClientRect();
+  var m=document.createElement('div');m.id='sw-minimenu';
+  m.style.cssText='position:fixed;z-index:2147483001;top:'+Math.round(r.bottom+8)+'px;right:'+Math.max(8,Math.round(window.innerWidth-r.right))+'px;background:var(--surface);border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.25);padding:6px;display:flex;flex-direction:column;gap:2px;min-width:150px';
+  var bs='border:none;background:none;text-align:left;padding:10px 12px;border-radius:8px;font:inherit;font-size:14px;color:var(--text);cursor:pointer';
+  m.innerHTML='<button type="button" id="sw-mm-p" style="'+bs+';font-weight:600">'+(paused?lRes:lPause)+'</button><button type="button" id="sw-mm-o" style="'+bs+'">'+lOpen+'</button>';
+  document.body.appendChild(m);
+  m.querySelector('#sw-mm-p').onclick=function(){miniMenuClose();if(paused)window.swResume();else window.swPause();setTimeout(pill,0);};
+  m.querySelector('#sw-mm-o').onclick=function(){miniMenuClose();if(typeof navTo==='function')navTo('vandaag');};
+  setTimeout(function(){document.addEventListener('pointerdown',miniMenuOut,true);},0);
+}
 // Small floating stopwatch: stays on top of everything while a block runs
 // (or while finished blocks still wait to be completed).
 function pill(){
@@ -47905,7 +47925,7 @@ function pill(){
   if(!show){if(el)el.style.display='none';return;}
   if(!el){
     el=document.createElement('button');el.id='sw-mini';el.type='button';el.className='sw-mini';
-    el.onclick=function(){if(typeof navTo==='function')navTo('vandaag');};
+    el.onclick=function(ev){var st=swGet();if(st.run){ev.stopPropagation();miniMenu(el);}else if(typeof navTo==='function')navTo('vandaag');};
     document.body.appendChild(el);
   }
   var paused=!!(s.run&&s.run.pauseFrom);
