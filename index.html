@@ -20447,6 +20447,8 @@ function wSetGemeente(){
 // OTROS). Stored as entry.kostenType: ''(unspecified) | 'local' | 'intercity'
 // | 'other'. Generic enough for any country: local = in-city transport,
 // intercity = trips between cities, other = everything else (mail, copies, food).
+// KOSTEN_PICK = what the dropdown offers; local/intercity stay in KOSTEN_TYPES only so older entries and km-based trips still show in reports.
+var KOSTEN_PICK=['buslocal','bus','train','metro','tram','flight','ferry','other'];
 var KOSTEN_TYPES=['local','intercity','buslocal','bus','train','metro','tram','flight','ferry','other'];
 function kostenTypeLabel(k){
   if(!k)return '';
@@ -20483,7 +20485,7 @@ function kostenTypeSelectHtml(id,cur,style){
   var ph={nl:'Soort onkosten…',en:'Expense type…',es:'Tipo de gasto…',fr:'Type de frais…',de:'Art der Ausgabe…',pt:'Tipo de despesa…',it:'Tipo di spesa…',ro:'Tip cheltuială…'};
   return '<select id="'+id+'" style="'+(style||'margin-top:6px;width:100%')+'">'
     +'<option value="">'+(ph[LANG]||ph.en)+'</option>'
-    +KOSTEN_TYPES.map(function(k){return '<option value="'+k+'"'+(cur===k?' selected':'')+'>'+kostenTypeLabel(k)+'</option>';}).join('')
+    +(KOSTEN_PICK.indexOf(cur)<0&&cur?[cur]:[]).concat(KOSTEN_PICK).map(function(k){return '<option value="'+k+'"'+(cur===k?' selected':'')+'>'+kostenTypeLabel(k)+'</option>';}).join('')
     +'</select>';
 }
 // Extra costs on one entry (e.g. several expenses for the same trip):
