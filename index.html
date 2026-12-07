@@ -13074,9 +13074,10 @@ function loadGIS(){return new Promise(r=>{if(!GAPI_CLIENT_ID){r();return;}const 
   // OAuth refresh token (which a static single-file app hosted on Netlify
   // doesn't have).
   use_fedcm_for_prompt:true,
-  callback:async(resp)=>{if(resp.error){var wasSilent=_silentDriveAttempt;_silentDriveAttempt=false;if(wasSilent)return;setSyncStatus('err','Aanmelden mislukt');renderDriveStatus();return;}_silentDriveAttempt=false;accessToken=resp.access_token;gapi.client.setToken({access_token:accessToken});useGoogleDrive=true;try{localStorage.setItem(DRIVE_AUTORECONNECT_KEY,'1');}catch(e){}cacheDriveToken(resp.access_token,resp.expires_in);await loadFromDrive();showMain();renderDriveStatus();}});gisLoaded=true;r();};document.head.appendChild(s);});}
-function signIn(){if(!GAPI_CLIENT_ID){useLocal();return;}_silentDriveAttempt=false;Promise.all([loadGAPI(),loadGIS()]).then(()=>tokenClient.requestAccessToken({prompt:'consent'}));}
-function signOut(){if(accessToken)google.accounts.oauth2.revoke(accessToken,()=>{});accessToken=null;useGoogleDrive=false;try{localStorage.removeItem(DRIVE_AUTORECONNECT_KEY);}catch(e){}clearCachedDriveToken();setSyncStatus('warn',LANG==='en'?'Signed out.':LANG==='es'?'Sesión cerrada.':LANG==='fr'?'Déconnecté.':LANG==='de'?'Abgemeldet.':LANG==='it'?'Disconnesso.':'Afgemeld.');document.getElementById('btn-signout').style.display='none';renderDriveStatus();}
+  callback:async(resp)=>{if(_driveManualOut&&_silentDriveAttempt){_silentDriveAttempt=false;return;}if(resp.error){var wasSilent=_silentDriveAttempt;_silentDriveAttempt=false;if(wasSilent)return;setSyncStatus('err','Aanmelden mislukt');renderDriveStatus();return;}_silentDriveAttempt=false;accessToken=resp.access_token;gapi.client.setToken({access_token:accessToken});useGoogleDrive=true;try{localStorage.setItem(DRIVE_AUTORECONNECT_KEY,'1');}catch(e){}cacheDriveToken(resp.access_token,resp.expires_in);await loadFromDrive();showMain();renderDriveStatus();}});gisLoaded=true;r();};document.head.appendChild(s);});}
+function signIn(){_driveManualOut=false;if(!GAPI_CLIENT_ID){useLocal();return;}_silentDriveAttempt=false;Promise.all([loadGAPI(),loadGIS()]).then(()=>tokenClient.requestAccessToken({prompt:'consent'}));}
+var _driveManualOut=false; // set by signOut so a pending silent reconnect / in-flight token callback can't silently log back in
+function signOut(){_driveManualOut=true;var _oldTok=accessToken;accessToken=null;useGoogleDrive=false;try{if(_oldTok&&window.google&&google.accounts&&google.accounts.oauth2)google.accounts.oauth2.revoke(_oldTok,()=>{});}catch(e){}try{if(window.gapi&&gapi.client)gapi.client.setToken(null);}catch(e){}try{localStorage.removeItem(DRIVE_AUTORECONNECT_KEY);}catch(e){}clearCachedDriveToken();setSyncStatus('warn',LANG==='en'?'Signed out.':LANG==='es'?'Sesión cerrada.':LANG==='fr'?'Déconnecté.':LANG==='de'?'Abgemeldet.':LANG==='it'?'Disconnesso.':'Afgemeld.');document.getElementById('btn-signout').style.display='none';renderDriveStatus();}
 // Runs once on every app open. accessToken/useGoogleDrive reset to
 // disconnected on every page load (see comment above syncNow), so without
 // this the app would silently sit on stale local data until the user
@@ -13090,6 +13091,7 @@ function signOut(){if(accessToken)google.accounts.oauth2.revoke(accessToken,()=>
 // keeps using local data, same as before this existed.
 function attemptSilentDriveReconnect(){
   if(!GAPI_CLIENT_ID) return;
+  if(_driveManualOut) return; // person signed out on purpose
   if(useGoogleDrive&&accessToken) return; // already connected this session
   var wasConnected=false;
   try{wasConnected=localStorage.getItem(DRIVE_AUTORECONNECT_KEY)==='1';}catch(e){}
@@ -13710,7 +13712,7 @@ async function loadFromDrive(){setSyncStatus('info',LANG==='en'?'Loading from Dr
   // as a normal successful sync.
   await syncToDrive();
   setSyncStatus('warn',LANG==='en'?'No existing data found in this Google account\'s Drive - check you\'re signed in with the same account on every device.':LANG==='es'?'No se encontraron datos en Drive de esta cuenta de Google - comprueba que usas la misma cuenta en todos los dispositivos.':LANG==='fr'?'Aucune donnée trouvée dans Drive pour ce compte Google - vérifiez que vous utilisez le même compte sur tous les appareils.':LANG==='de'?'Keine Daten in Drive für dieses Google-Konto gefunden - prüfen Sie, ob auf allen Geräten dasselbe Konto verwendet wird.':LANG==='it'?'Nessun dato trovato nel Drive di questo account Google: controlla di aver effettuato l’accesso con lo stesso account su ogni dispositivo.':'Geen bestaande gegevens gevonden in Drive van dit Google-account - controleer of je op elk apparaat met hetzelfde account bent ingelogd.');
-}document.getElementById('btn-signout').style.display='';maybeCreateDailySnapshot();}catch(e){if(isDriveAuthError(e)){accessToken=null;}loadLocal();setSyncStatus('warn',LANG==='en'?'Could not load from Drive.':LANG==='es'?'No se pudo cargar de Drive.':LANG==='fr'?'Impossible de charger de Drive.':LANG==='de'?'Konnte nicht von Drive laden.':LANG==='it'?'Impossibile caricare da Drive.':'Kon niet laden van Drive.');}}
+}if(useGoogleDrive)document.getElementById('btn-signout').style.display='';maybeCreateDailySnapshot();}catch(e){if(isDriveAuthError(e)){accessToken=null;}loadLocal();setSyncStatus('warn',LANG==='en'?'Could not load from Drive.':LANG==='es'?'No se pudo cargar de Drive.':LANG==='fr'?'Impossible de charger de Drive.':LANG==='de'?'Konnte nicht von Drive laden.':LANG==='it'?'Impossibile caricare da Drive.':'Kon niet laden van Drive.');}}
 var SYNC_HISTORY_KEY='zda_sync_history_v1';
 function logSyncHistory(type,msg){
   try{
