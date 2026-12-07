@@ -33742,6 +33742,15 @@ function sortByTimeAsc(a,b){
   var ta=(a&&(a.time||a.tijd))||'99:99', tb=(b&&(b.time||b.tijd))||'99:99';
   return ta<tb?-1:ta>tb?1:0;
 }
+// Home calendar: tapping a day opens the same small popover as the year view (that day's items + Herhalen / Activiteit plannen).
+function homeCalDayPopup(d){
+  calSelectedDay=d;
+  renderHomeCalendar();
+  var cells=document.querySelectorAll('.cal-day-selected'),el=null;
+  for(var i=0;i<cells.length;i++){if(cells[i].offsetParent!==null){el=cells[i];break;}}
+  var ds=calYear+'-'+String(calMonth+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+  fcOpenYearDayPopup(ds,el);
+}
 function renderHomeCalendar(){
   var el=document.getElementById('home-calendar-grid');
   if(!el)return;
@@ -33833,7 +33842,7 @@ function renderHomeCalendar(){
     });
     var chips=chipItems.slice(0,3).join('')+(chipItems.length>3?'<div class="cal-chip-more">+'+(chipItems.length-3)+'</div>':'');
     var dsNew=calYear+'-'+String(calMonth+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
-    h+='<div class="cal-day'+(isToday?' today':'')+(isSel?' cal-day-selected':'')+'" onclick="calSelectDay('+d+');renderHomeCalendar();calRevealDayPanel()" ondblclick="openPlanModal(null,\''+dsNew+'\')">';
+    h+='<div class="cal-day'+(isToday?' today':'')+(isSel?' cal-day-selected':'')+'" onclick="homeCalDayPopup('+d+')" ondblclick="closeFcYdPopup();openPlanModal(null,\''+dsNew+'\')">';
     h+='<div class="cal-day-num">'+d+'</div>';
     h+='<div class="cal-dots">'+dots+'</div>';
     h+='<div class="cal-chips">'+chips+'</div>';
