@@ -20447,7 +20447,7 @@ function wSetGemeente(){
 // OTROS). Stored as entry.kostenType: ''(unspecified) | 'local' | 'intercity'
 // | 'other'. Generic enough for any country: local = in-city transport,
 // intercity = trips between cities, other = everything else (mail, copies, food).
-var KOSTEN_TYPES=['local','intercity','bus','flight','train','other'];
+var KOSTEN_TYPES=['local','intercity','bus','flight','train','ferry','other'];
 function kostenTypeLabel(k){
   if(!k)return '';
   var L={
@@ -20456,6 +20456,7 @@ function kostenTypeLabel(k){
     bus:{nl:'Bus (bijv. Flixbus)',en:'Coach (e.g. Flixbus)',es:'Autobús (p. ej. Flixbus)',fr:'Autocar (ex. Flixbus)',de:'Fernbus (z. B. Flixbus)',pt:'Autocarro (ex. Flixbus)',it:'Autobus (es. Flixbus)',ro:'Autocar (ex. Flixbus)'},
     flight:{nl:'Vliegreis',en:'Flight',es:'Vuelo',fr:'Vol',de:'Flug',pt:'Voo',it:'Volo',ro:'Zbor'},
     train:{nl:'Treinreis',en:'Train',es:'Tren',fr:'Train',de:'Zugfahrt',pt:'Comboio / trem',it:'Treno',ro:'Tren'},
+    ferry:{nl:'Boot / Ferry',en:'Boat / Ferry',es:'Barco / Ferry',fr:'Bateau / Ferry',de:'Boot / Fähre',pt:'Barco / Ferry',it:'Barca / Traghetto',ro:'Barcă / Feribot'},
     other:{nl:'Overig',en:'Other',es:'Otros',fr:'Autres',de:'Sonstiges',pt:'Outros',it:'Altro',ro:'Altele'}
   }[k];
   if(!L)return '';
@@ -20468,6 +20469,7 @@ function kostenTypeShort(k){
     bus:{nl:'Bus',en:'Coach',es:'Autobús',fr:'Autocar',de:'Fernbus',pt:'Autocarro',it:'Autobus',ro:'Autocar'},
     flight:{nl:'Vlucht',en:'Flight',es:'Vuelo',fr:'Vol',de:'Flug',pt:'Voo',it:'Volo',ro:'Zbor'},
     train:{nl:'Trein',en:'Train',es:'Tren',fr:'Train',de:'Zug',pt:'Trem',it:'Treno',ro:'Tren'},
+    ferry:{nl:'Boot/Ferry',en:'Ferry',es:'Ferry',fr:'Ferry',de:'Fähre',pt:'Ferry',it:'Traghetto',ro:'Feribot'},
     other:{nl:'Overig',en:'Other',es:'Otros',fr:'Autres',de:'Sonstiges',pt:'Outros',it:'Altro',ro:'Altele'}}[k];
   return S?(S[LANG]||S.en):'';
 }
@@ -25681,7 +25683,7 @@ function _buildRapportInner(){
   // kostenType (local/intercity/flight/train/other) with a colour bar + drill-down.
   const rpTabL={nl:['Per activiteit','Per soort'],en:['By activity','By type'],es:['Por actividad','Por tipo'],fr:['Par activité','Par type'],de:['Nach Aktivität','Nach Art'],pt:['Por atividade','Por tipo'],it:['Per attività','Per tipo'],ro:['După activitate','După tip']}[LANG]||['By activity','By type'];
   const rpNoType={nl:'Niet opgegeven',en:'Not specified',es:'Sin especificar',fr:'Non précisé',de:'Nicht angegeben',pt:'Não especificado',it:'Non specificato',ro:'Nespecificat'}[LANG]||'Not specified';
-  const rpTypeColors={local:'#4a7c8c',intercity:'#8a9a5b',bus:'#5b8a7a',flight:'#c08a3e',train:'#7a6a9a',other:'#9aa3ab',none:'#c9ced3'};
+  const rpTypeColors={local:'#4a7c8c',intercity:'#8a9a5b',bus:'#5b8a7a',flight:'#c08a3e',train:'#7a6a9a',ferry:'#4a8fb5',other:'#9aa3ab',none:'#c9ced3'};
   const byTypeG={};
   data.forEach(e=>{kostenParts(e).forEach(pt=>{const key=pt.type||'none';(byTypeG[key]=byTypeG[key]||{sum:0,list:[]});byTypeG[key].sum+=pt.b;byTypeG[key].list.push(Object.assign({},e,{kosten:pt.b,kostenType:pt.type}));});});
   const rpTypeKeys=KOSTEN_TYPES.concat(['none']).filter(k=>byTypeG[k]).sort((a,b)=>byTypeG[b].sum-byTypeG[a].sum);
