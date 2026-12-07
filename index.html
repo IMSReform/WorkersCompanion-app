@@ -35070,7 +35070,7 @@ function fcDayBtnsHtml(ds,pad){
   h+='<button class="btn sm primary" onclick="fcPlanOnDay(\''+ds+'\')" style="'+st+'"><svg width="14" height="14"><use href="#ico-plus"/></svg>'+fcPlanBtnLbl()+'</button></div>';
   return h;
 }
-function fcPlanOnDay(ds){openFcQuickAdd(ds);}
+function fcPlanOnDay(ds){try{closeFcYdPopup();}catch(e){}openPlanModal(null,ds);}
 function renderFullCalWeek(){
   var now=new Date();
   var dayNames=fcDayNames();
