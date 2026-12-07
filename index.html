@@ -35060,10 +35060,20 @@ function fcDayBtnsHtml(ds,pad){
   var st='display:inline-flex;align-items:center;gap:6px';
   var h='<div style="display:flex;gap:8px;flex-wrap:wrap;margin:'+pad+'">';
   if(db.entries&&db.entries.length)h+='<button class="btn sm" onclick="fcRepeatOnDay(\''+ds+'\')" style="'+st+'">'+fcRepeatBtnLbl()+'</button>';
-  h+='<button class="btn sm primary" onclick="fcPlanOnDay(\''+ds+'\')" style="'+st+'"><svg width="14" height="14"><use href="#ico-plus"/></svg>'+fcPlanBtnLbl()+'</button></div>';
+  h+='<button class="btn sm primary" onclick="fcPlanOnDay(\''+ds+'\')" style="'+st+'"><svg width="14" height="14"><use href="#ico-plus"/></svg>'+(fcDayIsPast(ds)?fcLogBtnLbl():fcPlanBtnLbl())+'</button></div>';
   return h;
 }
-function fcPlanOnDay(ds){try{closeFcYdPopup();}catch(e){}openPlanModal(null,ds);}
+function fcDayIsPast(ds){return ds<ymdLocal();}
+function fcLogBtnLbl(){return {nl:'Activiteit registreren',en:'Log an activity',es:'Registrar actividad',fr:'Enregistrer une activité',de:'Aktivität erfassen',pt:'Registar atividade',it:'Registra attività',ro:'Înregistrează o activitate'}[LANG]||'Log an activity';}
+function fcPlanOnDay(ds){
+  try{closeFcYdPopup();}catch(e){}
+  if(fcDayIsPast(ds)){
+    try{var ov=document.getElementById('full-cal-overlay');if(ov&&ov.style.display!=='none'&&typeof closeFullCalendar==='function')closeFullCalendar();}catch(e){}
+    startWizard(ds,true);
+    return;
+  }
+  openPlanModal(null,ds);
+}
 function renderFullCalWeek(){
   var now=new Date();
   var dayNames=fcDayNames();
