@@ -22008,7 +22008,8 @@ function fcOpenYearDayPopup(ds,anchorEl){
       h+='<div class="ac-stripe" style="background:'+col+'"></div>';
       h+='<div class="ac-body" style="cursor:pointer" onclick="fcYdToggle(\''+key+'\')">';
       h+='<div class="ac-top"><div class="ac-who">'+titleTxt+'</div>';
-      h+='<div class="ac-hours">'+fmtHM(item.uren||0)+(item.km?' · '+item.km+distUnit():'')+'</div></div>';
+      h+='<div class="ac-hours">'+fmtHM(item.uren||0)+(item.km?' · '+item.km+distUnit():'')+'</div>';
+      h+='<button type="button" title="'+escapeHtml(fcCopyLbl())+'" aria-label="'+escapeHtml(fcCopyLbl())+'" onclick="event.stopPropagation();fcCopyItem('+(isPlanned?'true':'false')+','+idArg+',this)" style="border:none;background:none;color:var(--text3);cursor:pointer;padding:2px 4px;display:flex;align-items:center"><svg width="14" height="14"><use href="#ico-copy"/></svg></button></div>';
       h+='<div class="ac-cat">'+((item.time||item.tijd)?formatTimeDisplay(item.time||item.tijd)+' · ':'')+getCatLabel(item.categorie)+(isPlanned?' · '+t('planned_lbl'):'')+'</div>';
       h+='<div id="fcyd-detail-'+key+'" style="display:none;margin-top:8px" onclick="event.stopPropagation()">';
       h+=isPlanned?buildPlanDetailInnerHtml(item):buildEntryDetailInnerHtml(item);
@@ -35071,8 +35072,47 @@ function fcDayBtnsHtml(ds,pad){
   var st='display:inline-flex;align-items:center;gap:6px';
   var h='<div style="display:flex;gap:8px;flex-wrap:wrap;margin:'+pad+'">';
   if(db.entries&&db.entries.length)h+='<button class="btn sm" onclick="fcRepeatOnDay(\''+ds+'\')" style="'+st+'">'+fcRepeatBtnLbl()+'</button>';
+  if(fcClip)h+='<button class="btn sm" onclick="fcPasteOnDay(\''+ds+'\')" style="'+st+'"><svg width="14" height="14"><use href="#ico-clipboard"/></svg>'+fcPasteLbl()+': '+escapeHtml(fcClipTitle())+'</button>';
   h+='<button class="btn sm primary" onclick="fcPlanOnDay(\''+ds+'\')" style="'+st+'"><svg width="14" height="14"><use href="#ico-plus"/></svg>'+(fcDayIsPast(ds)?fcLogBtnLbl():fcPlanBtnLbl())+'</button></div>';
   return h;
+}
+// Calendar copy/paste: copy an activity in a day popover, paste it on another day (trip data is left out).
+var fcClip=null;
+function fcCopyLbl(){return {nl:'Kopiëren',en:'Copy',es:'Copiar',fr:'Copier',de:'Kopieren',pt:'Copiar',it:'Copia',ro:'Copiază'}[LANG]||'Copy';}
+function fcPasteLbl(){return {nl:'Plakken',en:'Paste',es:'Pegar',fr:'Coller',de:'Einfügen',pt:'Colar',it:'Incolla',ro:'Lipește'}[LANG]||'Paste';}
+function fcClipTitle(){
+  if(!fcClip)return '';
+  var d=fcClip.data,t0=(d.omschrijving||'').trim()||(d.cursistNaam||'').trim()||getCatLabel(d.categorie)||'';
+  return t0.length>24?t0.substring(0,24)+'…':t0;
+}
+function fcCopyItem(isPlanned,id,btn){
+  var list=isPlanned?(db.planned||[]):(db.entries||[]);
+  var src=list.find(function(x){return x.id==id;});
+  if(!src)return;
+  fcClip={planned:!!isPlanned,data:JSON.parse(JSON.stringify(src))};
+  if(btn){btn.style.color='var(--brand)';btn.innerHTML='<svg width="14" height="14"><use href="#ico-check"/></svg>';}
+}
+function fcPasteOnDay(ds){
+  if(!fcClip)return;
+  var s0=fcClip.data;
+  var base={datum:ds,categorie:s0.categorie,cursistId:s0.cursistId||'',cursistNaam:s0.cursistNaam||'',omschrijving:s0.omschrijving||'',thema:s0.thema||'',themacode:s0.themacode||'',themaCompleted:s0.themaCompleted!==false,uren:parseFloat(s0.uren)||0,gemeente:s0.gemeente||'',opmerking:s0.opmerking||'',notitiePrive:!!s0.notitiePrive};
+  if(s0.niveau)base.niveau=s0.niveau;
+  var tm=s0.tijd||s0.time||'';
+  var item;
+  if(fcDayIsPast(ds)){
+    item=Object.assign({id:genEntryId(),tijd:tm,km:0,reisUren:0,kosten:0,kostenType:''},base);
+    if(s0.aard)item.aard=s0.aard;
+    touch(item);db.entries.push(item);save();
+  }else{
+    ensurePlanned();
+    item=Object.assign({id:Date.now(),time:tm,km:0,kmHeen:null,kmRetour:null,vehicle:'',completed:false,skipped:false,reminded:false},base);
+    touch(item);db.planned.push(item);savePlanned();
+  }
+  try{closeFcYdPopup();}catch(e){}
+  try{if(document.getElementById('full-cal-overlay')&&typeof fcRefreshFull==='function')fcRefreshFull();}catch(e){}
+  try{renderHomeCalendar();}catch(e){}
+  try{if(typeof renderHomeAgenda==='function')renderHomeAgenda();if(typeof renderHomeUpcoming==='function')renderHomeUpcoming();}catch(e){}
+  try{if(typeof rerenderCurrentScreen==='function')rerenderCurrentScreen();}catch(e){}
 }
 function fcDayIsPast(ds){return ds<ymdLocal();}
 function fcLogBtnLbl(){return {nl:'Activiteit registreren',en:'Log an activity',es:'Registrar actividad',fr:'Enregistrer une activité',de:'Aktivität erfassen',pt:'Registar atividade',it:'Registra attività',ro:'Înregistrează o activitate'}[LANG]||'Log an activity';}
