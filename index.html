@@ -35072,7 +35072,7 @@ function fcDayBtnsHtml(ds,pad){
   var st='display:inline-flex;align-items:center;gap:6px';
   var h='<div style="display:flex;gap:8px;flex-wrap:wrap;margin:'+pad+'">';
   if(db.entries&&db.entries.length)h+='<button class="btn sm" onclick="fcRepeatOnDay(\''+ds+'\')" style="'+st+'">'+fcRepeatBtnLbl()+'</button>';
-  if(fcClip)h+='<button class="btn sm" onclick="fcPasteOnDay(\''+ds+'\')" style="'+st+'"><svg width="14" height="14"><use href="#ico-clipboard"/></svg>'+fcPasteLbl()+': '+escapeHtml(fcClipTitle())+'</button>';
+  if(fcClip)h+='<span class="fc-paste-grp" style="display:inline-flex;gap:4px"><button class="btn sm" onclick="fcPasteOnDay(\''+ds+'\')" style="'+st+'"><svg width="14" height="14"><use href="#ico-clipboard"/></svg>'+fcPasteLbl()+': '+escapeHtml(fcClipTitle())+'</button><button class="btn sm" onclick="fcClipClear()" title="'+escapeHtml(fcClipClearLbl())+'" aria-label="'+escapeHtml(fcClipClearLbl())+'" style="padding:6px 10px;font-size:15px;line-height:1">&times;</button></span>';
   h+='<button class="btn sm primary" onclick="fcPlanOnDay(\''+ds+'\')" style="'+st+'"><svg width="14" height="14"><use href="#ico-plus"/></svg>'+(fcDayIsPast(ds)?fcLogBtnLbl():fcPlanBtnLbl())+'</button></div>';
   return h;
 }
@@ -35084,6 +35084,11 @@ function fcClipTitle(){
   if(!fcClip)return '';
   var d=fcClip.data,t0=(d.omschrijving||'').trim()||(d.cursistNaam||'').trim()||getCatLabel(d.categorie)||'';
   return t0.length>24?t0.substring(0,24)+'…':t0;
+}
+function fcClipClearLbl(){return {nl:'Klembord leegmaken',en:'Clear clipboard',es:'Vaciar portapapeles',fr:'Vider le presse-papiers',de:'Zwischenablage leeren',pt:'Limpar área de transferência',it:'Svuota appunti',ro:'Golește clipboardul'}[LANG]||'Clear clipboard';}
+function fcClipClear(){
+  fcClip=null;
+  document.querySelectorAll('.fc-paste-grp').forEach(function(el){el.remove();});
 }
 function fcCopyItem(isPlanned,id,btn){
   var list=isPlanned?(db.planned||[]):(db.entries||[]);
