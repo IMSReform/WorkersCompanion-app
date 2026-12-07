@@ -34604,7 +34604,7 @@ function openFcQuickAdd(ds){
   h+='<div id="fc-qa-sugg" style="margin-bottom:10px"></div>';
   h+='<select id="fc-qa-cat" style="'+inp+';margin-bottom:10px;display:none">'+catOpts+'</select>';
   h+='<div style="display:flex;gap:8px"><button class="btn" onclick="closeModals()" style="flex:1">'+t('cancel_btn')+'</button><button class="btn primary" onclick="fcQASave()" style="flex:1">'+tMap({nl:'Plannen',en:'Plan',es:'Planificar',fr:'Planifier',de:'Planen',ro:'Planifică',it:'Pianifica',pt:'Planejar'})+'</button></div>';
-  h+='<div style="text-align:center;margin-top:10px"><a href="#" onclick="closeModals();openVoiceEntry(\''+ds+'\');return false" style="font-size:12px;color:var(--brand);margin-right:14px">'+tMap({nl:'Met stem',en:'By voice',es:'Con voz',fr:'À la voix',de:'Per Sprache',ro:'Cu vocea',it:'A voce',pt:'Por voz'})+'</a><a href="#" onclick="closeModals();openPlanModal(null,\''+ds+'\');return false" style="font-size:12px;color:var(--text3)">'+tMap({nl:'Alle opties…',en:'All options…',es:'Todas las opciones…',fr:'Toutes les options…',de:'Alle Optionen…',ro:'Toate opțiunile…',it:'Tutte le opzioni…',pt:'Todas as opções…'})+'</a></div>';
+  h+='<div style="text-align:center;margin-top:10px"><a href="#" onclick="closeModals();openVoiceEntry(\''+ds+'\');return false" style="font-size:12px;color:var(--brand);margin-right:14px">'+tMap({nl:'Met stem',en:'By voice',es:'Con voz',fr:'À la voix',de:'Per Sprache',ro:'Cu vocea',it:'A voce',pt:'Por voz'})+'</a><a href="#" onclick="fcQAAllOptions();return false" style="font-size:12px;color:var(--text3)">'+tMap({nl:'Alle opties…',en:'All options…',es:'Todas las opciones…',fr:'Toutes les options…',de:'Alle Optionen…',ro:'Toate opțiunile…',it:'Tutte le opzioni…',pt:'Todas as opções…'})+'</a></div>';
   h+='</div>';
   showModal(h);
   setTimeout(function(){var i=document.getElementById('fc-qa-text');if(i)i.focus();},50);
@@ -34626,6 +34626,26 @@ function fcQARender(txt){
   });
   box.innerHTML=h;
   cs.style.display=(!m.length&&txt.trim())?'block':'none';
+}
+// "Alle opties…": open the full plan form and carry over what was typed (description, time, chosen suggestion).
+function fcQAAllOptions(){
+  if(!fcQA)return;
+  var ds=fcQA.ds;
+  var txt=(document.getElementById('fc-qa-text')||{value:''}).value.trim();
+  var time=(document.getElementById('fc-qa-time')||{value:''}).value;
+  var m=fcQA.matches[fcQA.sel];
+  var catSel=document.getElementById('fc-qa-cat');
+  var cat=m?m.categorie:(catSel?catSel.value:'');
+  var cu=m&&m.cursistId?m.cursistId:'';
+  fcQA=null;closeModals();
+  openPlanModal(null,ds);
+  setTimeout(function(){
+    var g=function(i){return document.getElementById(i);};
+    if(g('plan-omschrijving')&&txt)g('plan-omschrijving').value=txt;
+    if(g('plan-time')&&time){g('plan-time').value=time;var tp=time.split(':'),h=g('plan-time_h'),mi=g('plan-time_m');if(h)h.value=String(parseInt(tp[0],10));if(mi)mi.value=String(parseInt(tp[1],10));}
+    if(g('plan-cat')&&cat){g('plan-cat').value=cat;if(typeof onPlanCatChange==='function')onPlanCatChange();}
+    if(g('plan-cursist')&&cu){g('plan-cursist').value=cu;if(typeof onPlanCursistChange==='function')onPlanCursistChange();}
+  },40);
 }
 function fcQASave(){
   if(!fcQA)return;
