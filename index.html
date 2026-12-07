@@ -15227,17 +15227,28 @@ function scrollSettingsItemIntoView(item){
 // straight to Settings AND opens/scrolls to the Drive section itself, same
 // as tapping its own header would, so the sync status/controls are visible
 // immediately.
-function openDriveSettings(){
+// Opens Settings, expands one accordion item properly (same as tapping its header) and scrolls it to the top
+// once it has finished opening (the old version measured the still-collapsed item, so it never scrolled).
+function openSettingsItemById(id){
   navTo('settings');
-  var item=document.getElementById('settings-item-drive');
-  if(!item)return;
-  var scope=item.closest('.screen')||document;
-  scope.querySelectorAll('.settings-item.acc-open').forEach(function(other){
-    if(other!==item)other.classList.remove('acc-open');
-  });
-  item.classList.add('acc-open');
-  scrollSettingsItemIntoView(item);
+  setTimeout(function(){
+    var item=document.getElementById(id);
+    if(!item)return;
+    var scope=item.closest('.screen')||document;
+    scope.querySelectorAll('.settings-item.acc-open').forEach(function(other){
+      if(other!==item){other.classList.remove('acc-open');collapseSettingsBody(other.querySelector('.settings-item-body'));}
+    });
+    item.classList.add('acc-open');
+    expandSettingsBody(item.querySelector('.settings-item-body'));
+    setTimeout(function(){
+      var ghead=document.getElementById('g-header');
+      var headH=ghead?ghead.getBoundingClientRect().height:76;
+      var top=item.getBoundingClientRect().top+window.pageYOffset-headH-10;
+      window.scrollTo({top:Math.max(0,top),behavior:'smooth'});
+    },300);
+  },80);
 }
+function openDriveSettings(){openSettingsItemById('settings-item-drive');}
 // The CSS rule for an open .settings-item-body transitions max-height from
 // 0 to a big fixed ceiling (2400px, sized for the longest section) over a
 // fixed .25s - but for a short body like "Soort werk" (one subtitle line +
@@ -15298,17 +15309,7 @@ function toggleSettingsItem(headerEl){
     scrollSettingsItemIntoView(item);
   }else collapseSettingsBody(body);
 }
-function openGoalsSettings(){
-  navTo('settings');
-  var item=document.getElementById('settings-item-goals');
-  if(!item)return;
-  var scope=item.closest('.screen')||document;
-  scope.querySelectorAll('.settings-item.acc-open').forEach(function(other){
-    if(other!==item)other.classList.remove('acc-open');
-  });
-  item.classList.add('acc-open');
-  scrollSettingsItemIntoView(item);
-}
+function openGoalsSettings(){openSettingsItemById('settings-item-goals');}
 // Jumps straight to the Gegevens (import/export/wissen/demo) accordion item
 // and opens it, instead of just landing on a generic Settings screen and
 // leaving the user to find and open the right section themselves - used by
