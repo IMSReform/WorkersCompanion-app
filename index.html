@@ -35619,7 +35619,8 @@ function openPlanModal(planId, prefillDate){
   // of each defining their own slightly-different copy.
   var calLbl=tMap({nl:'Ook toevoegen aan agenda-app (Apple/Google/Windows) met herinnering 30 min. van tevoren',en:'Also add to Calendar app (Apple/Google/Windows) with a 30-min reminder',es:'También añadir a la app de calendario (Apple/Google/Windows) con recordatorio 30 min. antes',fr:'Ajouter aussi à l\'app calendrier (Apple/Google/Windows) avec rappel 30 min. avant',de:'Auch zur Kalender-App hinzufügen (Apple/Google/Windows) mit Erinnerung 30 Min. vorher',ro:'Adaugă și în aplicația de calendar (Apple/Google/Windows) cu memento cu 30 min. înainte',it:'Aggiungi anche all\'app calendario (Apple/Google/Windows) con promemoria 30 min. prima',pt:'Também adicionar à app de calendário (Apple/Google/Windows) com lembrete 30 min. antes'});
   var h = '<div style="padding:16px;max-height:80vh;overflow-y:auto">';
-  h += '<div style="font-size:15px;font-weight:700;margin-bottom:14px">'+(p?t('plan_edit_title')||'Activiteit bewerken':t('plan_new_title')||'Activiteit plannen')+'</div>';
+  var _planTitle=(p?t('plan_edit_title')||'Activiteit bewerken':t('plan_new_title')||'Activiteit plannen');
+  h += '<div style="margin-bottom:14px"><input type="text" id="plan-omschrijving" value="'+(p&&p.omschrijving?p.omschrijving.replace(/"/g,'&quot;'):'')+'" placeholder="'+escapeHtml(_planTitle)+'" aria-label="'+escapeHtml(t('wizard_desc_lbl'))+'" style="width:100%;box-sizing:border-box;font-family:Poppins,Roboto,sans-serif;font-size:clamp(15px,3.6vw,20px);font-weight:800;letter-spacing:-.3px;color:var(--brand);background:var(--surface);border:none;border-radius:10px;padding:10px 12px"></div>';
   h += '<span class="form-label">'+t('wizard_date')+'</span>';
   h += '<input type="date" id="plan-datum" value="'+datum+'" style="margin-bottom:8px">';
   if(!p){
@@ -35693,8 +35694,6 @@ function openPlanModal(planId, prefillDate){
   // editing an existing plan (see the "herhalen is not close to/after the
   // time" comment near the Time field) - only the new-plan case (!p) still
   // has them here, so the label only mentions them for that case.
-  h += '<span class="form-label">'+t('wizard_desc_lbl')+'</span>';
-  h += '<input type="text" id="plan-omschrijving" value="'+(p&&p.omschrijving?p.omschrijving.replace(/"/g,'&quot;'):'')+'" placeholder="'+(t('optional_lbl')||'Optioneel')+'..." style="margin-bottom:8px">';
   h += '<div id="plan-suggestions" style="background:var(--brand-light);border-radius:8px;padding:10px;margin-bottom:8px;font-size:12px;display:none"></div>';
   var planMoreLbl=tMap({nl:'Meer opties (km, notities'+(p?'':', herhaling, agenda')+')',en:'More options (km, notes'+(p?'':', repeat, calendar')+')',es:'Más opciones (km, notas'+(p?'':', repetición, calendario')+')',fr:'Plus d\'options (km, notes'+(p?'':', répétition, calendrier')+')',de:'Weitere Optionen (Km, Notizen'+(p?'':', Wiederholung, Kalender')+')',ro:'Mai multe opțiuni (km, note'+(p?'':', repetare, calendar')+')',it:'Altre opzioni (km, note'+(p?'':', ripetizione, calendario')+')',pt:'Mais opções (km, notas'+(p?'':', repetição, calendário')+')'});
   var planHasExtra=!!(p&&(parseFloat(p.km)>0||p.opmerking));
