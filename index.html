@@ -2408,10 +2408,10 @@ function hideBootSplash(){
     </div>
     <div class="field-row">
       <div><span class="form-label" data-i18n="form_country">Land</span><input id="c-land" type="text" name="country" autocomplete="country-name" placeholder="Nederland"></div>
-      <div><span class="form-label" data-i18n="form_phone_lbl">Telefoon</span><input id="c-tel" type="tel" placeholder="+31..."></div>
+      <div><span class="form-label" style="display:flex;justify-content:space-between;align-items:center"><span data-i18n="form_phone_lbl">Telefoon</span><span id="c-wa1"></span></span><input id="c-tel" type="tel" placeholder="+31..."><input type="hidden" id="c-wa" value=""></div>
     </div>
     <div class="field-row">
-      <div><span class="form-label" id="c-tel2-lbl">Telefoon 2</span><input id="c-tel2" type="tel" placeholder="+31..."></div>
+      <div><span class="form-label" style="display:flex;justify-content:space-between;align-items:center"><span id="c-tel2-lbl">Telefoon 2</span><span id="c-wa2"></span></span><input id="c-tel2" type="tel" placeholder="+31..."></div>
       <div></div>
     </div>
     <span class="form-label" data-i18n="contact_freq_lbl">Contactfrequentie</span>
@@ -15920,7 +15920,7 @@ function _renderHomeInner(){
     if(item.tel){
       var _telClean=item.tel.replace(/\s/g,'');
       var _callHref='tel:'+_telClean;
-      var _waHref='https://wa.me/'+_telClean.replace(/[^0-9]/g,'')+(item.isRevive?('?text='+encodeURIComponent(buildReviveMessage(item.naam))):'');
+      var _waHref='https://wa.me/'+(item.wa||_telClean).replace(/[^0-9]/g,'')+(item.isRevive?('?text='+encodeURIComponent(buildReviveMessage(item.naam))):'');
       row+='<a href="'+_callHref+'" onclick="event.stopPropagation()" title="'+t('call_btn')+'" style="width:28px;height:28px;border-radius:50%;background:var(--text3);color:#fff;display:flex;align-items:center;justify-content:center;text-decoration:none;flex-shrink:0"><svg width="14" height="14"><use href="#ico-phone-solid"/></svg></a>';
       row+='<a href="'+_waHref+'" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="'+t('whatsapp_btn')+'" style="width:28px;height:28px;border-radius:50%;background:var(--text3);color:#fff;display:flex;align-items:center;justify-content:center;text-decoration:none;flex-shrink:0"><svg width="14" height="14"><use href="#ico-chat"/></svg></a>';
     }
@@ -17148,7 +17148,7 @@ function getArchiveRevivePicks(){
     var last=getLastContactEntry(cu);
     return {id:cu.id,naam:cu.naam,initial:cu.naam.charAt(0).toUpperCase(),
       meta:statusLbl+(last?(' · '+formatDateShort(last.datum)):''),
-      urgLabel:archLbl,urgClass:'revive',isLid:cu.type==='lid',days:null,tel:cu.tel||'',extraZorg:false,isRevive:true};
+      urgLabel:archLbl,urgClass:'revive',isLid:cu.type==='lid',days:null,tel:cu.tel||'',wa:waNumOf(cu),extraZorg:false,isRevive:true};
   });
 }
 // Builds a ready-to-send WhatsApp text in the app's current language.
@@ -17639,7 +17639,7 @@ function msgWizOpenWhatsApp(){
   if(!contact||!contact.tel)return;
   var pEl=document.getElementById('mw-preview');
   var text=pEl?pEl.value:buildWizardMessage(msgWizDraft,contact);
-  var telClean=contact.tel.replace(/[^0-9]/g,'');
+  var telClean=(waNumOf(contact)||contact.tel).replace(/[^0-9]/g,'');
   var href='https://wa.me/'+telClean+'?text='+encodeURIComponent(text);
   window.open(href,'_blank','noopener');
   closeModals();
@@ -17723,7 +17723,7 @@ function buildFollowupItems(){
     var urgLabel=urg==='urgent'?t('urgent'):urg==='soon'?t('soon'):t('update');
     items.push({id:cu.id,naam:cu.naam,initial:cu.naam.charAt(0).toUpperCase(),
       meta:getCatLabel(last.categorie)+' '+formatDateShort(last.datum),urgLabel:urgLabel,urgClass:urg,
-      isLid:false,days:days,tel:cu.tel||'',extraZorg:!!cu.extraZorg});
+      isLid:false,days:days,tel:cu.tel||'',wa:waNumOf(cu),extraZorg:!!cu.extraZorg});
   });
   // Leden/members (incl. youth) — much longer rhythm, at least every ~6 months
   // (or the contact's own frequency preference, if they have one set).
@@ -17736,7 +17736,7 @@ function buildFollowupItems(){
     var urgLabel=urg==='urgent'?t('urgent'):urg==='soon'?t('soon'):t('update');
     items.push({id:cu.id,naam:cu.naam,initial:cu.naam.charAt(0).toUpperCase(),
       meta:!last?t('never_visited2'):(t('visit_singular')+' '+Math.round(days/7)+(LANG==='en'?' w ago':LANG==='es'?' sem.':LANG==='it'?' sett. fa':' w')),
-      urgLabel:urgLabel,urgClass:urg,isLid:true,days:days,tel:cu.tel||'',extraZorg:!!cu.extraZorg});
+      urgLabel:urgLabel,urgClass:urg,isLid:true,days:days,tel:cu.tel||'',wa:waNumOf(cu),extraZorg:!!cu.extraZorg});
   });
   // extraZorg contacts always float to the top, then red before amber before
   // green, then longest-overdue first within a tier.
@@ -22984,7 +22984,7 @@ function renderCursistCard(cu,badgeLabel){
   var isOverdue=urgTier==='urgent';
   var isSoon=urgTier==='soon';
   var tel=cu.tel?cu.tel.replace(/\s/g,''):'';
-  var waLink=tel?'https://wa.me/'+tel.replace(/[^0-9]/g,''):'';
+  var waLink=tel?'https://wa.me/'+(waNumOf(cu)||tel).replace(/[^0-9]/g,''):'';
   var callLink=tel?'tel:'+tel:'';
   var badgeHtml=(badgeLabel&&typeof badgeLabel==='string'
     ?'<span style="font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;background:var(--amber-light);color:var(--amber);margin-left:6px;white-space:nowrap">'+badgeLabel+'</span>'
@@ -23838,7 +23838,7 @@ function renderCursisten(){
           rh+='<div style="margin-bottom:12px"><div style="font-size:12px;font-weight:600;color:var(--green);margin-bottom:6px">+ '+nieuwLabel+' ('+ret.newStudents.length+')</div>';
           ret.newStudents.forEach(function(s){
             var tel_s=db.cursisten.find(function(c){return c.naam===s.naam;})?.tel||'';
-            var waNum_s=tel_s.replace(/\s/g,'').replace(/[^0-9+]/g,'');
+            var waNum_s=(waNumOf(db.cursisten.find(function(c){return c.naam===s.naam;}))||tel_s).replace(/\s/g,'').replace(/[^0-9+]/g,'');
             if(waNum_s.startsWith('06'))waNum_s='+31'+waNum_s.substring(1);
             rh+='<div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--border)">';
             rh+='<div style="width:30px;height:30px;border-radius:50%;background:var(--green-light);color:var(--green);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;cursor:pointer" onclick="openCursistByNaam(\''+s.naam+'\')">'+(s.naam?s.naam.charAt(0).toUpperCase():'?')+'</div>';
@@ -23864,7 +23864,7 @@ function renderCursisten(){
             rh+='<div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--border);cursor:pointer" onclick="'+(cuId?'openCursistDetail('+cuId+')':''+'openCursistByNaam(\''+s.naam+'\')')+'">'; 
             rh+='<div style="width:30px;height:30px;border-radius:50%;background:var(--red-light);color:var(--red);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0">'+s.naam.charAt(0).toUpperCase()+'</div>';
             rh+='<div style="flex:1"><div style="font-size:13px;font-weight:600;color:var(--brand)">'+s.naam+'</div><div style="font-size:11px;color:var(--text3)">'+t('last_study_lbl')+': '+formatDateShort(s.last)+' ('+ds+' '+t('rp_days_ago_short')+')</div>';
-            if(cu&&cu.tel){var waN=cu.tel.replace(/[^0-9]/g,'');rh+='<div style="display:flex;gap:4px;margin-top:3px"><a href="tel:'+cu.tel+'" onclick="event.stopPropagation()" style="display:inline-flex;padding:3px 7px;border:1px solid var(--border2);border-radius:6px;color:var(--text2);text-decoration:none">'+ICO_PHONE_SM+'</a><a href="https://wa.me/'+waN+'" target="_blank" onclick="event.stopPropagation()" style="display:inline-flex;padding:3px 7px;border:1px solid #25D366;border-radius:6px;color:#25D366;text-decoration:none">'+ICO_CHAT_SM+'</a></div>';}
+            if(cu&&cu.tel){var waN=(waNumOf(cu)||cu.tel).replace(/[^0-9]/g,'');rh+='<div style="display:flex;gap:4px;margin-top:3px"><a href="tel:'+cu.tel+'" onclick="event.stopPropagation()" style="display:inline-flex;padding:3px 7px;border:1px solid var(--border2);border-radius:6px;color:var(--text2);text-decoration:none">'+ICO_PHONE_SM+'</a><a href="https://wa.me/'+waN+'" target="_blank" onclick="event.stopPropagation()" style="display:inline-flex;padding:3px 7px;border:1px solid #25D366;border-radius:6px;color:#25D366;text-decoration:none">'+ICO_CHAT_SM+'</a></div>';}
             rh+='</div>';
             rh+='<span style="font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;background:var(--red-light);color:var(--red)">'+inactBadge+'</span></div>';
           });
@@ -24101,6 +24101,7 @@ function renderCursistenArchiveAccordion(){
 }
 
 function showAddCursist(){
+  setTimeout(function(){var a=document.getElementById('c-wa1'),b=document.getElementById('c-wa2'),h=document.getElementById('c-wa');if(h)h.value='';if(a)a.innerHTML=waToggleHtml('c-','tel',true);if(b)b.innerHTML=waToggleHtml('c-','tel2',false);},0);
   setTimeout(function(){var l=document.getElementById('c-tel2-lbl');if(l)l.textContent=tMap({nl:'Telefoon 2',en:'Phone 2',es:'Teléfono 2',fr:'Téléphone 2',de:'Telefon 2',ro:'Telefon 2',it:'Telefono 2',pt:'Telefone 2'});},0);
   document.getElementById('modal-cursist').classList.add('show');
   // Person type chips: static markup, so reset to the default (just
@@ -24119,6 +24120,26 @@ function showAddCursist(){
 // desktop browser support. Feature-detect rather than assume, and hide the
 // button entirely where it can't work instead of showing something that
 // always fails.
+// Which number is the WhatsApp number: Telefoon 2 when the contact has it marked, otherwise Telefoon.
+function waNumOf(cu){
+  if(!cu)return '';
+  var a=Array.isArray(cu.tel)?(cu.tel[0]||''):(cu.tel||'');
+  return (cu.waField==='tel2'&&cu.tel2)?cu.tel2:a;
+}
+// Small WhatsApp marker next to a phone field: green with a check when that number is the WhatsApp one.
+function waToggleHtml(pre,which,active){
+  var tl=tMap({nl:'Dit is het WhatsApp-nummer',en:'This is the WhatsApp number',es:'Este es el número de WhatsApp',fr:'C est le numéro WhatsApp',de:'Das ist die WhatsApp-Nummer',ro:'Acesta este numărul de WhatsApp',it:'Questo è il numero WhatsApp',pt:'Este é o número de WhatsApp'});
+  return '<button type="button" class="wa-tgl" data-pre="'+pre+'" data-wa="'+which+'" title="'+escapeHtml(tl)+'" aria-label="'+escapeHtml(tl)+'" onclick="waSetField(\''+pre+'\',\''+which+'\')" style="border:1px solid var(--border2,#c9ced6);background:'+(active?'#25a55b':'transparent')+';color:'+(active?'#fff':'var(--text3)')+';width:26px;height:22px;border-radius:11px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:1px;padding:0"><svg width="12" height="12"><use href="#ico-chat"/></svg>'+(active?'<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':'')+'</button>';
+}
+function waSetField(pre,which){
+  var h=document.getElementById(pre+'wa');if(h)h.value=(which==='tel2')?'tel2':'';
+  var box=h&&h.parentNode?h.closest('form,.modal-box,.pmc-box,#edit-cursist-form')||document:document;
+  document.querySelectorAll('.wa-tgl[data-pre="'+pre+'"]').forEach(function(b){
+    var on=b.getAttribute('data-wa')===which;
+    b.style.background=on?'#25a55b':'transparent';b.style.color=on?'#fff':'var(--text3)';
+    b.innerHTML='<svg width="12" height="12"><use href="#ico-chat"/></svg>'+(on?'<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':'');
+  });
+}
 // Button text: on a phone with the contact picker it imports from the phone; on a computer it points to dragging the contact in.
 // Only offered where it can work: Android (contact picker) or a real computer (mouse + drag). Not on iPad/iPhone.
 function importBtnShown(){
@@ -24383,7 +24404,7 @@ function saveCursist(){
   // the Members group (see migrateLidPersonType() for why this matters).
   const cuType=(newCursistType==='lid'||personTypes.indexOf('lid')>=0)?'lid':'cursist';
   const gemeente=(document.getElementById('c-gemeente')&&document.getElementById('c-gemeente').value.trim())||'';
-  var newCursist={id:genUniqueId(db.cursisten),naam,voornaam,achternaam,type:cuType,adres:document.getElementById('c-adres').value,postcode:(document.getElementById('c-postcode')&&document.getElementById('c-postcode').value)||'',plaats:document.getElementById('c-plaats').value,land:(document.getElementById('c-land')&&document.getElementById('c-land').value)||'',tel:document.getElementById('c-tel').value,tel2:(document.getElementById('c-tel2')&&document.getElementById('c-tel2').value.trim())||'',contactFrequency:(document.getElementById('c-freq')&&document.getElementById('c-freq').value)||'',extraZorg:!!(document.getElementById('c-extra-zorg')&&document.getElementById('c-extra-zorg').checked),andereWerker:!!(document.getElementById('c-andere-werker')&&document.getElementById('c-andere-werker').checked),geloof:(document.getElementById('c-geloof')&&document.getElementById('c-geloof').value)||'',niveau:(document.getElementById('c-niveau')&&document.getElementById('c-niveau').value)||'',highlightsGeschiedenis:(document.getElementById('c-highlights')&&document.getElementById('c-highlights').value.trim())||'',opmerking:document.getElementById('c-opmerking').value,doopkandidaat:!!(document.getElementById('c-doop')&&document.getElementById('c-doop').checked),personTypes,personType:personTypes[0],gemeente,status:'actief'};
+  var newCursist={id:genUniqueId(db.cursisten),naam,voornaam,achternaam,type:cuType,adres:document.getElementById('c-adres').value,postcode:(document.getElementById('c-postcode')&&document.getElementById('c-postcode').value)||'',plaats:document.getElementById('c-plaats').value,land:(document.getElementById('c-land')&&document.getElementById('c-land').value)||'',tel:document.getElementById('c-tel').value,tel2:(document.getElementById('c-tel2')&&document.getElementById('c-tel2').value.trim())||'',waField:(document.getElementById('c-wa')&&document.getElementById('c-wa').value)||'',contactFrequency:(document.getElementById('c-freq')&&document.getElementById('c-freq').value)||'',extraZorg:!!(document.getElementById('c-extra-zorg')&&document.getElementById('c-extra-zorg').checked),andereWerker:!!(document.getElementById('c-andere-werker')&&document.getElementById('c-andere-werker').checked),geloof:(document.getElementById('c-geloof')&&document.getElementById('c-geloof').value)||'',niveau:(document.getElementById('c-niveau')&&document.getElementById('c-niveau').value)||'',highlightsGeschiedenis:(document.getElementById('c-highlights')&&document.getElementById('c-highlights').value.trim())||'',opmerking:document.getElementById('c-opmerking').value,doopkandidaat:!!(document.getElementById('c-doop')&&document.getElementById('c-doop').checked),personTypes,personType:personTypes[0],gemeente,status:'actief'};
   db.cursisten.push(newCursist);
   save();closeModals();renderCursisten();
   ['c-voornaam','c-achternaam','c-adres','c-postcode','c-plaats','c-land','c-tel','c-opmerking','c-gemeente','c-highlights'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
@@ -24690,9 +24711,10 @@ function openCursistDetail(id){
     +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">'
     +'<div><div style="font-size:11px;font-weight:600;color:var(--text3);margin-bottom:3px">'+t('country_lbl')+'</div>'
     +'<input id="edit-c-land" type="text" name="country" autocomplete="country-name" value="'+(cu.land||'')+'" style="width:100%;padding:8px;font-size:13px;border:none;border-radius:8px;font-family:inherit;background:var(--surface)"></div>'
-    +'<div><div style="font-size:11px;font-weight:600;color:var(--text3);margin-bottom:3px">'+t('tel_lbl')+'</div>'
+    +'<div><div style="font-size:11px;font-weight:600;color:var(--text3);margin-bottom:3px;display:flex;justify-content:space-between;align-items:center"><span>'+t('tel_lbl')+'</span>'+waToggleHtml('edit-c-','tel',cu.waField!=='tel2')+'</div>'
+    +'<input type="hidden" id="edit-c-wa" value="'+(cu.waField==='tel2'?'tel2':'')+'">'
     +'<input id="edit-c-tel" type="tel" value="'+(cu.tel||'')+'" style="width:100%;padding:8px;font-size:13px;border:none;border-radius:8px;font-family:inherit;background:var(--surface)"></div>'
-    +'<div><div style="font-size:11px;font-weight:600;color:var(--text3);margin-bottom:3px">'+tMap({nl:'Telefoon 2',en:'Phone 2',es:'Teléfono 2',fr:'Téléphone 2',de:'Telefon 2',ro:'Telefon 2',it:'Telefono 2',pt:'Telefone 2'})+'</div>'
+    +'<div><div style="font-size:11px;font-weight:600;color:var(--text3);margin-bottom:3px;display:flex;justify-content:space-between;align-items:center"><span>'+tMap({nl:'Telefoon 2',en:'Phone 2',es:'Teléfono 2',fr:'Téléphone 2',de:'Telefon 2',ro:'Telefon 2',it:'Telefono 2',pt:'Telefone 2'})+'</span>'+waToggleHtml('edit-c-','tel2',cu.waField==='tel2')+'</div>'
     +'<input id="edit-c-tel2" type="tel" value="'+escapeHtml(cu.tel2||'')+'" style="width:100%;padding:8px;font-size:13px;border:none;border-radius:8px;font-family:inherit;background:var(--surface)"></div>'
     +'</div>'
     +'<div style="margin-bottom:8px"><div style="font-size:11px;font-weight:600;color:var(--text3);margin-bottom:3px">'+t('contact_freq_lbl')+'</div>'
@@ -25022,9 +25044,10 @@ function openLidDetail(id){
     +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">'
     +'<div><div style="font-size:11px;font-weight:600;color:var(--text3);margin-bottom:3px">'+t('country_lbl')+'</div>'
     +'<input id="edit-c-land" type="text" name="country" autocomplete="country-name" value="'+(cu.land||'')+'" style="width:100%;padding:8px;font-size:13px;border:none;border-radius:8px;font-family:inherit;background:var(--surface)"></div>'
-    +'<div><div style="font-size:11px;font-weight:600;color:var(--text3);margin-bottom:3px">'+t('tel_lbl')+'</div>'
+    +'<div><div style="font-size:11px;font-weight:600;color:var(--text3);margin-bottom:3px;display:flex;justify-content:space-between;align-items:center"><span>'+t('tel_lbl')+'</span>'+waToggleHtml('edit-c-','tel',cu.waField!=='tel2')+'</div>'
+    +'<input type="hidden" id="edit-c-wa" value="'+(cu.waField==='tel2'?'tel2':'')+'">'
     +'<input id="edit-c-tel" type="tel" value="'+(cu.tel||'')+'" style="width:100%;padding:8px;font-size:13px;border:none;border-radius:8px;font-family:inherit;background:var(--surface)"></div>'
-    +'<div><div style="font-size:11px;font-weight:600;color:var(--text3);margin-bottom:3px">'+tMap({nl:'Telefoon 2',en:'Phone 2',es:'Teléfono 2',fr:'Téléphone 2',de:'Telefon 2',ro:'Telefon 2',it:'Telefono 2',pt:'Telefone 2'})+'</div>'
+    +'<div><div style="font-size:11px;font-weight:600;color:var(--text3);margin-bottom:3px;display:flex;justify-content:space-between;align-items:center"><span>'+tMap({nl:'Telefoon 2',en:'Phone 2',es:'Teléfono 2',fr:'Téléphone 2',de:'Telefon 2',ro:'Telefon 2',it:'Telefono 2',pt:'Telefone 2'})+'</span>'+waToggleHtml('edit-c-','tel2',cu.waField==='tel2')+'</div>'
     +'<input id="edit-c-tel2" type="tel" value="'+escapeHtml(cu.tel2||'')+'" style="width:100%;padding:8px;font-size:13px;border:none;border-radius:8px;font-family:inherit;background:var(--surface)"></div>'
     +'</div>'
     +'<div style="margin-bottom:8px"><div style="font-size:11px;font-weight:600;color:var(--text3);margin-bottom:3px">'+t('contact_freq_lbl')+'</div>'
@@ -27747,6 +27770,7 @@ function saveCursistEdit(id){
   cu.plaats=(document.getElementById('edit-c-plaats')&&document.getElementById('edit-c-plaats').value.trim())||'';
   cu.tel=(document.getElementById('edit-c-tel')&&document.getElementById('edit-c-tel').value.trim())||'';
   cu.tel2=(document.getElementById('edit-c-tel2')&&document.getElementById('edit-c-tel2').value.trim())||'';
+  cu.waField=(cu.tel2&&document.getElementById('edit-c-wa')&&document.getElementById('edit-c-wa').value==='tel2')?'tel2':'';
   cu.contactFrequency=(document.getElementById('edit-c-freq')&&document.getElementById('edit-c-freq').value)||'';
   var extraZorgEl=document.getElementById('edit-c-extra-zorg');if(extraZorgEl)cu.extraZorg=extraZorgEl.checked;
   var andereWerkerEl=document.getElementById('edit-c-andere-werker');if(andereWerkerEl)cu.andereWerker=andereWerkerEl.checked;
@@ -37575,7 +37599,7 @@ function agendaCancelPrompt(planId){
   h+='<div style="font-size:13px;color:var(--text2);margin-bottom:10px;font-weight:500">'+sub+'</div>';
   h+='<div style="display:flex;flex-direction:column;gap:8px">';
   if(tel){
-    var waNum=tel.replace(/[^0-9]/g,'');
+    var waNum=((cu&&waNumOf(cu))||tel).replace(/[^0-9]/g,'');
     var telHref=tel.replace(/\s/g,'');
     h+='<button class="btn" onclick="agendaFollowUp('+planId+',\'message\',\'https://wa.me/'+waNum+'\')" style="justify-content:flex-start;text-align:left">💬 '+msgLabel+'</button>';
     h+='<button class="btn" onclick="agendaFollowUp('+planId+',\'call\',\'tel:'+telHref+'\')" style="justify-content:flex-start;text-align:left">📞 '+callLabel+'</button>';
