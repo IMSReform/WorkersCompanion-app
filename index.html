@@ -45738,7 +45738,7 @@ function renderRoosterListBar(mode){
       h+='<span style="flex:1;min-width:0;font-size:14px;font-weight:700;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+escapeHtml(l.name)+'</span></div></div>';
     }
   });
-  if(mode==='rest'||mode==='all') h+='<div class="card" style="padding:0;margin-bottom:10px;overflow:hidden"><div onclick="roosterNewList()" style="display:flex;align-items:center;justify-content:center;gap:6px;padding:12px;cursor:pointer;color:var(--brand);font-size:13px;font-weight:700">+ '+escapeHtml(tp('rooster_list_new_tip'))+'</div></div>';
+  if(mode==='rest'||mode==='all') h+='<div class="card" style="padding:0;margin-bottom:10px;overflow:hidden"><div onclick="roosterNewList()" style="display:flex;align-items:center;justify-content:center;gap:6px;padding:12px;cursor:pointer;color:var(--brand);font-size:13px;font-weight:700">+ '+escapeHtml(tp('rooster_list_new_tip'))+'</div></div>'+(typeof cronoImportPick==='function'?'<div style="text-align:center;margin-bottom:10px"><a href="#" onclick="cronoImportPick();return false" style="font-size:12px;color:var(--text3);text-decoration:underline">'+escapeHtml(tp('crono_import'))+'</a></div>':'');
   return h;
 }
 // ── Import people (and optionally churches) from another saved list ──
