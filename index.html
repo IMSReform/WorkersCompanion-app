@@ -47399,16 +47399,18 @@ window.swCatOpen=function(){
   document.addEventListener('keydown',swCatEsc);
 };
 function swCatEsc(e){if(e.key==='Escape')swCatClose();}
-window.swCatClose=function(){var ov=document.getElementById('sw-catov');if(ov)ov.remove();document.removeEventListener('keydown',swCatEsc);};
+window.swCatClose=function(){var ov=document.getElementById('sw-catov');if(ov)ov.remove();if(gridSel){var _gs=gridSel;setTimeout(function(){try{_gs.style.pointerEvents='';}catch(e){}},400);}document.removeEventListener('keydown',swCatEsc);};
 window.swCatChoose=function(b){var c=b.getAttribute('data-c');swCatClose();swPick(c);};
 // Any native <select> with 4+ optgroups (the category pickers) opens the same grid of groups instead of the long OS list.
 var gridSel=null;
 function gridDot(v){var c=null;try{c=v&&findCatByLabel(v);}catch(e){}return c?'<span class="sw-dot" style="background:'+aardCol(v)+'"></span>':'';}
 function gridOpen(sel){
   gridSel=sel;
+  try{sel.blur();sel.style.pointerEvents='none';}catch(e){}
   var ov=document.getElementById('sw-catov');if(ov)ov.remove();
   ov=document.createElement('div');ov.id='sw-catov';ov.className='sw-catov';
-  ov.onclick=function(e){if(e.target===ov)swCatClose();};
+  var _gOpenAt=Date.now();
+  ov.onclick=function(e){if(e.target===ov&&Date.now()-_gOpenAt>450)swCatClose();};
   var h='',loose='',hasGroups=!!sel.querySelector('optgroup');
   function btn(o){return '<button type="button" class="sw-cato'+(o.value===sel.value?' on':'')+'" data-v="'+esc(o.value)+'"'+(o.disabled?' disabled':'')+'>'+gridDot(o.value)+esc(o.textContent)+'</button>';}
   Array.prototype.forEach.call(sel.children,function(n){
@@ -47456,6 +47458,8 @@ function isCatSel(t){return t&&t.tagName==='SELECT'&&!t.multiple&&!t.disabled&&!
 document.addEventListener('mousedown',function(e){if(isCatSel(e.target)){e.preventDefault();e.target.focus();gridOpen(e.target);}},true);
 // iPad/iPhone touch: mousedown.preventDefault doesn't stop Safari's native picker (it fires on touch/click), so the grid AND the native popover both appeared. Handle touch directly and swallow the follow-up click.
 document.addEventListener('touchstart',function(e){var t=e.target;if(isCatSel(t)&&e.touches.length===1){e.preventDefault();t.focus();gridOpen(t);}},{capture:true,passive:false});
+document.addEventListener('touchend',function(e){if(isCatSel(e.target))e.preventDefault();},{capture:true,passive:false});
+document.addEventListener('pointerdown',function(e){if(e.pointerType!=='mouse'&&isCatSel(e.target)){e.preventDefault();if(!document.getElementById('sw-catov'))gridOpen(e.target);}},true);
 document.addEventListener('click',function(e){if(isCatSel(e.target)){e.preventDefault();if(!document.getElementById('sw-catov')){e.target.focus();gridOpen(e.target);}}},true);
 document.addEventListener('keydown',function(e){if(isCatSel(e.target)&&(e.key==='Enter'||e.key===' '||(e.altKey&&e.key==='ArrowDown'))){e.preventDefault();gridOpen(e.target);}},true);
 var ICON='<svg class="sw-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V10M9.5 2.5h5M19 6l-1.4 1.4"/></svg>';
