@@ -13622,7 +13622,7 @@ async function syncToDrive(forceOverwrite){if(!useGoogleDrive||!accessToken){sav
       // silently overwritten right back by whatever stale copy this same
       // pull just fetched from Drive, before the new value ever reached
       // Drive itself - "I change it and it goes right back."
-      if(_gvd!=null)db.settings.goalVacationDays=_gvd;
+      if(_gvd!=null)db.settings.goalVacationDays=_gvd;else if(db.settings.goalVacationDays===0)db.settings.goalVacationDays=null; /* a 0 that arrives from Drive while this device never set one is most likely written by an older app version - don't adopt it */
       // groupFrequency is a nested key->value map (per contact-type default
       // frequency) - Object.assign only replaces it wholesale, so without
       // this it silently discarded whatever was just set locally the moment
@@ -13687,7 +13687,7 @@ async function loadFromDrive(){setSyncStatus('info',LANG==='en'?'Loading from Dr
       // immediately overwriting it back to the default.
       if(_wrT2&&_wr2)db.settings.workRole=_wr2;db.settings.workRoleTouched=_wrT2||!!db.settings.workRoleTouched;
       if(_gci2)db.settings.gcInfra=_gci2;if(_cr2)db.settings.churchRole=_cr2;if(_crs2)db.settings.churchRoles=_crs2;
-      if(_gvd2!=null)db.settings.goalVacationDays=_gvd2;
+      if(_gvd2!=null)db.settings.goalVacationDays=_gvd2;else if(db.settings.goalVacationDays===0)db.settings.goalVacationDays=null; /* a 0 that arrives from Drive while this device never set one is most likely written by an older app version - don't adopt it */
       // Deep-merge groupFrequency the same way syncToDrive does - see the
       // comment there. Without this, an explicit "Load from Drive" would
       // just as easily wipe a locally-set per-contact-type frequency the
