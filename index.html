@@ -15496,7 +15496,7 @@ function renderSubbar(screen){
     sb.appendChild(cs);
     // Country filter: only shown once contacts live in more than one country (see refreshLandFilter).
     var ls=document.createElement('select');ls.id='cursist-land';ls.style.cssText='max-width:96px;font-size:12px;display:none';
-    ls.onchange=function(){db.settings.cursistLandFilter=ls.value;save();renderCursisten();};
+    ls.onchange=function(){landPrefSet(ls.value);renderCursisten();};
     sb.appendChild(ls);
     // Search (wider) — leading minimalist search icon instead of an emoji
     var csWrap=document.createElement('div');
@@ -23607,6 +23607,10 @@ function gcExportPdfWorker(selectedKeys,sharePrivate,infra,lang){
 }
 
 function cursistLandKey(cu){return normNameForMatch(String((cu&&cu.land)||'').trim());}
+// The country filter is a per-device view preference: kept in localStorage, not in the synced settings
+// (an empty "all countries" value kept being overwritten by the older synced value, jumping back to Nederland).
+function landPrefGet(){try{return localStorage.getItem('wc_cursist_land')||'';}catch(e){return '';}}
+function landPrefSet(v){try{localStorage.setItem('wc_cursist_land',v||'');}catch(e){}}
 function refreshLandFilter(){
   var ls=document.getElementById('cursist-land');if(!ls)return;
   var map={},none=0,order=[];
@@ -23620,7 +23624,7 @@ function refreshLandFilter(){
   var all=tMap({nl:'Alle landen',en:'All countries',es:'Todos los países',fr:'Tous les pays',de:'Alle Länder',ro:'Toate țările',it:'Tutti i paesi',pt:'Todos os países'});
   var nol=tMap({nl:'Zonder land',en:'No country',es:'Sin país',fr:'Sans pays',de:'Ohne Land',ro:'Fără țară',it:'Senza paese',pt:'Sem país'});
   var h='<option value="">'+escapeHtml(all)+'</option>'+order.map(function(k){return '<option value="'+escapeHtml(k)+'">'+escapeHtml(map[k])+'</option>';}).join('')+(none?'<option value="__none">'+escapeHtml(nol)+'</option>':'');
-  var cur=db.settings.cursistLandFilter||'';
+  var cur=landPrefGet();
   if(cur&&cur!=='__none'&&!map[cur])cur='';
   if(cur==='__none'&&!none)cur='';
   ls.innerHTML=h;ls.value=cur;ls.style.display='';
@@ -24597,7 +24601,7 @@ function openCursistDetail(id){
   const mergedHistoryHtml=buildMonthGroupedHtml(timelineEntries,'hy',t('no_history_yet'));
 
   document.getElementById('modal-cursist-detail-content').innerHTML=
-    '<div style="display:flex;justify-content:flex-end;margin-bottom:2px"><button onclick="closeModals()" style="border:none;background:none;font-size:22px;color:var(--text3);cursor:pointer;line-height:1;padding:0 4px">&times;</button></div>'
+    '<div style="display:flex;justify-content:flex-end;margin-bottom:2px"><button onclick="cursistCheckClose('+ssIdArg(cu.id)+')" aria-label="'+escapeHtml(tMap({nl:'Opslaan en sluiten',en:'Save and close',es:'Guardar y cerrar',fr:'Enregistrer et fermer',de:'Speichern und schließen',ro:'Salvează și închide',it:'Salva e chiudi',pt:'Salvar e fechar'}))+'" title="'+escapeHtml(tMap({nl:'Opslaan en sluiten',en:'Save and close',es:'Guardar y cerrar',fr:'Enregistrer et fermer',de:'Speichern und schließen',ro:'Salvează și închide',it:'Salva e chiudi',pt:'Salvar e fechar'}))+'" style="border:none;background:var(--brand);color:#fff;border-radius:50%;width:32px;height:32px;cursor:pointer;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></div>'
     +'<div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap">'
     +'<div class="cc-avatar" style="width:52px;height:52px;font-size:20px;flex-shrink:0">'+cu.naam.charAt(0).toUpperCase()+'</div>'
     +'<div style="flex:1;min-width:0"><div style="font-size:20px;font-weight:700;letter-spacing:-.01em;display:flex;align-items:center;flex-wrap:wrap;gap:6px">'+cu.naam+getPersonTypeBadge(cu)+(cu.extraZorg?'<span style="font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;background:var(--red-light);color:var(--red);white-space:nowrap">&#10084; '+t('extra_zorg_badge')+'</span>':'')+'</div>'
@@ -24923,7 +24927,7 @@ function openLidDetail(id){
   const mergedHistoryHtml=buildMonthGroupedHtml(lidTimelineEntries,'hy',t('no_history_yet'));
 
   document.getElementById('modal-cursist-detail-content').innerHTML=
-    '<div style="display:flex;justify-content:flex-end;margin-bottom:2px"><button onclick="closeModals()" style="border:none;background:none;font-size:22px;color:var(--text3);cursor:pointer;line-height:1;padding:0 4px">&times;</button></div>'
+    '<div style="display:flex;justify-content:flex-end;margin-bottom:2px"><button onclick="cursistCheckClose('+ssIdArg(cu.id)+')" aria-label="'+escapeHtml(tMap({nl:'Opslaan en sluiten',en:'Save and close',es:'Guardar y cerrar',fr:'Enregistrer et fermer',de:'Speichern und schließen',ro:'Salvează și închide',it:'Salva e chiudi',pt:'Salvar e fechar'}))+'" title="'+escapeHtml(tMap({nl:'Opslaan en sluiten',en:'Save and close',es:'Guardar y cerrar',fr:'Enregistrer et fermer',de:'Speichern und schließen',ro:'Salvează și închide',it:'Salva e chiudi',pt:'Salvar e fechar'}))+'" style="border:none;background:var(--brand);color:#fff;border-radius:50%;width:32px;height:32px;cursor:pointer;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></div>'
     +'<div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap">'
     // Same terracotta fill as the Leden row in the Contacts list and the
     // Follow-up card's .fu-avatar (see the Contacts-list fix above for the
@@ -27643,6 +27647,14 @@ function toggleEditCursist(id){
   updateGemeenteFieldVisibility();
 }
 
+// Check-mark button in the contact popup: saves when the edit form is open, then closes.
+function cursistCheckClose(id){
+  var form=document.getElementById('edit-cursist-form');
+  if(form&&form.style.display!=='none'){
+    if(saveCursistEdit(id)===false)return;
+  }
+  closeModals();
+}
 function saveCursistEdit(id){
   var cu=db.cursisten.find(function(c){return c.id==id;});
   if(!cu)return;
@@ -27652,7 +27664,7 @@ function saveCursistEdit(id){
   var voornaam=ev?ev.value.trim():'';
   var achternaam=ea?ea.value.trim():'';
   var naam=voornaam&&achternaam?voornaam+' '+achternaam:(voornaam||achternaam||(en?en.value.trim():''));
-  if(!naam){alert(t('name_req_alert')||'Naam is verplicht.');return;}
+  if(!naam){alert(t('name_req_alert')||'Naam is verplicht.');return false;}
   cu.naam=naam;cu.voornaam=voornaam;cu.achternaam=achternaam;
   cu.adres=(document.getElementById('edit-c-adres')&&document.getElementById('edit-c-adres').value.trim())||'';
   cu.postcode=(document.getElementById('edit-c-postcode')&&document.getElementById('edit-c-postcode').value.trim())||'';
