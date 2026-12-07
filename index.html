@@ -35693,13 +35693,13 @@ function openPlanModal(planId, prefillDate){
   // editing an existing plan (see the "herhalen is not close to/after the
   // time" comment near the Time field) - only the new-plan case (!p) still
   // has them here, so the label only mentions them for that case.
-  var planMoreLbl=tMap({nl:'Meer opties (beschrijving, km, notities'+(p?'':', herhaling, agenda')+')',en:'More options (description, km, notes'+(p?'':', repeat, calendar')+')',es:'Más opciones (descripción, km, notas'+(p?'':', repetición, calendario')+')',fr:'Plus d\'options (description, km, notes'+(p?'':', répétition, calendrier')+')',de:'Weitere Optionen (Beschreibung, Km, Notizen'+(p?'':', Wiederholung, Kalender')+')',ro:'Mai multe opțiuni (descriere, km, note'+(p?'':', repetare, calendar')+')',it:'Altre opzioni (descrizione, km, note'+(p?'':', ripetizione, calendario')+')',pt:'Mais opções (descrição, km, notas'+(p?'':', repetição, calendário')+')'});
-  var planHasExtra=!!(p&&(p.omschrijving||parseFloat(p.km)>0||p.opmerking));
-  h += '<button type="button" id="plan-more-toggle" onclick="document.getElementById(\'plan-more\').style.display=\'block\';this.style.display=\'none\'" style="display:'+(planHasExtra?'none':'block')+';width:100%;text-align:left;background:none;border:none;padding:6px 0;margin-bottom:6px;color:var(--brand);font-size:13px;font-weight:600;cursor:pointer">'+planMoreLbl+'</button>';
-  h += '<div id="plan-more" style="display:'+(planHasExtra?'block':'none')+'">';
   h += '<span class="form-label">'+t('wizard_desc_lbl')+'</span>';
   h += '<input type="text" id="plan-omschrijving" value="'+(p&&p.omschrijving?p.omschrijving.replace(/"/g,'&quot;'):'')+'" placeholder="'+(t('optional_lbl')||'Optioneel')+'..." style="margin-bottom:8px">';
   h += '<div id="plan-suggestions" style="background:var(--brand-light);border-radius:8px;padding:10px;margin-bottom:8px;font-size:12px;display:none"></div>';
+  var planMoreLbl=tMap({nl:'Meer opties (km, notities'+(p?'':', herhaling, agenda')+')',en:'More options (km, notes'+(p?'':', repeat, calendar')+')',es:'Más opciones (km, notas'+(p?'':', repetición, calendario')+')',fr:'Plus d\'options (km, notes'+(p?'':', répétition, calendrier')+')',de:'Weitere Optionen (Km, Notizen'+(p?'':', Wiederholung, Kalender')+')',ro:'Mai multe opțiuni (km, note'+(p?'':', repetare, calendar')+')',it:'Altre opzioni (km, note'+(p?'':', ripetizione, calendario')+')',pt:'Mais opções (km, notas'+(p?'':', repetição, calendário')+')'});
+  var planHasExtra=!!(p&&(parseFloat(p.km)>0||p.opmerking));
+  h += '<button type="button" id="plan-more-toggle" onclick="document.getElementById(\'plan-more\').style.display=\'block\';this.style.display=\'none\'" style="display:'+(planHasExtra?'none':'block')+';width:100%;text-align:left;background:none;border:none;padding:6px 0;margin-bottom:6px;color:var(--brand);font-size:13px;font-weight:600;cursor:pointer">'+planMoreLbl+'</button>';
+  h += '<div id="plan-more" style="display:'+(planHasExtra?'block':'none')+'">';
   h += '<span class="form-label">'+t('wizard_theme')+'</span>';
   h += '<select id="plan-thema" style="margin-bottom:8px" onchange="togglePlanVrij()">'+planThemaOpts+'</select>';
   var planThemaCode=p?(p.themacode||(p.thema&&THEMAS.some(function(th){return th[0]+' - '+th[1]===p.thema;})?p.thema.split(' - ')[0]:'')):'';
