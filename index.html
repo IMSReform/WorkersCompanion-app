@@ -2410,6 +2410,10 @@ function hideBootSplash(){
       <div><span class="form-label" data-i18n="form_country">Land</span><input id="c-land" type="text" name="country" autocomplete="country-name" placeholder="Nederland"></div>
       <div><span class="form-label" data-i18n="form_phone_lbl">Telefoon</span><input id="c-tel" type="tel" placeholder="+31..."></div>
     </div>
+    <div class="field-row">
+      <div><span class="form-label" id="c-tel2-lbl">Telefoon 2</span><input id="c-tel2" type="tel" placeholder="+31..."></div>
+      <div></div>
+    </div>
     <span class="form-label" data-i18n="contact_freq_lbl">Contactfrequentie</span>
     <select id="c-freq" style="width:100%;padding:8px;border:none;border-radius:var(--r-sm);font-size:13px;background:var(--surface2);color:var(--text);font-family:inherit;margin-bottom:10px">
       <option value="" data-i18n="freq_none">Niet ingesteld</option>
@@ -22851,7 +22855,7 @@ function cursistToVcf(cu){
   if(!first&&!last){var parts=String(cu.naam||'').trim().split(/\s+/);first=parts.shift()||'';last=parts.join(' ');}
   var full=(cu.naam||[first,last].filter(Boolean).join(' ')).trim();
   var L=['BEGIN:VCARD','VERSION:3.0','N:'+esc2(last)+';'+esc2(first)+';;;','FN:'+esc2(full)];
-  var tels=Array.isArray(cu.tel)?cu.tel:(cu.tel?[cu.tel]:[]);
+  var tels=(Array.isArray(cu.tel)?cu.tel:(cu.tel?[cu.tel]:[])).concat(cu.tel2?[cu.tel2]:[]);
   tels.filter(Boolean).forEach(function(tl){L.push('TEL;TYPE=CELL:'+esc2(tl));});
   if(cu.email)L.push('EMAIL;TYPE=INTERNET:'+esc2(cu.email));
   if(cu.adres||cu.plaats||cu.postcode||cu.land)L.push('ADR;TYPE=HOME:;;'+esc2(cu.adres)+';'+esc2(cu.plaats)+';;'+esc2(cu.postcode)+';'+esc2(cu.land));
@@ -22895,7 +22899,8 @@ function buildCursistAccBody(cu,preOpenCallHist){
   h+='<div class="acc-info-list">';
   if(cu.plaats)h+='<div class="acc-info-row"><svg width="13" height="13"><use href="#ico-pin"/></svg><span>'+cu.plaats+'</span></div>';
   if(cu.tel)h+='<div class="acc-info-row"><svg width="13" height="13"><use href="#ico-phone"/></svg><span>'+cu.tel+'</span></div>';
-  if(!cu.plaats&&!cu.tel)h+='<div class="acc-info-row" style="color:var(--text3)">'+t('no_contact_info')+'</div>';
+  if(cu.tel2)h+='<div class="acc-info-row"><svg width="13" height="13"><use href="#ico-phone"/></svg><span>'+escapeHtml(cu.tel2)+'</span></div>';
+  if(!cu.plaats&&!cu.tel&&!cu.tel2)h+='<div class="acc-info-row" style="color:var(--text3)">'+t('no_contact_info')+'</div>';
   if(!isLid){
     var allLessons=THEMAS.filter(function(x){return x[0].startsWith('BS');});
     var lpDone=allLessons.filter(function(x){return givenCodes.has(x[0]);}).length;
@@ -24096,6 +24101,7 @@ function renderCursistenArchiveAccordion(){
 }
 
 function showAddCursist(){
+  setTimeout(function(){var l=document.getElementById('c-tel2-lbl');if(l)l.textContent=tMap({nl:'Telefoon 2',en:'Phone 2',es:'Teléfono 2',fr:'Téléphone 2',de:'Telefon 2',ro:'Telefon 2',it:'Telefono 2',pt:'Telefone 2'});},0);
   document.getElementById('modal-cursist').classList.add('show');
   // Person type chips: static markup, so reset to the default (just
   // "Contact" checked) each time the modal opens — otherwise checks left
@@ -24145,28 +24151,18 @@ function applyImportedContact(pre,d){
   var vn=parts.shift()||'', an=parts.join(' ');
   set('voornaam',vn,true); set('achternaam',an,true);
   set('tel',d.tel,true); set('adres',d.adres,true);
-  // More than one number: the first goes in Telefoon, the others are offered as chips and kept in the notes.
+  // Several numbers: first -> Telefoon, second -> Telefoon 2, any further ones go to the notes.
   var seen={},tels=(d.tels||[]).filter(function(x){var k=String(x).replace(/\D/g,'');if(!k||seen[k])return false;seen[k]=1;return true;});
-  var old=document.getElementById(pre+'tel-alt');if(old)old.remove();
+  var oldAlt=document.getElementById(pre+'tel-alt');if(oldAlt)oldAlt.remove();
   if(tels.length>1){
-    var telEl=document.getElementById(pre+'tel');
-    if(telEl&&telEl.parentNode){
-      var row=document.createElement('div');row.id=pre+'tel-alt';row.style.cssText='display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px;align-items:center';
-      var lbl=document.createElement('span');lbl.style.cssText='font-size:11px;color:var(--text3)';
-      lbl.textContent=tMap({nl:'Meer nummers:',en:'More numbers:',es:'Más números:',fr:'Autres numéros :',de:'Weitere Nummern:',ro:'Mai multe numere:',it:'Altri numeri:',pt:'Mais números:'});
-      row.appendChild(lbl);
-      tels.forEach(function(n){
-        var b=document.createElement('button');b.type='button';b.className='btn sm';b.textContent=n;b.style.cssText='padding:3px 10px;font-size:12px';
-        b.onclick=function(){telEl.value=n;};
-        row.appendChild(b);
-      });
-      telEl.parentNode.insertBefore(row,telEl.nextSibling);
-    }
-    var note=document.getElementById(pre+'opmerking');
-    if(note){
-      var extra=tels.slice(1).join(', ');
-      var lab=tMap({nl:'Overige nummers: ',en:'Other numbers: ',es:'Otros números: ',fr:'Autres numéros : ',de:'Weitere Nummern: ',ro:'Alte numere: ',it:'Altri numeri: ',pt:'Outros números: '});
-      if(note.value.indexOf(extra)<0)note.value=(note.value?note.value+'\n':'')+lab+extra;
+    set('tel2',tels[1],true);
+    if(tels.length>2){
+      var note=document.getElementById(pre+'opmerking');
+      if(note){
+        var extra=tels.slice(2).join(', ');
+        var lab=tMap({nl:'Overige nummers: ',en:'Other numbers: ',es:'Otros números: ',fr:'Autres numéros : ',de:'Weitere Nummern: ',ro:'Alte numere: ',it:'Altri numeri: ',pt:'Outros números: '});
+        if(note.value.indexOf(extra)<0)note.value=(note.value?note.value+'\n':'')+lab+extra;
+      }
     }
   }
   set('postcode',d.postcode,true); set('plaats',d.plaats,true); set('land',d.land,true);
@@ -24354,7 +24350,7 @@ function saveCursist(){
   // the Members group (see migrateLidPersonType() for why this matters).
   const cuType=(newCursistType==='lid'||personTypes.indexOf('lid')>=0)?'lid':'cursist';
   const gemeente=(document.getElementById('c-gemeente')&&document.getElementById('c-gemeente').value.trim())||'';
-  var newCursist={id:genUniqueId(db.cursisten),naam,voornaam,achternaam,type:cuType,adres:document.getElementById('c-adres').value,postcode:(document.getElementById('c-postcode')&&document.getElementById('c-postcode').value)||'',plaats:document.getElementById('c-plaats').value,land:(document.getElementById('c-land')&&document.getElementById('c-land').value)||'',tel:document.getElementById('c-tel').value,contactFrequency:(document.getElementById('c-freq')&&document.getElementById('c-freq').value)||'',extraZorg:!!(document.getElementById('c-extra-zorg')&&document.getElementById('c-extra-zorg').checked),andereWerker:!!(document.getElementById('c-andere-werker')&&document.getElementById('c-andere-werker').checked),geloof:(document.getElementById('c-geloof')&&document.getElementById('c-geloof').value)||'',niveau:(document.getElementById('c-niveau')&&document.getElementById('c-niveau').value)||'',highlightsGeschiedenis:(document.getElementById('c-highlights')&&document.getElementById('c-highlights').value.trim())||'',opmerking:document.getElementById('c-opmerking').value,doopkandidaat:!!(document.getElementById('c-doop')&&document.getElementById('c-doop').checked),personTypes,personType:personTypes[0],gemeente,status:'actief'};
+  var newCursist={id:genUniqueId(db.cursisten),naam,voornaam,achternaam,type:cuType,adres:document.getElementById('c-adres').value,postcode:(document.getElementById('c-postcode')&&document.getElementById('c-postcode').value)||'',plaats:document.getElementById('c-plaats').value,land:(document.getElementById('c-land')&&document.getElementById('c-land').value)||'',tel:document.getElementById('c-tel').value,tel2:(document.getElementById('c-tel2')&&document.getElementById('c-tel2').value.trim())||'',contactFrequency:(document.getElementById('c-freq')&&document.getElementById('c-freq').value)||'',extraZorg:!!(document.getElementById('c-extra-zorg')&&document.getElementById('c-extra-zorg').checked),andereWerker:!!(document.getElementById('c-andere-werker')&&document.getElementById('c-andere-werker').checked),geloof:(document.getElementById('c-geloof')&&document.getElementById('c-geloof').value)||'',niveau:(document.getElementById('c-niveau')&&document.getElementById('c-niveau').value)||'',highlightsGeschiedenis:(document.getElementById('c-highlights')&&document.getElementById('c-highlights').value.trim())||'',opmerking:document.getElementById('c-opmerking').value,doopkandidaat:!!(document.getElementById('c-doop')&&document.getElementById('c-doop').checked),personTypes,personType:personTypes[0],gemeente,status:'actief'};
   db.cursisten.push(newCursist);
   save();closeModals();renderCursisten();
   ['c-voornaam','c-achternaam','c-adres','c-postcode','c-plaats','c-land','c-tel','c-opmerking','c-gemeente','c-highlights'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
@@ -24632,7 +24628,7 @@ function openCursistDetail(id){
     +'<div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap">'
     +'<div class="cc-avatar" style="width:52px;height:52px;font-size:20px;flex-shrink:0">'+cu.naam.charAt(0).toUpperCase()+'</div>'
     +'<div style="flex:1;min-width:0"><div style="font-size:20px;font-weight:700;letter-spacing:-.01em;display:flex;align-items:center;flex-wrap:wrap;gap:6px">'+cu.naam+getPersonTypeBadge(cu)+(cu.extraZorg?'<span style="font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;background:var(--red-light);color:var(--red);white-space:nowrap">&#10084; '+t('extra_zorg_badge')+'</span>':'')+'</div>'
-    +'<div style="font-size:12px;color:var(--text3);margin-top:2px">'+([cu.adres,[cu.postcode,cu.plaats].filter(Boolean).join(' '),cu.land,cu.tel].filter(Boolean).join(' \u00b7 ')||t('no_contact_info'))+'</div></div>'
+    +'<div style="font-size:12px;color:var(--text3);margin-top:2px">'+([cu.adres,[cu.postcode,cu.plaats].filter(Boolean).join(' '),cu.land,cu.tel,cu.tel2].filter(Boolean).join(' \u00b7 ')||t('no_contact_info'))+'</div></div>'
     +'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-left:auto">'
     +'<button class="btn sm" onclick="openContactSharePicker(['+cu.id+'])" style="font-size:11px;padding:0 9px" title="'+tMap({nl:'Delen',en:'Share',es:'Compartir',fr:'Partager',de:'Teilen',ro:'Distribuie',it:'Condividi',pt:'Partilhar'})+'"><svg width="13" height="13"><use href="#ico-share-ios"/></svg></button>'
     +'<button class="btn sm" onclick="toggleEditCursist('+cu.id+')" style="font-size:11px">'+t('edit_btn')+'</button>'
@@ -24663,6 +24659,8 @@ function openCursistDetail(id){
     +'<input id="edit-c-land" type="text" name="country" autocomplete="country-name" value="'+(cu.land||'')+'" style="width:100%;padding:8px;font-size:13px;border:none;border-radius:8px;font-family:inherit;background:var(--surface)"></div>'
     +'<div><div style="font-size:11px;font-weight:600;color:var(--text3);margin-bottom:3px">'+t('tel_lbl')+'</div>'
     +'<input id="edit-c-tel" type="tel" value="'+(cu.tel||'')+'" style="width:100%;padding:8px;font-size:13px;border:none;border-radius:8px;font-family:inherit;background:var(--surface)"></div>'
+    +'<div><div style="font-size:11px;font-weight:600;color:var(--text3);margin-bottom:3px">'+tMap({nl:'Telefoon 2',en:'Phone 2',es:'Teléfono 2',fr:'Téléphone 2',de:'Telefon 2',ro:'Telefon 2',it:'Telefono 2',pt:'Telefone 2'})+'</div>'
+    +'<input id="edit-c-tel2" type="tel" value="'+escapeHtml(cu.tel2||'')+'" style="width:100%;padding:8px;font-size:13px;border:none;border-radius:8px;font-family:inherit;background:var(--surface)"></div>'
     +'</div>'
     +'<div style="margin-bottom:8px"><div style="font-size:11px;font-weight:600;color:var(--text3);margin-bottom:3px">'+t('contact_freq_lbl')+'</div>'
     +'<select id="edit-c-freq" style="width:100%;padding:8px;font-size:13px;border:none;border-radius:8px;font-family:inherit;background:var(--surface)">'
@@ -24962,7 +24960,7 @@ function openLidDetail(id){
     // true here.
     +'<div class="cc-avatar" style="width:52px;height:52px;font-size:20px;background:#A8583D;flex-shrink:0">'+cu.naam.charAt(0).toUpperCase()+'</div>'
     +'<div style="flex:1;min-width:0"><div style="font-size:20px;font-weight:700;display:flex;align-items:center;flex-wrap:wrap;gap:6px">'+cu.naam+getPersonTypeBadge(cu)+(cu.extraZorg?'<span style="font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;background:var(--red-light);color:var(--red);white-space:nowrap">&#10084; '+t('extra_zorg_badge')+'</span>':'')+'</div>'
-    +'<div style="font-size:12px;color:var(--text3);margin-top:2px">'+([cu.adres,[cu.postcode,cu.plaats].filter(Boolean).join(' '),cu.land,cu.tel].filter(Boolean).join(' \u00b7 ')||t('no_contact_info'))+'</div></div>'
+    +'<div style="font-size:12px;color:var(--text3);margin-top:2px">'+([cu.adres,[cu.postcode,cu.plaats].filter(Boolean).join(' '),cu.land,cu.tel,cu.tel2].filter(Boolean).join(' \u00b7 ')||t('no_contact_info'))+'</div></div>'
     +'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-left:auto">'
     +'<button class="btn sm" onclick="openContactSharePicker(['+cu.id+'])" style="font-size:11px;padding:0 9px" title="'+tMap({nl:'Delen',en:'Share',es:'Compartir',fr:'Partager',de:'Teilen',ro:'Distribuie',it:'Condividi',pt:'Partilhar'})+'"><svg width="13" height="13"><use href="#ico-share-ios"/></svg></button>'
     +'<button class="btn sm" onclick="toggleEditCursist('+cu.id+')" style="font-size:11px">'+t('edit_btn')+'</button>'
@@ -24993,6 +24991,8 @@ function openLidDetail(id){
     +'<input id="edit-c-land" type="text" name="country" autocomplete="country-name" value="'+(cu.land||'')+'" style="width:100%;padding:8px;font-size:13px;border:none;border-radius:8px;font-family:inherit;background:var(--surface)"></div>'
     +'<div><div style="font-size:11px;font-weight:600;color:var(--text3);margin-bottom:3px">'+t('tel_lbl')+'</div>'
     +'<input id="edit-c-tel" type="tel" value="'+(cu.tel||'')+'" style="width:100%;padding:8px;font-size:13px;border:none;border-radius:8px;font-family:inherit;background:var(--surface)"></div>'
+    +'<div><div style="font-size:11px;font-weight:600;color:var(--text3);margin-bottom:3px">'+tMap({nl:'Telefoon 2',en:'Phone 2',es:'Teléfono 2',fr:'Téléphone 2',de:'Telefon 2',ro:'Telefon 2',it:'Telefono 2',pt:'Telefone 2'})+'</div>'
+    +'<input id="edit-c-tel2" type="tel" value="'+escapeHtml(cu.tel2||'')+'" style="width:100%;padding:8px;font-size:13px;border:none;border-radius:8px;font-family:inherit;background:var(--surface)"></div>'
     +'</div>'
     +'<div style="margin-bottom:8px"><div style="font-size:11px;font-weight:600;color:var(--text3);margin-bottom:3px">'+t('contact_freq_lbl')+'</div>'
     +'<select id="edit-c-freq" style="width:100%;padding:8px;font-size:13px;border:none;border-radius:8px;font-family:inherit;background:var(--surface)">'
@@ -27713,6 +27713,7 @@ function saveCursistEdit(id){
   cu.type=_ptsEdit.indexOf('lid')>=0?'lid':'cursist';
   cu.plaats=(document.getElementById('edit-c-plaats')&&document.getElementById('edit-c-plaats').value.trim())||'';
   cu.tel=(document.getElementById('edit-c-tel')&&document.getElementById('edit-c-tel').value.trim())||'';
+  cu.tel2=(document.getElementById('edit-c-tel2')&&document.getElementById('edit-c-tel2').value.trim())||'';
   cu.contactFrequency=(document.getElementById('edit-c-freq')&&document.getElementById('edit-c-freq').value)||'';
   var extraZorgEl=document.getElementById('edit-c-extra-zorg');if(extraZorgEl)cu.extraZorg=extraZorgEl.checked;
   var andereWerkerEl=document.getElementById('edit-c-andere-werker');if(andereWerkerEl)cu.andereWerker=andereWerkerEl.checked;
