@@ -20448,13 +20448,14 @@ function wSetGemeente(){
 // | 'other'. Generic enough for any country: local = in-city transport,
 // intercity = trips between cities, other = everything else (mail, copies, food).
 // KOSTEN_PICK = what the dropdown offers; local/intercity stay in KOSTEN_TYPES only so older entries and km-based trips still show in reports.
-var KOSTEN_PICK=['buslocal','metro','tram','bus','train','flight','ferry','other'];
-var KOSTEN_TYPES=['local','intercity','buslocal','bus','train','metro','tram','flight','ferry','other'];
+var KOSTEN_PICK=['taxi','buslocal','metro','tram','bus','train','flight','ferry','other'];
+var KOSTEN_TYPES=['taxi','local','intercity','buslocal','bus','train','metro','tram','flight','ferry','other'];
 function kostenTypeLabel(k){
   if(!k)return '';
   var L={
     local:{nl:'Lokaal (in de stad)',en:'Local (in the city)',es:'Local / urbano',fr:'Local (en ville)',de:'Lokal (in der Stadt)',pt:'Local (na cidade)',it:'Locale (in città)',ro:'Local (în oraș)'},
     intercity:{nl:'Interstedelijk (reis)',en:'Intercity (travel)',es:'Interurbano (viaje)',fr:'Interurbain (voyage)',de:'Überregional (Reise)',pt:'Intermunicipal (viagem)',it:'Interurbano (viaggio)',ro:'Interurban (călătorie)'},
+    taxi:{nl:'Taxi',en:'Taxi',es:'Taxi',fr:'Taxi',de:'Taxi',pt:'Táxi',it:'Taxi',ro:'Taxi'},
     buslocal:{nl:'Bus - lokaal',en:'Bus - local',es:'Autobús - local',fr:'Bus - local',de:'Bus - lokal',pt:'Autocarro - local',it:'Autobus - locale',ro:'Autobuz - local'},
     bus:{nl:'Bus - interstedelijk',en:'Bus - intercity',es:'Autobús - interurbano',fr:'Bus - interurbain',de:'Bus - überregional',pt:'Autocarro - intermunicipal',it:'Autobus - interurbano',ro:'Autobuz - interurban'},
     metro:{nl:'Metro',en:'Metro / Subway',es:'Metro',fr:'Métro',de:'U-Bahn',pt:'Metro',it:'Metropolitana',ro:'Metrou'},
@@ -20471,6 +20472,7 @@ function kostenTypeShort(k){
   if(!k)return '';
   var S={local:{nl:'Lokaal',en:'Local',es:'Urbano',fr:'Local',de:'Lokal',pt:'Local',it:'Locale',ro:'Local'},
     intercity:{nl:'Interstedelijk',en:'Intercity',es:'Viaje',fr:'Interurbain',de:'Überregional',pt:'Viagem',it:'Interurbano',ro:'Interurban'},
+    taxi:{nl:'Taxi',en:'Taxi',es:'Taxi',fr:'Taxi',de:'Taxi',pt:'Táxi',it:'Taxi',ro:'Taxi'},
     buslocal:{nl:'Bus lokaal',en:'Bus local',es:'Bus local',fr:'Bus local',de:'Bus lokal',pt:'Bus local',it:'Bus locale',ro:'Bus local'},
     bus:{nl:'Bus interst.',en:'Bus intercity',es:'Bus interurb.',fr:'Bus interurb.',de:'Bus überreg.',pt:'Bus intermun.',it:'Bus interurb.',ro:'Bus interurb.'},
     metro:{nl:'Metro',en:'Metro',es:'Metro',fr:'Métro',de:'U-Bahn',pt:'Metro',it:'Metro',ro:'Metrou'},
@@ -25691,7 +25693,7 @@ function _buildRapportInner(){
   // kostenType (local/intercity/flight/train/other) with a colour bar + drill-down.
   const rpTabL={nl:['Per activiteit','Per soort'],en:['By activity','By type'],es:['Por actividad','Por tipo'],fr:['Par activité','Par type'],de:['Nach Aktivität','Nach Art'],pt:['Por atividade','Por tipo'],it:['Per attività','Per tipo'],ro:['După activitate','După tip']}[LANG]||['By activity','By type'];
   const rpNoType={nl:'Niet opgegeven',en:'Not specified',es:'Sin especificar',fr:'Non précisé',de:'Nicht angegeben',pt:'Não especificado',it:'Non specificato',ro:'Nespecificat'}[LANG]||'Not specified';
-  const rpTypeColors={local:'#4a7c8c',intercity:'#8a9a5b',bus:'#5b8a7a',buslocal:'#7fb09f',metro:'#b05a5a',tram:'#d08a5a',flight:'#c08a3e',train:'#7a6a9a',ferry:'#4a8fb5',other:'#9aa3ab',none:'#c9ced3'};
+  const rpTypeColors={local:'#4a7c8c',intercity:'#8a9a5b',bus:'#5b8a7a',buslocal:'#7fb09f',taxi:'#d4b13e',metro:'#b05a5a',tram:'#d08a5a',flight:'#c08a3e',train:'#7a6a9a',ferry:'#4a8fb5',other:'#9aa3ab',none:'#c9ced3'};
   const byTypeG={};
   data.forEach(e=>{kostenParts(e).forEach(pt=>{const key=pt.type||'none';(byTypeG[key]=byTypeG[key]||{sum:0,list:[]});byTypeG[key].sum+=pt.b;byTypeG[key].list.push(Object.assign({},e,{kosten:pt.b,kostenType:pt.type}));});});
   const rpTypeKeys=KOSTEN_TYPES.concat(['none']).filter(k=>byTypeG[k]).sort((a,b)=>byTypeG[b].sum-byTypeG[a].sum);
