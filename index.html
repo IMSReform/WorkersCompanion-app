@@ -47453,6 +47453,9 @@ function gridOpen(sel){
 function isFilterSel(t){var id=t.id||'';return /^(log-filter|cursist-|rapport-)/.test(id)||!!(t.closest&&t.closest('#ss-toolbar-float,.ss-toolbar-float,table'));}
 function isCatSel(t){return t&&t.tagName==='SELECT'&&!t.multiple&&!t.disabled&&!t.hasAttribute('data-native')&&t.options.length>=4&&!isFilterSel(t);}
 document.addEventListener('mousedown',function(e){if(isCatSel(e.target)){e.preventDefault();e.target.focus();gridOpen(e.target);}},true);
+// iPad/iPhone touch: mousedown.preventDefault doesn't stop Safari's native picker (it fires on touch/click), so the grid AND the native popover both appeared. Handle touch directly and swallow the follow-up click.
+document.addEventListener('touchstart',function(e){var t=e.target;if(isCatSel(t)&&e.touches.length===1){e.preventDefault();t.focus();gridOpen(t);}},{capture:true,passive:false});
+document.addEventListener('click',function(e){if(isCatSel(e.target)){e.preventDefault();if(!document.getElementById('sw-catov')){e.target.focus();gridOpen(e.target);}}},true);
 document.addEventListener('keydown',function(e){if(isCatSel(e.target)&&(e.key==='Enter'||e.key===' '||(e.altKey&&e.key==='ArrowDown'))){e.preventDefault();gridOpen(e.target);}},true);
 var ICON='<svg class="sw-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V10M9.5 2.5h5M19 6l-1.4 1.4"/></svg>';
 var switchOpen=false;
