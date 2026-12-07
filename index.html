@@ -24129,6 +24129,7 @@ async function importPhoneContact(prefix){
     applyImportedContact(pre,{
       name:(c.name&&c.name[0])||'',
       tel:(c.tel&&c.tel[0])||'',
+      tels:(c.tel||[]).slice(),
       adres:ad?((ad.addressLine||[]).join(', ')):'',
       postcode:ad?(ad.postalCode||''):'',
       plaats:ad?(ad.city||''):'',
@@ -24144,6 +24145,30 @@ function applyImportedContact(pre,d){
   var vn=parts.shift()||'', an=parts.join(' ');
   set('voornaam',vn,true); set('achternaam',an,true);
   set('tel',d.tel,true); set('adres',d.adres,true);
+  // More than one number: the first goes in Telefoon, the others are offered as chips and kept in the notes.
+  var seen={},tels=(d.tels||[]).filter(function(x){var k=String(x).replace(/\D/g,'');if(!k||seen[k])return false;seen[k]=1;return true;});
+  var old=document.getElementById(pre+'tel-alt');if(old)old.remove();
+  if(tels.length>1){
+    var telEl=document.getElementById(pre+'tel');
+    if(telEl&&telEl.parentNode){
+      var row=document.createElement('div');row.id=pre+'tel-alt';row.style.cssText='display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px;align-items:center';
+      var lbl=document.createElement('span');lbl.style.cssText='font-size:11px;color:var(--text3)';
+      lbl.textContent=tMap({nl:'Meer nummers:',en:'More numbers:',es:'Más números:',fr:'Autres numéros :',de:'Weitere Nummern:',ro:'Mai multe numere:',it:'Altri numeri:',pt:'Mais números:'});
+      row.appendChild(lbl);
+      tels.forEach(function(n){
+        var b=document.createElement('button');b.type='button';b.className='btn sm';b.textContent=n;b.style.cssText='padding:3px 10px;font-size:12px';
+        b.onclick=function(){telEl.value=n;};
+        row.appendChild(b);
+      });
+      telEl.parentNode.insertBefore(row,telEl.nextSibling);
+    }
+    var note=document.getElementById(pre+'opmerking');
+    if(note){
+      var extra=tels.slice(1).join(', ');
+      var lab=tMap({nl:'Overige nummers: ',en:'Other numbers: ',es:'Otros números: ',fr:'Autres numéros : ',de:'Weitere Nummern: ',ro:'Alte numere: ',it:'Altri numeri: ',pt:'Outros números: '});
+      if(note.value.indexOf(extra)<0)note.value=(note.value?note.value+'\n':'')+lab+extra;
+    }
+  }
   set('postcode',d.postcode,true); set('plaats',d.plaats,true); set('land',d.land,true);
 }
 function importContactVcf(pre){
@@ -24174,7 +24199,9 @@ function parseVcfContact(txt){
   var fn=card.match(/^FN[^:]*:(.*)$/mi), n=card.match(/^N[^:]*:(.*)$/mi);
   if(fn)d.name=fn[1].trim();
   else if(n){var q=n[1].split(';');d.name=((q[1]||'')+' '+(q[0]||'')).trim();}
-  var tel=card.match(/^TEL[^:]*:(.*)$/mi);if(tel)d.tel=tel[1].trim();
+  var telAll=card.match(/^TEL[^:]*:.*$/gmi)||[];
+  d.tels=telAll.map(function(l){return l.replace(/^TEL[^:]*:/i,'').trim();}).filter(Boolean);
+  if(d.tels.length)d.tel=d.tels[0];
   var ad=card.match(/^ADR[^:]*:(.*)$/mi);
   if(ad){var a=ad[1].split(';').map(function(x){return x.replace(/\\n/g,', ').replace(/\\,/g,',').trim();});
     // pobox;ext;street;city;region;zip;country
