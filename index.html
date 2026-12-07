@@ -9904,7 +9904,7 @@ function ssBuildToolbarInfo(){
     +"<button id=\"ss-redo-btn\" class=\"btn sm\" onclick=\"ssRedo()\" title=\""+redoLabel+"\" style=\"flex:0 0 auto;padding-left:12px;padding-right:12px;font-size:15px;opacity:"+(ssRedoStack.length?"1":".4")+"\" "+(ssRedoStack.length?"":"disabled")+">↻</button>"
     +"<button class=\"btn sm\" onclick=\"ssScrollTop()\" style=\"flex:0 0 auto\">↑ "+topLabel+"</button>"
     +"<button class=\"btn sm\" onclick=\"ssScrollBottom()\" style=\"flex:0 0 auto\">↓ "+bottomLabel+"</button>"
-    +(!selCount&&ssClipboard.length?("<button class=\"btn sm\" style=\"flex:0 0 auto\" onclick=\"ssPasteClipboard()\" title=\""+pasteLabel+" ("+ssClipboard.length+")\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" style=\"vertical-align:-2px;margin-right:4px\"><use href=\"#ico-clipboard\"/></svg>"+pasteLabel+"</button>"):"")
+    +(ssClipboard.length?("<button class=\"btn sm\" style=\"flex:0 0 auto\" onclick=\"ssPasteClipboard()\" title=\""+pasteLabel+" ("+ssClipboard.length+")\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" style=\"vertical-align:-2px;margin-right:4px\"><use href=\"#ico-clipboard\"/></svg>"+pasteLabel+"</button>"):"")
     +(selCount?("<span id=\"ss-bulk-actions\" style=\"display:flex;align-items:center;gap:6px;margin-left:auto;flex-wrap:wrap\">"
       +"<span style=\"font-size:12px;font-weight:600;color:var(--brand)\">"+selCount+" "+selectedLabel+"</span>"
       +"<span style=\"font-size:12px;color:var(--text3)\">"+selTotalsText+"</span>"
@@ -10662,24 +10662,34 @@ function ssDuplicateSelected(){
 // in-memory clipboard; Paste appends fresh copies with new ids. Lets the user
 // reuse an entry (e.g. same contact/category/hours) and just change the date,
 // without disturbing the originals the way an in-place edit would.
-var ssClipboard=[];
+var ssClipboard=[],ssClipboardSrc=[];
 function ssCopySelected(){
   var ids=Object.keys(ssSelectedIds).map(ssKeyToId);
   if(!ids.length)return;
+  ssClipboardSrc=ids.slice();
   ssClipboard=ids.map(function(id){
     var entry=db.entries.find(function(x){return x.id===id;});
     return entry?JSON.parse(JSON.stringify(entry)):null;
   }).filter(Boolean);
   renderSpreadsheet();
 }
+// Where to paste: the row the user selected/clicked after copying (anything but the copied rows themselves).
+// The pasted copy takes that row's date, so it lands right next to it; without a target it keeps its own date.
+function ssPasteTarget(){
+  var ids=Object.keys(ssSelectedIds).map(ssKeyToId).filter(function(id){return ssClipboardSrc.indexOf(id)<0;});
+  var tid=ids.length?ids[ids.length-1]:((ssActiveRowId&&ssClipboardSrc.indexOf(ssActiveRowId)<0)?ssActiveRowId:null);
+  return tid==null?null:(db.entries.find(function(x){return x.id===tid;})||null);
+}
 function ssPasteClipboard(){
   if(!ssClipboard.length)return;
+  var target=ssPasteTarget();
   ssPushUndo();
   var newIds=[],freshIds=genEntryIds(ssClipboard.length);
   ssClipboard.forEach(function(entry,i){
     var copy=JSON.parse(JSON.stringify(entry));
     delete copy.id;
     copy.id=freshIds[i];
+    if(target&&target.datum)copy.datum=target.datum;
     db.entries.push(copy);
     newIds.push(copy.id);
   });
