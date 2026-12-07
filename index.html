@@ -24192,13 +24192,14 @@ function parseVcfContact(txt){
   txt=txt.replace(/\r?\n[ \t]/g,'');
   var m=txt.match(/BEGIN:VCARD[\s\S]*?END:VCARD/i);
   var card=m?m[0]:txt, d={name:'',tel:'',adres:'',postcode:'',plaats:'',land:''};
-  var fn=card.match(/^FN[^:]*:(.*)$/mi), n=card.match(/^N[^:]*:(.*)$/mi);
+  var G='(?:[\\w-]+\\.)?';
+  var fn=card.match(new RegExp('^'+G+'FN[^:]*:(.*)$','mi')), n=card.match(new RegExp('^'+G+'N(?:;[^:]*)?:(.*)$','mi'));
   if(fn)d.name=fn[1].trim();
   else if(n){var q=n[1].split(';');d.name=((q[1]||'')+' '+(q[0]||'')).trim();}
-  var telAll=card.match(/^TEL[^:]*:.*$/gmi)||[];
-  d.tels=telAll.map(function(l){return l.replace(/^TEL[^:]*:/i,'').trim();}).filter(Boolean);
+  var telAll=card.match(new RegExp('^'+G+'TEL[^:]*:.*$','gmi'))||[];
+  d.tels=telAll.map(function(l){return l.replace(new RegExp('^'+G+'TEL[^:]*:','i'),'').trim();}).filter(Boolean);
   if(d.tels.length)d.tel=d.tels[0];
-  var ad=card.match(/^ADR[^:]*:(.*)$/mi);
+  var ad=card.match(new RegExp('^'+G+'ADR[^:]*:(.*)$','mi'));
   if(ad){var a=ad[1].split(';').map(function(x){return x.replace(/\\n/g,', ').replace(/\\,/g,',').trim();});
     // pobox;ext;street;city;region;zip;country
     d.adres=[a[1],a[2]].filter(Boolean).join(' ');d.plaats=a[3]||'';d.postcode=a[5]||'';d.land=a[6]||'';}
@@ -24236,6 +24237,19 @@ function parseVcfContact(txt){
   new MutationObserver(function(){clearTimeout(tmr);tmr=setTimeout(tidy,30);}).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
 })();
 
+// Plain text dropped instead of a vCard: pick out phone numbers, a name line and an address line.
+function parsePlainContact(txt){
+  var d={name:'',tel:'',tels:[],adres:'',postcode:'',plaats:'',land:''};
+  var lines=String(txt||'').split(/\r?\n/).map(function(x){return x.trim();}).filter(Boolean);
+  lines.forEach(function(l){
+    var ph=l.match(/\+?\(?\d[\d\s().\-]{6,}\d/);
+    if(ph&&l.replace(ph[0],'').replace(/[^A-Za-zÀ-ÿ]/g,'').length<4){d.tels.push(ph[0].trim());return;}
+    if(!d.name&&!/\d|@/.test(l)){d.name=l;return;}
+    if(!d.adres&&/\d/.test(l)&&!/@/.test(l)){d.adres=l;}
+  });
+  if(d.tels.length)d.tel=d.tels[0];
+  return d;
+}
 // Drag a contact (vCard) from Contacts / Finder into an open contact form to fill name, phone and address.
 (function(){
   function formPrefix(ev){
@@ -24245,11 +24259,7 @@ function parseVcfContact(txt){
     if(box.querySelector('#c-voornaam'))return 'c-';
     return null;
   }
-  function hasContact(dt){
-    if(!dt)return false;
-    var ty=Array.prototype.slice.call(dt.types||[]);
-    return ty.some(function(x){return /Files|vcard|x-vcard/i.test(x);});
-  }
+  function hasContact(dt){return !!dt;}
   document.addEventListener('dragover',function(ev){
     if(formPrefix(ev)&&hasContact(ev.dataTransfer)){ev.preventDefault();var b=ev.target.closest('.modal-box,.pmc-box');if(b)b.style.outline='2px dashed var(--brand)';}
   });
@@ -24260,13 +24270,24 @@ function parseVcfContact(txt){
     var pre=formPrefix(ev);if(!pre)return;
     var b=ev.target.closest('.modal-box,.pmc-box');if(b)b.style.outline='';
     var dt=ev.dataTransfer;if(!dt)return;
-    function apply(txt){var d=parseVcfContact(String(txt||''));if(d&&(d.name||d.tel||d.adres)){applyImportedContact(pre,d);}}
+    // Always take over the drop, so the browser never pastes raw text (e.g. just a phone number) into a field.
     ev.preventDefault();
+    var types=Array.prototype.slice.call(dt.types||[]);
+    function apply(txt){
+      txt=String(txt||'');
+      var d=/BEGIN:VCARD/i.test(txt)?parseVcfContact(txt):parsePlainContact(txt);
+      if(d&&(d.name||d.tel||d.adres)){applyImportedContact(pre,d);}
+      if(!/BEGIN:VCARD/i.test(txt)){
+        try{alert(tMap({nl:'Dit sleepte geen volledig contact mee (alleen tekst). Sleep het contact zelf uit Contacten of een .vcf-bestand. Ontvangen: ',en:'This drag carried no full contact (text only). Drag the contact itself from Contacts or a .vcf file. Received: ',es:'Este arrastre no incluía un contacto completo (solo texto). Arrastra el contacto desde Contactos o un archivo .vcf. Recibido: ',fr:'Ce glisser ne contenait pas de contact complet (texte seulement). Faites glisser le contact depuis Contacts ou un fichier .vcf. Reçu : ',de:'Dieses Ziehen enthielt keinen vollständigen Kontakt (nur Text). Ziehe den Kontakt selbst aus Kontakte oder eine .vcf-Datei. Empfangen: ',ro:'Această tragere nu a inclus un contact complet (doar text). Trage contactul din Contacte sau un fișier .vcf. Primit: ',it:'Questo trascinamento non conteneva un contatto completo (solo testo). Trascina il contatto da Contatti o un file .vcf. Ricevuto: ',pt:'Este arrastar não trouxe um contacto completo (só texto). Arraste o contacto a partir de Contactos ou um ficheiro .vcf. Recebido: '})+types.join(', '));}catch(e){}
+      }
+    }
     if(dt.files&&dt.files.length){
       var r=new FileReader();r.onload=function(){apply(r.result);};r.readAsText(dt.files[0]);
-    }else{
-      apply(dt.getData('text/vcard')||dt.getData('text/x-vcard')||dt.getData('text/plain'));
+      return;
     }
+    var txt='';
+    types.forEach(function(ty){if(txt&&/BEGIN:VCARD/i.test(txt))return;var v='';try{v=dt.getData(ty);}catch(e){}if(v&&(/BEGIN:VCARD/i.test(v)||!txt))txt=v;});
+    apply(txt);
   });
 })();
 // ── Address suggestions for contact address fields (OpenStreetMap/Nominatim) ──
