@@ -20478,6 +20478,16 @@ function kostenTypeSelectHtml(id,cur,style){
     +KOSTEN_TYPES.map(function(k){return '<option value="'+k+'"'+(cur===k?' selected':'')+'>'+kostenTypeLabel(k)+'</option>';}).join('')
     +'</select>';
 }
+// Extra costs on one entry (e.g. several expenses for the same trip):
+// e.kostenExtra=[{b:amount,type:kostenType}], e.kosten stays the TOTAL
+// (main + extras) so every existing total/report keeps working; the main
+// amount (with e.kostenType) is total minus extras.
+function kostenExtraSum(e){return (e&&e.kostenExtra||[]).reduce(function(t,x){return t+(parseFloat(x.b)||0);},0);}
+function kostenMain(e){return Math.max(0,Math.round(((parseFloat(e.kosten)||0)-kostenExtraSum(e))*100)/100);}
+function kostenParts(e){var out=[],m=kostenMain(e);if(m>0)out.push({b:m,type:e.kostenType||''});(e.kostenExtra||[]).forEach(function(x){var b=parseFloat(x.b)||0;if(b>0)out.push({b:b,type:x.type||''});});return out;}
+function eeKxRowHtml(b,ty){return '<div class="ee-kx-row" style="display:flex;gap:6px;align-items:center;margin-top:6px"><input type="number" class="ee-kx-b" min="0" step="0.01" value="'+(b||'')+'" placeholder="0.00" style="width:90px;flex:0 0 90px">'+kostenTypeSelectHtml('',ty,'flex:1;min-width:0;margin-top:0').replace('<select id=""','<select class="ee-kx-t"')+'<button type="button" class="btn" style="padding:4px 10px;flex:0 0 auto" onclick="this.parentNode.remove()" aria-label="-">&minus;</button></div>';}
+function eeKxAdd(){var l=document.getElementById('ee-kx-list');if(!l)return;l.insertAdjacentHTML('beforeend',eeKxRowHtml('',''));var i=l.querySelectorAll('.ee-kx-b');if(i.length)i[i.length-1].focus();}
+function eeKxApply(e,main){var ex=[];document.querySelectorAll('#ee-kx-list .ee-kx-row').forEach(function(r){var b=parseFloat(r.querySelector('.ee-kx-b').value)||0;if(b>0)ex.push({b:b,type:r.querySelector('.ee-kx-t').value||''});});if(ex.length)e.kostenExtra=ex;else delete e.kostenExtra;e.kosten=Math.round((main+ex.reduce(function(t,x){return t+x.b;},0))*100)/100;}
 function wSet(key,id){const el=document.getElementById(id);if(el)draft[key]=el.value;
   if(key==='kosten'){var kt=document.getElementById('w-kostentype');if(kt)draft.kostenType=kt.value||'';}}
 // Reads w-km + (if opened) w-km-retour via the shared readKmWithRetour
@@ -25630,7 +25640,7 @@ function _buildRapportInner(){
   // could have both in the same month.
   const totalKosten=data.reduce((t,e)=>t+(parseFloat(e.kosten)||0),0);
   // Expense-type split (Local / Intercity / Other) - only shown when at least one entry has a type.
-  const kostenByType={};data.forEach(e=>{const kk=parseFloat(e.kosten)||0;if(kk>0&&e.kostenType)kostenByType[e.kostenType]=(kostenByType[e.kostenType]||0)+kk;});
+  const kostenByType={};data.forEach(e=>{kostenParts(e).forEach(pt=>{if(pt.type)kostenByType[pt.type]=(kostenByType[pt.type]||0)+pt.b;});});
   const kostenByTypeHtml=Object.keys(kostenByType).length?`<div style="display:flex;flex-wrap:wrap;gap:6px 16px;margin:2px 0 10px;font-size:12px;color:var(--text2)">${KOSTEN_TYPES.filter(k=>kostenByType[k]).map(k=>`<span><strong>${currencySymbol()}${kostenByType[k].toFixed(2).replace('.',',')}</strong> ${kostenTypeShort(k)}</span>`).join('')}</div>`:'';
   // Pure km-based reimbursement on its own (no other costs mixed in) - shown
   // as its own tile between "km driven" and "other costs" so the order reads
@@ -25672,7 +25682,7 @@ function _buildRapportInner(){
   const rpNoType={nl:'Niet opgegeven',en:'Not specified',es:'Sin especificar',fr:'Non précisé',de:'Nicht angegeben',pt:'Não especificado',it:'Non specificato',ro:'Nespecificat'}[LANG]||'Not specified';
   const rpTypeColors={local:'#4a7c8c',intercity:'#8a9a5b',bus:'#5b8a7a',flight:'#c08a3e',train:'#7a6a9a',other:'#9aa3ab',none:'#c9ced3'};
   const byTypeG={};
-  data.forEach(e=>{const k=parseFloat(e.kosten)||0;if(k<=0)return;const key=e.kostenType||'none';(byTypeG[key]=byTypeG[key]||{sum:0,list:[]});byTypeG[key].sum+=k;byTypeG[key].list.push(e);});
+  data.forEach(e=>{kostenParts(e).forEach(pt=>{const key=pt.type||'none';(byTypeG[key]=byTypeG[key]||{sum:0,list:[]});byTypeG[key].sum+=pt.b;byTypeG[key].list.push(Object.assign({},e,{kosten:pt.b,kostenType:pt.type}));});});
   const rpTypeKeys=KOSTEN_TYPES.concat(['none']).filter(k=>byTypeG[k]).sort((a,b)=>byTypeG[b].sum-byTypeG[a].sum);
   const rpTypeTotal=rpTypeKeys.reduce((a,k)=>a+byTypeG[k].sum,0);
   const rpFmt=v=>currencySymbol()+v.toFixed(2).replace('.',',');
@@ -44022,7 +44032,7 @@ function openEditEntryModal(entryId,skipSummary){
     +'<div class="hrs"><span class="form-label" style="font-size:10px">'+t('wizard_hours')+'</span><input type="number" id="ee-uren" min="0" step="0.25" value="'+(e.uren||0)+'" style="'+_tIn+';width:90px;height:40px;padding-top:0;padding-bottom:0"></div>'
     +'<div><span class="form-label" style="font-size:10px">'+t('wizard_time')+'</span>'+'<div class="ee-hdr-time">'+renderTimePicker('ee-tijd',e.tijd||'')+'</div></div>'
     +'</div></div>';
-  var _eeCosts='<div style="margin-bottom:8px"><span class="form-label">'+t('col_kosten')+' ('+currencySymbol()+')</span><input type="number" id="ee-kosten" min="0" step="0.01" value="'+(e.kosten||0)+'" style="width:100%">'+kostenTypeSelectHtml('ee-kostentype',e.kostenType,'margin-top:6px;width:100%')+'</div>'+receiptPhotoFieldHtml('ee-receipt-photo-widget');
+  var _eeCosts='<div style="margin-bottom:8px"><span class="form-label">'+t('col_kosten')+' ('+currencySymbol()+')</span><div style="display:flex;gap:6px;align-items:center"><input type="number" id="ee-kosten" min="0" step="0.01" value="'+(kostenMain(e)||0)+'" style="flex:1;min-width:0"><button type="button" class="btn" style="padding:4px 12px;flex:0 0 auto" onclick="eeKxAdd()" aria-label="+">+</button></div>'+kostenTypeSelectHtml('ee-kostentype',e.kostenType,'margin-top:6px;width:100%')+'<div id="ee-kx-list">'+(e.kostenExtra||[]).map(function(x){return eeKxRowHtml(x.b,x.type);}).join('')+'</div></div>'+receiptPhotoFieldHtml('ee-receipt-photo-widget');
   h+='<span class="form-label">'+contactFieldLbl()+'</span>';
   h+='<select id="ee-cursist" style="width:100%;margin-bottom:4px" onchange="toggleEeCursistNew()">'+cursistOpts+'</select>';
   // Same "+ add new" pattern as the Gemeente field just below (__new__
@@ -44206,7 +44216,7 @@ function duplicateEditEntry(entryId){
     e.reisUren=Math.round((_rtH+_rtR)*100)/100;
     if(_rtR>0)e.reisUrenRetour=_rtR;else delete e.reisUrenRetour;
   }
-  if(kosten)e.kosten=parseFloat(kosten.value)||0;
+  if(kosten)eeKxApply(e,parseFloat(kosten.value)||0);
   var _ktEl=document.getElementById('ee-kostentype');if(_ktEl)e.kostenType=_ktEl.value||'';
   if(cat)e.categorie=cat.value;
   if(cursist&&cursist.value==='__new__'){
@@ -44391,7 +44401,7 @@ function saveEditEntry(entryId){
     e.reisUren=Math.round((_rtH+_rtR)*100)/100;
     if(_rtR>0)e.reisUrenRetour=_rtR;else delete e.reisUrenRetour;
   }
-  if(kosten)e.kosten=parseFloat(kosten.value)||0;
+  if(kosten)eeKxApply(e,parseFloat(kosten.value)||0);
   var _ktEl=document.getElementById('ee-kostentype');if(_ktEl)e.kostenType=_ktEl.value||'';
   if(cat)e.categorie=cat.value;
   if(cursist&&cursist.value==='__new__'){
