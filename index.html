@@ -27078,8 +27078,8 @@ ${(function(){
         // entry normally carries one or the other, not both.
         const rawKosten=parseFloat(e.kosten);
         const displayKosten=!isNaN(rawKosten)&&rawKosten>0?rawKosten:null;
-        const kmKostenTxt=[displayKm?displayKm+distUnit():'',(displayKosten&&es.length>1)?'<b>'+currencySymbol()+displayKosten.toFixed(2).replace('.',',')+'</b>':''].filter(Boolean).join(' · ');
-        const singleCostChip=(displayKosten&&es.length===1)?'<span class="rp-cost-chip">'+currencySymbol()+displayKosten.toFixed(2).replace('.',',')+'</span>':'';
+        const kmKostenTxt=[displayKm?displayKm+distUnit():'',displayKosten?'<b>'+currencySymbol()+displayKosten.toFixed(2).replace('.',',')+'</b>':''].filter(Boolean).join(' · ');
+
         // Receipt photo(s) attached to an expense entry (parking ticket etc.)
         // print as small inline thumbnails next to the amount, so the
         // president's PDF copy actually carries proof of the expense -
@@ -27094,7 +27094,7 @@ ${(function(){
               <div class="rp-act-r3-desc"><span class="rp-name-real">${name}</span><span class="rp-name-anon">${nameAnon}</span>${(e.opmerking&&!e.notitiePrive)?' <span class="rp-act-r3-note">— '+escapeHtml(e.opmerking)+'</span>':''}${((parseFloat(e.km)||0)>0&&(e.vanAdres||e.naarAdres))?'<div class="rp-act-r3-note">'+escapeHtml(e.vanAdres||'?')+' → '+((e.viaAdressen||[]).map(function(v){return escapeHtml(v)+' → ';}).join(''))+escapeHtml(e.naarAdres||'?')+'</div>':''}${((parseFloat(e.km)||0)>0&&e.reisOpmerking)?'<div class="rp-act-r3-note">'+escapeHtml(e.reisOpmerking)+'</div>':''}</div>
               <div class="rp-act-r3-km">${kmKostenTxt}${receiptThumb}</div>
               <div class="rp-act-r3-hrs">${displayU}${t('hours_abbr')}</div>
-              <div class="rp-act-r3-total">${singleCostChip}</div>
+              <div class="rp-act-r3-total"></div>
             </div>`;
       }).join('');
       return`<div class="rp-day-block${parseLocalDate(datum).getDay()===6?' rp-sat':''}">
@@ -27105,9 +27105,9 @@ ${(function(){
         <div class="rp-act-r3-date"></div>
         <div class="rp-act-r3-cat"></div>
         <div class="rp-act-r3-desc"></div>
-        <div class="rp-act-r3-km">${dayKm>0?Math.round(dayKm)+distUnit():''}</div>
+        <div class="rp-act-r3-km">${[dayKm>0?Math.round(dayKm)+distUnit():'',dayKosten>0?'<span class="rp-cost-chip">'+currencySymbol()+dayKosten.toFixed(2).replace('.',',')+'</span>':''].filter(Boolean).join(' · ')}</div>
         <div class="rp-act-r3-hrs"></div>
-        <div class="rp-act-r3-total">${fmtHM(dayT)}${dayKosten>0?'<div style="margin-top:1.5pt"><span class="rp-cost-chip">'+currencySymbol()+dayKosten.toFixed(2).replace('.',',')+'</span></div>':''}</div>
+        <div class="rp-act-r3-total">${fmtHM(dayT)}</div>
       </div>`:''}
     </div>`;
     }).join('');
