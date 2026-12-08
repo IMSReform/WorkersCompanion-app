@@ -45073,7 +45073,6 @@ function applyAppUpdate(){
 // Storage/service-worker registration - it does NOT touch localStorage,
 // where the actual app data lives, so nothing here can lose the user's data.
 function forceAppUpdate(){
-  if(!confirm(t('force_update_confirm')))return;
   var tasks=[];
   if('serviceWorker' in navigator){
     tasks.push(navigator.serviceWorker.getRegistrations().then(function(regs){
