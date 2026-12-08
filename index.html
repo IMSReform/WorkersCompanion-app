@@ -19953,8 +19953,16 @@ function wizAttachSuggest(inputId,field){
     if(!suggest)suggest=ssOpenCellSuggest(inp,field,function(){});
   });
   inp.addEventListener('input',function(){
-    if(suggest)suggest.refresh();
+    // The field may already have focus when this is attached (e.g. the new
+    // activity form after the stopwatch), so no 'focus' event ever fires —
+    // open the list on first typing instead.
+    if(!suggest)suggest=ssOpenCellSuggest(inp,field,function(){});
+    else suggest.refresh();
   });
+  inp.addEventListener('click',function(){
+    if(!suggest)suggest=ssOpenCellSuggest(inp,field,function(){});
+  });
+  if(document.activeElement===inp&&!suggest)suggest=ssOpenCellSuggest(inp,field,function(){});
   inp.addEventListener('keydown',function(ev){
     if(!suggest)return;
     if(ev.key==='Escape'){suggest.close();suggest=null;return;}
