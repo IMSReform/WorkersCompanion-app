@@ -1141,6 +1141,8 @@ input[type="radio"]:checked::after{content:'';position:absolute;inset:3px;border
   #rp-print-version .rp-km-section .rp-km-headline.rp-contrast{background:var(--brand)!important;margin:-5pt -8pt 5pt -8pt;padding:3.5pt 8pt}
   #rp-print-version .rp-km-headline.rp-contrast,#rp-print-version .rp-km-headline.rp-contrast *{color:#fff!important}
   #rp-print-version .rp-km-headline .rp-sh{background:transparent!important;padding:0!important;border-radius:0}
+  #rp-print-version .rp-bs-name.rp-bs-band{background:var(--brand)!important;color:#fff!important;border-radius:2pt;padding:2pt 6pt;margin-bottom:2pt}
+  #rp-print-version .rp-bs-name.rp-bs-band *{background:transparent!important;color:#fff!important}
   #rp-print-version .rp-day-block.rp-sat{background:var(--brand-light)!important;border-left:1pt solid var(--brand)!important;padding-left:3pt}
 }
 
@@ -26815,7 +26817,7 @@ ${hasBibleStudies?`
         <div class="rp-bs-card-head">
           <div class="rp-bs-avatar">${naam.charAt(0).toUpperCase()}</div>
           <div style="flex:1;min-width:0">
-            <div class="rp-bs-name"><span class="rp-name-real">${naam}</span><span class="rp-name-anon">${anonymizeName(naam)}</span></div>
+            <div class="rp-bs-name rp-bs-band"><span class="rp-name-real">${naam}</span><span class="rp-name-anon">${anonymizeName(naam)}</span></div>
             <div class="rp-bs-meta">${ses.length} ${ses.length!==1?t('lbl_studies').toLowerCase():t('study_lbl').toLowerCase()} &middot; ${fmtUren(totalU)}${t('hours_abbr')}</div>
             <div class="rp-bs-last">${t('rp_last_study')}: ${formatDateShort(last?.datum)} (${daysSinceStr})</div>
             ${bsTel?`<div class="rp-bs-contact rp-sec-contact-phone">${bsTel}</div>`:''}
