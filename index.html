@@ -45564,7 +45564,7 @@ function renderRoosterSprekers(){
     h += '<div style="display:flex;align-items:center;gap:6px">';
     h += '<button onclick="event.stopPropagation();roosterToggleSprekerActief('+i+')" title="'+(actief?tp('rooster_pause_tooltip'):tp('rooster_resume_tooltip'))+'" style="background:none;border:1.5px solid '+(actief?'var(--border)':'#E8A838')+';border-radius:20px;color:'+(actief?'var(--text3)':'#E8A838')+';cursor:pointer;font-size:10px;font-weight:700;padding:3px 9px">'+(actief?tp('rooster_pause_btn'):tp('rooster_resume_btn'))+'</button>';
     h += '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--text3)" stroke-width="2" style="transition:transform .2s;transform:rotate('+(open?'180':'0')+'deg)"><polyline points="6 9 12 15 18 9"/></svg>';
-    if(s.type!=='worker') h += '<button onclick="event.stopPropagation();roosterDeleteSpreker('+i+')" style="background:none;border:none;color:var(--text3);cursor:pointer;font-size:16px;padding:2px 4px">✕</button>';
+    h += '<button onclick="event.stopPropagation();roosterDeleteSpreker('+i+')" style="background:none;border:none;color:var(--text3);cursor:pointer;font-size:16px;padding:2px 4px">✕</button>';
     h += '</div></div>';
 
     // ── ACCORDION BODY ──
