@@ -20525,6 +20525,7 @@ function kostenTypeSelectHtml(id,cur,style){
 // (main + extras) so every existing total/report keeps working; the main
 // amount (with e.kostenType) is total minus extras.
 function acRightHtml(e,hoursTxt){var k=parseFloat(e&&e.kosten)||0;var c=k>0?currencySymbol()+k.toFixed(2).replace('.',','):'';return '<div class="ac-hours" style="display:flex;gap:12px;align-items:baseline;justify-content:flex-end"><span style="text-align:right;white-space:nowrap">'+hoursTxt+'</span>'+(c?'<span style="min-width:52px;text-align:right;color:var(--amber);white-space:nowrap">'+c+'</span>':'')+'</div>';}
+function kostenBreakdownLbl(){return tMap({nl:'Kosten',en:'Costs',es:'Gastos',fr:'Frais',de:'Kosten',ro:'Costuri',it:'Costi',pt:'Custos'});}
 function kostenExtraSum(e){return (e&&e.kostenExtra||[]).reduce(function(t,x){return t+(parseFloat(x.b)||0);},0);}
 function kostenMain(e){return Math.max(0,Math.round(((parseFloat(e.kosten)||0)-kostenExtraSum(e))*100)/100);}
 function kostenParts(e){var out=[],m=kostenMain(e);if(m>0)out.push({b:m,type:e.kostenType||''});(e.kostenExtra||[]).forEach(function(x){var b=parseFloat(x.b)||0;if(b>0)out.push({b:b,type:x.type||''});});return out;}
@@ -26473,7 +26474,7 @@ function _buildRapportInner(){
           const whoBit=who&&who!==e.categorie?(' &middot; '+who):'';
           const bits=[];
           if(parseFloat(e.km))bits.push(Math.round(parseFloat(e.km))+distUnit());
-          if(parseFloat(e.kosten))bits.push(currencySymbol()+parseFloat(e.kosten).toFixed(2).replace('.',',')+(e.kostenType?' ('+kostenTypeShort(e.kostenType)+')':''));
+          if(parseFloat(e.kosten)){var _kp=kostenParts(e);if(_kp.length>1)bits.push(_kp.map(function(x){return currencySymbol()+x.b.toFixed(2).replace('.',',')+(x.type?' ('+kostenTypeShort(x.type)+')':'');}).join(' + '));else bits.push(currencySymbol()+parseFloat(e.kosten).toFixed(2).replace('.',',')+(e.kostenType?' ('+kostenTypeShort(e.kostenType)+')':''));}
           return `<div onclick="rpJumpToDay('${e.datum||''}')" style="display:flex;justify-content:space-between;gap:8px;font-size:12px;padding:6px 4px 6px 17px;cursor:pointer;color:var(--text2)" title="${LANG==='en'?'Jump to this day':LANG==='es'?'Ir a este día':LANG==='fr'?'Aller à ce jour':LANG==='de'?'Zu diesem Tag springen':LANG==='it'?'Vai a questo giorno':LANG==='ro'?'Mergi la această zi':LANG==='pt'?'Ir para este dia':'Ga naar deze dag'}">`
             +`<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${dateStr}${whoBit}</span>`
             +`<span style="font-weight:600;flex-shrink:0;white-space:nowrap;color:var(--text)">${bits.join(' &middot; ')}</span>`
@@ -27096,7 +27097,7 @@ ${(function(){
         return`<div class="rp-act-row3 rp-sec-timeline-detail">
               <div class="rp-act-r3-date">${idx===0?dateShort:''}</div>
               <div class="rp-act-r3-cat"><div class="rp-act-group-bar" style="background:${color}"></div><span class="rp-act-r3-cat-txt">${catLabel}</span></div>
-              <div class="rp-act-r3-desc"><span class="rp-name-real">${name}</span><span class="rp-name-anon">${nameAnon}</span>${(e.opmerking&&!e.notitiePrive)?' <span class="rp-act-r3-note">— '+escapeHtml(e.opmerking)+'</span>':''}${((parseFloat(e.km)||0)>0&&(e.vanAdres||e.naarAdres))?'<div class="rp-act-r3-note">'+escapeHtml(e.vanAdres||'?')+' → '+((e.viaAdressen||[]).map(function(v){return escapeHtml(v)+' → ';}).join(''))+escapeHtml(e.naarAdres||'?')+'</div>':''}${((parseFloat(e.km)||0)>0&&e.reisOpmerking)?'<div class="rp-act-r3-note">'+escapeHtml(e.reisOpmerking)+'</div>':''}</div>
+              <div class="rp-act-r3-desc"><span class="rp-name-real">${name}</span><span class="rp-name-anon">${nameAnon}</span>${(e.opmerking&&!e.notitiePrive)?' <span class="rp-act-r3-note">— '+escapeHtml(e.opmerking)+'</span>':''}${((parseFloat(e.km)||0)>0&&(e.vanAdres||e.naarAdres))?'<div class="rp-act-r3-note">'+escapeHtml(e.vanAdres||'?')+' → '+((e.viaAdressen||[]).map(function(v){return escapeHtml(v)+' → ';}).join(''))+escapeHtml(e.naarAdres||'?')+'</div>':''}${((parseFloat(e.km)||0)>0&&e.reisOpmerking)?'<div class="rp-act-r3-note">'+escapeHtml(e.reisOpmerking)+'</div>':''}${(function(){var kp=kostenParts(e);return kp.length>1?'<div class="rp-act-r3-note">'+kostenBreakdownLbl()+': '+kp.map(function(x){return (x.type?escapeHtml(kostenTypeShort(x.type))+' ':'')+currencySymbol()+x.b.toFixed(2).replace('.',',');}).join(' · ')+'</div>':'';})()}</div>
               <div class="rp-act-r3-km">${kmKostenTxt}${receiptThumb}</div>
               <div class="rp-act-r3-hrs">${displayU}${t('hours_abbr')}</div>
               <div class="rp-act-r3-total"></div>
