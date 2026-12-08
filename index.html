@@ -1469,6 +1469,13 @@ html{background:var(--brand-dark,#264567)}body{background:var(--bg)}</style>
  window.addEventListener('orientationchange',function(){setTimeout(calib,400);});
 })();
 </script>
+<style id="gate-compact-style">
+.wiz-gate-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.wiz-gate-grid .btn,.wiz-gate-grid .sw-gatebtn{width:auto!important;margin:0!important;min-height:62px;display:flex!important;align-items:center;justify-content:center;gap:6px;padding:10px 8px;text-align:center;font-size:14px;line-height:1.25;border-radius:14px}
+.wiz-gate-grid .sw-gatebtn svg{width:18px;height:18px;flex:none}
+.wiz-gate-cancel-row{margin-top:10px}
+.wiz-gate-cancel-row .btn{background:none!important;border:none!important;box-shadow:none!important;color:var(--text3)!important;font-size:13px;font-weight:600;width:100%;padding:8px}
+</style>
 </head>
 <body>
 
@@ -1921,19 +1928,16 @@ function hideBootSplash(){
             <option value="mdy" data-i18n="date_format_mdy">Maand-Dag-Jaar (05-26-2026)</option>
           </select>
         </div>
-                <div id="settings-item-uimode" style="margin-top:16px;padding:14px;border:1.5px solid var(--brand);border-radius:12px;background:var(--brand-light)"><div id="uimode-title" style="display:none"></div><div id="setting-uimode-wrap"></div></div>
+                <div id="settings-item-uimode" style="margin-top:16px;padding:14px;border:1.5px solid var(--brand);border-radius:12px;background:var(--brand-light)"><div id="uimode-title" style="display:none"></div><div id="setting-uimode-wrap"></div></div><div style="margin-top:18px;padding-top:14px;border-top:1px solid var(--border)"><span class="form-label" style="display:block;font-size:13px;font-weight:700;color:var(--text);margin-bottom:6px" data-i18n="worktype_card">Soort werk</span>
+        <div class="toggle-sub" data-i18n="worktype_sub" style="margin-bottom:8px">Past aan wat je in de app ziet</div>
+        <div id="setting-workrole-wrap"></div>
+        </div><div id="settings-item-gpdisplay" style="margin-top:18px;padding-top:14px;border-top:1px solid var(--border)"><span id="gp-display-title" style="display:block;font-size:13px;font-weight:700;color:var(--text);margin-bottom:6px"></span>
+        <div id="setting-gpdisplay-wrap"></div>
+        </div>
         </div>
       </div>
 
-      <div class="settings-item">
-        <div class="settings-item-header" onclick="toggleSettingsItem(this)">
-          <span class="acc-title"><span class="acc-icon"><svg><use href="#ico-briefcase"/></svg></span><span data-i18n="worktype_card">Soort werk</span></span><span class="acc-chevron">⌄</span>
-        </div>
-        <div class="settings-item-body">
-        <div class="toggle-sub" data-i18n="worktype_sub" style="margin-bottom:8px">Past aan wat je in de app ziet</div>
-        <div id="setting-workrole-wrap"></div>
-        </div>
-      </div>
+      
 
 
       <div class="settings-item" id="settings-item-ai">
@@ -1965,14 +1969,7 @@ function hideBootSplash(){
         </div>
       </div>
 
-      <div class="settings-item" id="settings-item-gpdisplay">
-        <div class="settings-item-header" onclick="toggleSettingsItem(this)">
-          <span class="acc-title"><span class="acc-icon"><svg><use href="#ico-calendar"/></svg></span><span id="gp-display-title"></span></span><span class="acc-chevron">⌄</span>
-        </div>
-        <div class="settings-item-body">
-        <div id="setting-gpdisplay-wrap"></div>
-        </div>
-      </div>
+      
 
     </div>
 
@@ -2010,14 +2007,7 @@ function hideBootSplash(){
 
       
 
-      <div class="settings-item" id="settings-item-orgsplit">
-        <div class="settings-item-header" onclick="toggleSettingsItem(this)">
-          <span class="acc-title"><span class="acc-icon"><svg><use href="#ico-database"/></svg></span><span id="lbl-orgsplit-card">Field / Union</span></span><span class="acc-chevron">⌄</span>
-        </div>
-        <div class="settings-item-body">
-        <div id="setting-orgsplit-wrap"></div>
-        </div>
-      </div>
+      
 
       <div class="settings-item" id="settings-item-goals">
         <div class="settings-item-header" onclick="toggleSettingsItem(this)">
@@ -2080,7 +2070,9 @@ function hideBootSplash(){
         <select id="setting-distance-unit" onchange="saveSettings();updateKmRateLabel();if(typeof rerenderCurrentScreen==='function')rerenderCurrentScreen();">
           <option value="km">Kilometers (km)</option>
           <option value="mi">Miles (mi)</option>
-        </select>
+        </select><div id="settings-item-orgsplit" style="margin-top:18px;padding-top:14px;border-top:1px solid var(--border)"><span id="lbl-orgsplit-card" style="display:block;font-size:13px;font-weight:700;color:var(--text);margin-bottom:6px">Field / Union</span>
+        <div id="setting-orgsplit-wrap"></div>
+        </div>
         </div>
       </div>
 
@@ -19569,10 +19561,12 @@ function renderWizGate(){
   if(!(db.entries&&db.entries.length)){ startWizardFresh(); return; }
   c.innerHTML=`<div class="wiz-q">${t('wizard_gate_title')}</div>
     <div class="wiz-hint">${t('wizard_gate_hint')}</div>
-    <button class="btn primary full" onclick="wizPickRepeat()" style="margin-bottom:8px">${t('wizard_gate_repeat')}</button>
-    <button class="btn full" onclick="startWizardFresh()">${t('wizard_gate_new')}</button>
-    <button class="btn full" onclick="openVoiceEntry()" style="margin-top:8px">${tMap({nl:'Met stem invoeren',en:'Enter by voice',es:'Introducir por voz',fr:'Saisir à la voix',de:'Per Sprache eingeben',ro:'Introdu cu vocea',it:'Inserisci a voce',pt:'Inserir por voz'})}</button>
-    <div class="btn-row" style="margin-top:14px"><button class="btn" onclick="cancelWiz()">${t('wizard_cancel')}</button></div>`;
+    <div class="wiz-gate-grid">
+    <button class="btn primary" onclick="wizPickRepeat()">${t('wizard_gate_repeat')}</button>
+    <button class="btn" onclick="startWizardFresh()">${t('wizard_gate_new')}</button>
+    <button class="btn" onclick="openVoiceEntry()">${tMap({nl:'Met stem invoeren',en:'Enter by voice',es:'Introducir por voz',fr:'Saisir à la voix',de:'Per Sprache eingeben',ro:'Introdu cu vocea',it:'Inserisci a voce',pt:'Inserir por voz'})}</button>
+    </div>
+    <div class="btn-row wiz-gate-cancel-row"><button class="btn" onclick="cancelWiz()">${t('wizard_cancel')}</button></div>`;
 }
 // "Repeat" from the gate reuses the exact same repeat-list popup the
 // reminder flow already built (openReminderRepeatList → quick-repeat modal
@@ -45418,7 +45412,7 @@ function renderRooster(){
     h+='<span style="font-size:11px;font-weight:700;color:var(--text3);letter-spacing:.05em">'+escapeHtml(tp('rooster_settings_lbl')).toUpperCase()+'</span>';
     h+='<span style="flex:1;min-width:0;font-size:12px;color:var(--text2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+escapeHtml(sum)+'</span>';
     h+='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--text3)" stroke-width="2" style="transform:rotate(180deg)"><polyline points="6 9 12 15 18 9"/></svg></div>';
-    h+=_setP+_setPer+renderRoosterIntervalCard()+renderRoosterSubSections();
+    h+=renderRoosterSettingsCompact()+renderRoosterSubSections();
     h+='<button onclick="_rooSub=null;roosterToggleSettings()" class="btn primary full" style="margin-bottom:10px">'+tp('rooster_re_save')+'</button>';
     h+=_rooDivider();
   })();
@@ -46352,6 +46346,9 @@ function renderRoosterMain(){
   h+='<button onclick="cronoImportPick()" style="'+_mi+'">'+tp('crono_import')+'</button>';
   h+='<button onclick="roosterCheckOpen()" style="'+_mi+'">'+tp('crono_check_btn')+'</button>';
   h+='</div>';
+  var _nOpt=(_rooYear?1:0)+(roosterData.online?1:0)+(roosterData.historyEnabled!==false?1:0);
+  h+='<div onclick="var e=document.getElementById(\'rooster-opts\'),c=this.querySelector(\'svg\');var o=e.style.display===\'none\';e.style.display=o?\'block\':\'none\';c.style.transform=o?\'rotate(180deg)\':\'none\'" style="display:flex;align-items:center;gap:8px;padding:8px 2px;cursor:pointer;margin-bottom:4px"><span style="flex:1;font-size:12px;font-weight:700;color:var(--text2)">\u2699 '+_rv('Opties','Options','Opciones')+' <span style="font-weight:500;color:var(--text3)">('+_nOpt+'/3 \u2713)</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--text3)" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></div>';
+  h+='<div id="rooster-opts" style="display:none;padding:2px 2px 4px">';
   h+='<label style="display:flex;align-items:center;gap:6px;margin-bottom:8px;font-size:11px;color:var(--text2);cursor:pointer"><input type="checkbox" onchange="roosterSetYear(this.checked)"'+(_rooYear?' checked':'')+' style="width:14px;height:14px;flex-shrink:0"><span>'+tp('rooster_year_view')+'</span></label>';
   h+='<label style="display:flex;align-items:center;gap:6px;margin-bottom:8px;font-size:11px;color:var(--text2);cursor:pointer"><input type="checkbox" onchange="roosterSetOnline(this.checked)"'+(roosterData.online?' checked':'')+' style="width:14px;height:14px;flex-shrink:0"><span>'+tp('rooster_online_mode')+'</span></label>';
   // History-optie — zodra aangevinkt houdt Genereer rooster rekening met wie
@@ -46361,6 +46358,7 @@ function renderRoosterMain(){
   h+='<input type="checkbox" onchange="roosterSetHistoryEnabled(this.checked)"'+(roosterData.historyEnabled!==false?' checked':'')+' style="width:14px;height:14px;flex-shrink:0">';
   h+='<span>'+tp('rooster_history_checkbox')+'</span>';
   h+='</label>';
+  h+='</div>';
   // Explanation — so it's clear at a glance that names can be dragged AND
   // pinned in place, without needing to discover either by trial and error.
   h+='<div style="background:var(--surface2);border-radius:8px;padding:8px 10px;font-size:11px;color:var(--text2);line-height:1.5">';
@@ -47335,6 +47333,56 @@ function renderRoosterIntervalCard(){
   h+='</select></div>';
   return h;
 }
+function renderRoosterSettingsCompact(){
+  var _sel='width:100%;padding:8px;border-radius:8px;border:1.5px solid var(--border);background:var(--surface);font-size:13px;color:var(--text);box-sizing:border-box';
+  var _lb='font-size:11px;color:var(--text3);display:block;margin-bottom:3px;font-weight:600';
+  var purpose=roosterData.purpose||'prediking';
+  var opts=[['prediking','rooster_purpose_prediking'],['cultos','rooster_purpose_cultos'],['schoonmaak','rooster_purpose_schoonmaak'],['techniek','rooster_purpose_techniek'],['portier','rooster_purpose_portier'],['muziek','rooster_purpose_muziek'],['collecte','rooster_purpose_collecte'],['overig','rooster_purpose_overig']];
+  var iv=roosterData.interval||1;
+  var h='<div class="card" style="padding:12px 14px;margin-bottom:10px">';
+  h+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">';
+  h+='<div><label style="'+_lb+'">'+tp('rooster_purpose_label')+' <span onclick="var e=document.getElementById(\'rp-info\');e.style.display=e.style.display===\'none\'?\'block\':\'none\'" style="cursor:pointer;color:var(--brand)">\u24D8</span></label>';
+  h+='<select id="rp-purpose" onchange="roosterData.purpose=this.value;if(this.value===\'prediking\')roosterData.weekday=6;saveRooster();renderRooster()" style="'+_sel+'">';
+  opts.forEach(function(o){ h+='<option value="'+o[0]+'"'+(purpose===o[0]?' selected':'')+'>'+tp(o[1])+'</option>'; });
+  h+='</select></div>';
+  h+='<div><label style="'+_lb+'">'+tp('rooster_interval_lbl')+'</label>';
+  h+='<select id="rp-interval" onchange="roosterData.interval=parseInt(this.value,10);saveRooster();renderRooster()" style="'+_sel+'">';
+  [1,2,3].forEach(function(n){ h+='<option value="'+n+'"'+(iv===n?' selected':'')+'>'+tp('rooster_interval_'+n)+'</option>'; });
+  h+='</select></div></div>';
+  h+='<div id="rp-info" style="display:none;font-size:12px;color:var(--text3);margin-bottom:8px;line-height:1.5">'+tp('rooster_purpose_explain')+'</div>';
+  if(purpose==='overig'){
+    h+='<input type="text" id="rp-purpose-custom" value="'+(roosterData.purposeCustom||'').replace(/"/g,'&quot;')+'" placeholder="'+tp('rooster_purpose_custom_ph')+'" oninput="roosterData.purposeCustom=this.value" onchange="saveRooster();renderRooster()" style="'+_sel+';margin-bottom:8px">';
+  }
+  var wdKeys=['rooster_day_sun','rooster_day_mon','rooster_day_tue','rooster_day_wed','rooster_day_thu','rooster_day_fri','rooster_day_sat'];
+  var wdIdx=(roosterData.weekday!==undefined&&roosterData.weekday!==null)?roosterData.weekday:6;
+  if(purpose!=='prediking'){
+    h+='<label style="'+_lb+'">'+tp('rooster_weekday_label')+'</label>';
+    h+='<select id="rp-weekday" onchange="roosterData.weekday=parseInt(this.value,10);saveRooster();renderRooster()" style="'+_sel+';margin-bottom:8px">';
+    wdKeys.forEach(function(k,i){ h+='<option value="'+i+'"'+(wdIdx===i?' selected':'')+'>'+tp(k)+'</option>'; });
+    h+='</select>';
+  }
+  var fromLbl=roosterIsPreaching()?tp('rooster_from'):tp('rooster_from_generic_prefix')+tp(wdKeys[wdIdx]).toLowerCase()+')';
+  var toLbl=roosterIsPreaching()?tp('rooster_to'):tp('rooster_to_generic_prefix')+tp(wdKeys[wdIdx]).toLowerCase()+')';
+  h+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">';
+  h+='<div><label style="'+_lb+'">'+fromLbl+'</label><input type="date" id="rp-start" value="'+(roosterData.periode.start||'')+'" onchange="roosterData.periode.start=this.value;saveRooster();renderRooster()" style="'+_sel+'"></div>';
+  h+='<div><label style="'+_lb+'">'+toLbl+'</label><input type="date" id="rp-end" value="'+(roosterData.periode.end||'')+'" onchange="roosterData.periode.end=this.value;saveRooster();renderRooster()" style="'+_sel+'"></div>';
+  h+='</div>';
+  if(!roosterData.periode.start||!roosterData.periode.end){
+    h+='<div style="margin-top:8px;background:#fff8e7;border:1px solid #B2A675;border-radius:8px;padding:8px 10px;font-size:12px;color:#9B8C6A">'+tp('rooster_no_dates')+'</div>';
+  } else {
+    var sab=getRoosterSabbaths();
+    if(!sab.length){
+      h+='<div style="margin-top:8px;background:#ffeeee;border:1px solid #E74C3C;border-radius:8px;padding:8px 10px;font-size:12px;color:#E74C3C">'+tp('rooster_no_sabbaths')+'</div>';
+    } else {
+      var kk=roosterData.kerken||[];
+      var tot=sab.length*kk.reduce(function(x,k){return x+(k.frequentie||1);},0);
+      var cw=roosterIsPreaching()?tp('rooster_churches_count_lbl'):tp('rooster_tab_locaties').toLowerCase();
+      h+='<div style="margin-top:8px;font-size:12px;color:var(--text3)">'+sab.length+' '+tp('rooster_sabbaths_lbl')+' \u00B7 '+kk.length+' '+cw+' \u00B7 '+tot+' '+tp('rooster_slots_lbl')+'</div>';
+    }
+  }
+  h+='</div>';
+  return h;
+}
 function renderRoosterSubSections(){
   var h='';
   [{k:'kerken',l:roosterIsPreaching()?tp('rooster_tab_kerken'):tp('rooster_tab_locaties'),n:(roosterData.kerken||[]).length},{k:'sprekers',l:tp('rooster_tab_personen'),n:(roosterData.sprekers||[]).length}].forEach(function(t){
@@ -48057,8 +48105,9 @@ if(typeof _origGate==='function'){
       var b=document.createElement('button');b.id='sw-gatebtn';b.className='btn full sw-gatebtn';
       b.innerHTML=ICON+L({nl:'Stopwatch starten',en:'Start stopwatch',es:'Iniciar cronómetro',fr:'Lancer le chronomètre',de:'Stoppuhr starten',ro:'Pornește cronometrul',it:'Avvia cronometro',pt:'Iniciar cronômetro'});
       b.onclick=function(){cancelWiz();setTimeout(openSheet,30);};
+      var grid=c.querySelector('.wiz-gate-grid');
       var row=c.querySelector('.btn-row');
-      if(row)c.insertBefore(b,row);else c.appendChild(b);
+      if(grid)grid.appendChild(b);else if(row)c.insertBefore(b,row);else c.appendChild(b);
     }
     return r;
   };
