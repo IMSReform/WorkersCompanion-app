@@ -20679,7 +20679,10 @@ function wDecideType(){
   s=WIZ[wizStep];
   if(s==='travel'&&draft.noExpense)wizStep++;
   s=WIZ[wizStep];
-  if(s==='tijd'&&(!hoursOn()||draft.categorie==='Vervoer'||draft._swTo)){if(draft.categorie==='Vervoer')draft.uren=0;wizStep++;}
+  if(s==='tijd'&&(!hoursOn()||draft.categorie==='Vervoer'||draft._swTo)){if(draft.categorie==='Vervoer')draft.uren=0;wizStep++;
+    // the skipped hours step must not let the later steps slip through their own skip rules
+    s=WIZ[wizStep];if(s==='travelRelated'&&draft.categorie!=='Vervoer')wizStep++;
+    s=WIZ[wizStep];if(s==='travel'&&draft.noExpense)wizStep++;}
   renderWiz();
 }
 function wNext(){
@@ -20695,7 +20698,10 @@ function wNext(){
   if(s==='travel'&&draft.noExpense)wizStep++;                     // skip if category has no travel/expense
   s=WIZ[wizStep];
   // Reis/vervoer is itself a travel category: its time is entered in the travel step, so no "worked hours" question.
-  if(s==='tijd'&&(!hoursOn()||draft.categorie==='Vervoer'||draft._swTo)){if(draft.categorie==='Vervoer')draft.uren=0;wizStep++;}
+  if(s==='tijd'&&(!hoursOn()||draft.categorie==='Vervoer'||draft._swTo)){if(draft.categorie==='Vervoer')draft.uren=0;wizStep++;
+    // the skipped hours step must not let the later steps slip through their own skip rules
+    s=WIZ[wizStep];if(s==='travelRelated'&&draft.categorie!=='Vervoer')wizStep++;
+    s=WIZ[wizStep];if(s==='travel'&&draft.noExpense)wizStep++;}
   renderWiz();
 }
 function wBack(){
