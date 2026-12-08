@@ -13130,6 +13130,7 @@ function attemptSilentDriveReconnect(){
     }).then(function(){
       showMain();
       renderDriveStatus();
+      try{rerenderCurrentScreen();}catch(e){}
     }).catch(function(){});
     return;
   }
@@ -13720,7 +13721,7 @@ async function loadFromDrive(){setSyncStatus('info',LANG==='en'?'Loading from Dr
       // Same fix as syncToDrive for dismissedDupeGroups - union instead of
       // overwrite, so a "geen duplicaten - negeren" dismissal made on this
       // device (or another one) never gets silently undone by a Drive pull.
-      db.settings.dismissedDupeGroups=Array.from(new Set([].concat((data.settings&&data.settings.dismissedDupeGroups)||[],_ddg2||[])));}try{applyStoredTheme();applyStoredDarkMode();var _tsz=db.settings.textSize,_rl=document.documentElement.classList;_rl.remove('text-sm','text-lg','text-xl');if(_tsz==='sm'||_tsz==='lg'||_tsz==='xl')_rl.add('text-'+_tsz);}catch(e){}migrateCategoryLabels();migrateThemaOmschrijvingBug();migrateDuplicateEntryIds();migrateDuplicatePlannedIds();migrateDuplicateTodoIds();migrateDuplicatePrayerIds();migrateContactsWithoutId();migrateLidPersonType();saveLocal();try{if(typeof renderHomeCalendar==='function')renderHomeCalendar();if(typeof fcRefreshFull==='function'&&document.getElementById('full-cal-overlay'))fcRefreshFull();}catch(_rc){}await syncToDrive();setSyncStatus('ok',LANG==='en'?'Loaded from Drive':LANG==='es'?'Cargado de Drive':LANG==='fr'?'Chargé depuis Drive':LANG==='de'?'Von Drive geladen':LANG==='it'?'Caricato da Drive':LANG==='ro'?'Încărcat din Drive':LANG==='pt'?'Carregado do Drive':'Geladen vanuit Drive');}}else{
+      db.settings.dismissedDupeGroups=Array.from(new Set([].concat((data.settings&&data.settings.dismissedDupeGroups)||[],_ddg2||[])));}try{applyStoredTheme();applyStoredDarkMode();var _tsz=db.settings.textSize,_rl=document.documentElement.classList;_rl.remove('text-sm','text-lg','text-xl');if(_tsz==='sm'||_tsz==='lg'||_tsz==='xl')_rl.add('text-'+_tsz);}catch(e){}migrateCategoryLabels();migrateThemaOmschrijvingBug();migrateDuplicateEntryIds();migrateDuplicatePlannedIds();migrateDuplicateTodoIds();migrateDuplicatePrayerIds();migrateContactsWithoutId();migrateLidPersonType();saveLocal();try{if(typeof renderHomeCalendar==='function')renderHomeCalendar();if(typeof fcRefreshFull==='function'&&document.getElementById('full-cal-overlay'))fcRefreshFull();}catch(_rc){}try{rerenderCurrentScreen();}catch(_rr){}await syncToDrive();try{rerenderCurrentScreen();}catch(_rr2){}setSyncStatus('ok',LANG==='en'?'Loaded from Drive':LANG==='es'?'Cargado de Drive':LANG==='fr'?'Chargé depuis Drive':LANG==='de'?'Von Drive geladen':LANG==='it'?'Caricato da Drive':LANG==='ro'?'Încărcat din Drive':LANG==='pt'?'Carregado do Drive':'Geladen vanuit Drive');}}else{
   // No file at all in this account's appDataFolder - this is NOT the same as
   // "loaded and merged successfully". It happens on a genuinely fresh
   // account (fine, nothing to warn about) but ALSO happens silently if this
