@@ -36383,8 +36383,22 @@ function upgradeAttachmentPhotos(prefs){
 // confirmPdfExport() so the "Ook een PDF-versie exporteren" checkbox in the
 // president/leader export flow can trigger the exact same PDF, right after
 // the JSON export, without duplicating this logic.
+// Prints the report from a separate blank window, so the browser's own print header/footer shows "about:blank"
+// instead of the app's web address (the address would let anyone find the app). Falls back to printing in place.
+function printReportInNewWindow(pw,pv,title){
+  try{
+    var esc=function(x){return String(x).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');};
+    var attrs=Array.prototype.map.call(document.documentElement.attributes,function(a){return a.name+'="'+esc(a.value)+'"';}).join(' ');
+    var css=Array.prototype.map.call(document.querySelectorAll('style'),function(st){return st.textContent;}).join('\n');
+    pw.document.open();
+    pw.document.write('<!DOCTYPE html><html '+attrs+'><head><meta charset="utf-8"><title>'+esc(title)+'</title><style>'+css+'</style></head><body class="'+esc(document.body.className)+'"><div class="app"><div id="s-rapport" class="screen active"><div id="rapport-content">'+pv.outerHTML+'</div></div></div><scr'+'ipt>setTimeout(function(){window.print();},600);</scr'+'ipt></body></html>');
+    pw.document.close();
+    return true;
+  }catch(e){return false;}
+}
 function triggerPrintExport(prefs){
   var pv=document.getElementById('rp-print-version');
+  var _pw=null;try{_pw=window.open('','_blank');}catch(e){_pw=null;}
   if(pv){
     pv.classList.toggle('hide-cover',!prefs.cover);
     pv.classList.toggle('hide-catdist',!prefs.catdist);
@@ -36434,8 +36448,9 @@ function triggerPrintExport(prefs){
   window.addEventListener('pageshow',_restoreDocTitle);
   var _doPrint=function(){
     setTimeout(function(){
-      window.print();
-      setTimeout(_restoreDocTitle,60000);
+      var _done=false;
+      if(_pw&&!_pw.closed&&pv){_done=printReportInNewWindow(_pw,pv,document.title);if(_done)_restoreDocTitle();}
+      if(!_done){try{if(_pw&&!_pw.closed)_pw.close();}catch(e){}window.print();setTimeout(_restoreDocTitle,60000);}
     },150);
   };
   // Only wait on the (possibly slow) Drive fetch+recompress round-trip when
