@@ -27058,14 +27058,18 @@ ${(function(){
       // Date is its own leading column now (see .rp-act-r3-date), printed
       // only on the first row of the day so a busy day doesn't repeat the
       // same date five times down the column.
-      const rows=expandEntriesForReport(es).map((e,idx)=>{
+      // A pure trip (the entry itself has no worked hours) is split by expandEntriesForReport into the trip + a separate
+      // "Reistijd" line. In this overview that reads as a duplicate, so it is shown as ONE row (travel hours on the trip row).
+      const _expRows=expandEntriesForReport(es),_mergedRows=[];
+      _expRows.forEach(function(x){var pv=_mergedRows[_mergedRows.length-1];if(x._shadowOf&&pv&&pv.id===x._shadowOf&&!(parseFloat(pv.uren)>0)){_mergedRows[_mergedRows.length-1]=Object.assign({},pv,{uren:x.uren,_travelCat:x.categorie});}else _mergedRows.push(x);});
+      const rows=_mergedRows.map((e,idx)=>{
         const rawAard=entryEffectiveAard(e);
         var aard=rawAard;
         if(!AARDEN_COLORS[aard]){
           for(var _lng in AARD_TRANS){var _m=AARD_TRANS[_lng];for(var _d in _m){if(_m[_d]===rawAard){aard=_d;break;}}}
         }
         const color=AARDEN_COLORS[aard]||'#8E8E93';
-        const catLabel=getCatLabel(e.categorie);
+        const catLabel=getCatLabel(e.categorie)+(e._travelCat?'<br><span style="font-size:5.5pt;color:#999">'+getCatLabel(e._travelCat)+'</span>':'');
         const rawU=parseFloat(e.uren);
         const displayU=isNaN(rawU)||rawU<0||rawU>24?'&mdash;':(rawU%1===0?rawU.toString():rawU.toFixed(2).replace(/0+$/,'').replace(/\.$/,''));
         const rawKm=parseFloat(e.km);
