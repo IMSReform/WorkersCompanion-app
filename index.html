@@ -25569,7 +25569,7 @@ function expandEntriesForReport(entries){
     // of which field the hours are actually sitting in.
     if(reisU>0&&!(ownCat&&ownCat.isTravel)){
       out.push(Object.assign({},e,{reisUren:0}));
-      var travelCat=(ownCat&&ownCat.travelLabel)?ownCat.travelLabel:'Reizen - Overig';
+      var travelCat=e.travelLabel||((ownCat&&ownCat.travelLabel)?ownCat.travelLabel:'Reizen - Overig');
       out.push(Object.assign({},e,{
         id:e.id+'-reis',categorie:travelCat,aard:'Reistijd',uren:reisU,km:0,kosten:0,reisUren:0,
         omschrijving:(LANG==='en'?'Travel time: ':LANG==='es'?'Tiempo de viaje: ':LANG==='fr'?'Trajet : ':LANG==='de'?'Reisezeit: ':LANG==='it'?'Tempo di viaggio: ':LANG==='ro'?'Timp de călătorie: ':LANG==='pt'?'Tempo de viagem: ':'Reistijd: ')+((e.omschrijving||'').trim()||(e.categorie?getCatLabel(e.categorie):'')),
@@ -44203,6 +44203,7 @@ function openEditEntryModal(entryId,skipSummary){
     +_chip('repeat',t('repeat_lbl'),!isNew||isFutureDateTime(e.datum,e.tijd))
     +(isNew?_chip('md',eeNewMdLbl(),true)+_chip('rem',t('wizard_followup_lbl'),true):'')+'</div>';
   if(isNew)h+=eeNewExtraHtml(e);
+  else h+=eeTravelRelHtml(e,eeNewTravelRelQ());
   // The trip card (km, addresses, costs) comes last, just above the buttons.
   h+=kmTripCardHtml('ee',e,_eeCosts);
   h+='<div style="display:flex;gap:8px;flex-wrap:wrap">';
@@ -44254,6 +44255,12 @@ function eeNewTravelRelOpts(){return [
       {v:'Reizen - Divisie/GC',l:tMap({nl:'Divisie/GC',en:'Division/GC',es:'División/GC',fr:'Division/CG',de:'Division/GK',ro:'Divizie/CG',it:'Divisione/GC',pt:'Divisão/GC'})},
       {v:'Reizen - Overig',l:tMap({nl:'Anders',en:'Other',es:'Otro',fr:'Autre',de:'Sonstiges',ro:'Altele',it:'Altro',pt:'Outro'})},
     ];}
+function eeNewTravelRelQ(){return tMap({nl:'Gerelateerd aan',en:'Related to',es:'Relacionado con',fr:'Lié à',de:'Bezogen auf',ro:'Legat de',it:'Collegato a',pt:'Relacionado a'});}
+function eeTravelRelHtml(e,trQ){
+  var cat=getCATEGORIES().find(function(c){return c.label===e.categorie;});
+  var cur=e.travelLabel||(cat&&cat.travelLabel)||'Reizen - Overig';
+  return '<div id="ee-new-travelrel" style="display:'+(e.categorie==='Vervoer'?'block':'none')+';margin-bottom:12px"><span class="form-label">'+trQ+'</span><select id="ee-travel-related" onchange="this.dataset.touched=\'1\'" style="width:100%">'+eeNewTravelRelOpts().map(function(o){return '<option value="'+o.v+'"'+(o.v===cur?' selected':'')+'>'+o.l+'</option>';}).join('')+'</select></div>';
+}
 function eeNewExtraHtml(e){
   var future=isFutureDateTime(e.datum,e.tijd);
   var h='';
@@ -44263,7 +44270,7 @@ function eeNewExtraHtml(e){
     +'<div><span class="form-label">'+t('wizard_followup_time_lbl')+'</span>'+renderTimePicker('ee-reminder-time','')+'</div></div>'
     +'<div style="font-size:11px;color:var(--text3);margin-top:3px">'+t('wizard_followup_date_hint')+'</div></div>';
   var trQ=tMap({nl:'Gerelateerd aan',en:'Related to',es:'Relacionado con',fr:'Lié à',de:'Bezogen auf',ro:'Legat de',it:'Collegato a',pt:'Relacionado a'});
-  h+='<div id="ee-new-travelrel" style="display:none;margin-bottom:12px"><span class="form-label">'+trQ+'</span><select id="ee-travel-related" style="width:100%">'+eeNewTravelRelOpts().map(function(o){return '<option value="'+o.v+'"'+(o.v==='Reizen - Overig'?' selected':'')+'>'+o.l+'</option>';}).join('')+'</select></div>';
+  h+=eeTravelRelHtml(e,trQ);
   var calLbl=tMap({nl:'Ook toevoegen aan agenda-app (Apple/Google/Windows) met herinnering 30 min. van tevoren',en:'Also add to Calendar app (Apple/Google/Windows) with a 30-min reminder',es:'También añadir a la app de calendario (Apple/Google/Windows) con recordatorio 30 min. antes',fr:'Ajouter aussi à l\'app calendrier (Apple/Google/Windows) avec rappel 30 min. avant',de:'Auch zur Kalender-App hinzufügen (Apple/Google/Windows) mit Erinnerung 30 Min. vorher',ro:'Adaugă și în aplicația de calendar (Apple/Google/Windows) cu memento cu 30 min. înainte',it:'Aggiungi anche all\'app calendario (Apple/Google/Windows) con promemoria 30 min. prima',pt:'Também adicionar à app de calendário (Apple/Google/Windows) com lembrete 30 min. antes'});
   h+='<div id="ee-new-cal" style="display:'+(future?'block':'none')+';margin-bottom:12px"><label style="display:flex;align-items:flex-start;gap:8px;font-size:13px;color:var(--text2);cursor:pointer;line-height:1.4"><input type="checkbox" id="ee-add-to-cal" '+(getCalExportPref()?'checked':'')+' style="width:16px;height:16px;flex-shrink:0;margin-top:1px">'+calLbl+'</label></div>';
   return h;
@@ -44303,6 +44310,9 @@ function eeNewOnCat(){
   if(!ca||!trw)return; // only in the new-activity form
   var cat=ca.value;
   trw.style.display=cat==='Vervoer'?'block':'none';
+  var trSel=g('ee-travel-related');
+  if(trSel&&!trSel.dataset.touched){var cO=getCATEGORIES().find(function(c){return c.label===cat;});if(cO&&cO.travelLabel&&Array.prototype.some.call(trSel.options,function(x){return x.value===cO.travelLabel;}))trSel.value=cO.travelLabel;}
+  if(!g('ee-new-cal'))return; // the rest (autofill, lesson hint) is only for the new-activity form
   var cu=g('ee-cursist'),cid=(cu&&cu.value&&cu.value!=='__new__')?cu.value:null;
   var sug=null;try{sug=getAutofillSuggestion(cat,cid);}catch(e){}
   var u=g('ee-uren'),r=g('ee-reisuren'),hint=g('ee-autofill-hint'),did=false;
@@ -44402,6 +44412,7 @@ function eeReadFormInto(e){
   if(kosten)eeKxApply(e,parseFloat(kosten.value)||0);
   var _ktEl=document.getElementById('ee-kostentype');if(_ktEl)e.kostenType=_ktEl.value||(KOSTEN_PICK.indexOf(e.kostenType)<0?(e.kostenType||''):'');
   if(cat)e.categorie=cat.value;
+  (function(){var tw=document.getElementById('ee-new-travelrel'),ts=document.getElementById('ee-travel-related');if(tw&&ts&&tw.style.display!=='none'&&e.categorie==='Vervoer')e.travelLabel=ts.value||'Reizen - Overig';})();
   if(cursist&&cursist.value==='__new__'){
     var newCu=resolveEeNewCursist();
     if(newCu){e.cursistId=newCu.id;e.cursistNaam=newCu.naam;}
@@ -44598,6 +44609,7 @@ function saveEditEntry(entryId){
   if(kosten)eeKxApply(e,parseFloat(kosten.value)||0);
   var _ktEl=document.getElementById('ee-kostentype');if(_ktEl)e.kostenType=_ktEl.value||(KOSTEN_PICK.indexOf(e.kostenType)<0?(e.kostenType||''):'');
   if(cat)e.categorie=cat.value;
+  (function(){var tw=document.getElementById('ee-new-travelrel'),ts=document.getElementById('ee-travel-related');if(tw&&ts&&tw.style.display!=='none'&&e.categorie==='Vervoer')e.travelLabel=ts.value||'Reizen - Overig';})();
   if(cursist&&cursist.value==='__new__'){
     var newCu=resolveEeNewCursist();
     if(newCu){e.cursistId=newCu.id;e.cursistNaam=newCu.naam;}
