@@ -1128,11 +1128,13 @@ input[type="radio"]:checked::after{content:'';position:absolute;inset:3px;border
   /* PDF colour accents (theme colours): summary + km/expense cards in the light theme colour with a thick
      left line, section titles as white-on-theme bands, Saturdays tinted in the daily overview. */
   #rp-print-version .rp-tiles,#rp-print-version .rp-km-section{background:var(--brand-light)!important;border:.5pt solid var(--brand-light)!important;border-left:3.5pt solid var(--brand)!important;border-radius:2pt;padding:5pt 8pt;margin-bottom:8pt}
+  /* the global print rule paints every element white - clear it inside the coloured blocks */
+  #rp-print-version .rp-tiles *,#rp-print-version .rp-km-section *,#rp-print-version .rp-sat *,#rp-print-version .rp-sh *,#rp-print-version .rp-timeline-sh *{background:transparent!important}
   #rp-print-version .rp-tile{background:transparent!important;border-bottom:.5pt solid rgba(0,0,0,.08)!important}
   #rp-print-version .rp-tile:last-child{border-bottom:none!important}
   #rp-print-version .rp-sh,#rp-print-version .rp-timeline-sh{background:var(--brand)!important;color:#fff!important;border:none!important;border-radius:2pt;padding:3.5pt 7pt!important}
   #rp-print-version .rp-sh *,#rp-print-version .rp-timeline-sh *{color:#fff!important}
-  #rp-print-version .rp-km-headline{background:var(--brand)!important;margin:-5pt -8pt 5pt -8pt;padding:3.5pt 8pt;align-items:center}
+  #rp-print-version .rp-km-section .rp-km-headline{background:var(--brand)!important;margin:-5pt -8pt 5pt -8pt;padding:3.5pt 8pt;align-items:center}
   #rp-print-version .rp-km-headline,#rp-print-version .rp-km-headline *{color:#fff!important}
   #rp-print-version .rp-km-headline .rp-sh{background:transparent!important;padding:0!important;border-radius:0}
   #rp-print-version .rp-day-block.rp-sat{background:var(--brand-light)!important;border-left:2.5pt solid var(--brand)!important;padding-left:3pt}
