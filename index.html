@@ -44118,8 +44118,9 @@ function openEditEntryModal(entryId,skipSummary){
   if(eeCheckList)h+='<input type="text" id="ee-multi-search" placeholder="'+tMap({nl:'Zoeken...',en:'Search...',es:'Buscar...',fr:'Rechercher...',de:'Suchen...',ro:'Caută...',it:'Cerca...',pt:'Pesquisar...'})+'" oninput="filterContactChecklist(\'ee-multi-search\',\'ee-multi-list\')" style="margin-bottom:6px">';
   h+='<div id="ee-multi-list" style="max-height:180px;overflow-y:auto">'+(eeCheckList||'<div style="font-size:12px;color:var(--text3)">'+t('wizard_no_contact')+'</div>')+'</div>';
   h+='</div></div>';
-  h+='<span class="form-label">'+t('wizard_cat')+'</span>';
-  h+='<select id="ee-cat" style="width:100%;margin-bottom:8px" onchange="toggleEeMultiVisibility()">'+catOpts+'</select>';
+  // Category and (for trips) "Gerelateerd aan" sit side by side.
+  h+='<div style="display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap"><div style="flex:1 1 220px;min-width:0"><span class="form-label">'+t('wizard_cat')+'</span>';
+  h+='<select id="ee-cat" style="width:100%;margin-bottom:8px" onchange="toggleEeMultiVisibility()">'+catOpts+'</select></div>'+eeTravelRelHtml(e,eeNewTravelRelQ())+'</div>';
   // Only shown for church-related categories (Gabriel: "What does church
   // have to do in that pop up? I think you could remove it from there..")
   // - mirrors the main wizard's draft.needsGemeente rule via
@@ -44203,7 +44204,6 @@ function openEditEntryModal(entryId,skipSummary){
     +_chip('repeat',t('repeat_lbl'),!isNew||isFutureDateTime(e.datum,e.tijd))
     +(isNew?_chip('md',eeNewMdLbl(),true)+_chip('rem',t('wizard_followup_lbl'),true):'')+'</div>';
   if(isNew)h+=eeNewExtraHtml(e);
-  else h+=eeTravelRelHtml(e,eeNewTravelRelQ());
   // The trip card (km, addresses, costs) comes last, just above the buttons.
   h+=kmTripCardHtml('ee',e,_eeCosts);
   h+='<div style="display:flex;gap:8px;flex-wrap:wrap">';
@@ -44259,7 +44259,7 @@ function eeNewTravelRelQ(){return tMap({nl:'Gerelateerd aan',en:'Related to',es:
 function eeTravelRelHtml(e,trQ){
   var cat=getCATEGORIES().find(function(c){return c.label===e.categorie;});
   var cur=e.travelLabel||(cat&&cat.travelLabel)||'Reizen - Overig';
-  return '<div id="ee-new-travelrel" style="display:'+(e.categorie==='Vervoer'?'block':'none')+';margin-bottom:12px"><span class="form-label">'+trQ+'</span><select id="ee-travel-related" onchange="this.dataset.touched=\'1\'" style="width:100%">'+eeNewTravelRelOpts().map(function(o){return '<option value="'+o.v+'"'+(o.v===cur?' selected':'')+'>'+o.l+'</option>';}).join('')+'</select></div>';
+  return '<div id="ee-new-travelrel" style="display:'+(e.categorie==='Vervoer'?'block':'none')+';flex:1 1 220px;min-width:0"><span class="form-label">'+trQ+'</span><select id="ee-travel-related" onchange="this.dataset.touched=\'1\'" style="width:100%;margin-bottom:8px">'+eeNewTravelRelOpts().map(function(o){return '<option value="'+o.v+'"'+(o.v===cur?' selected':'')+'>'+o.l+'</option>';}).join('')+'</select></div>';
 }
 function eeNewExtraHtml(e){
   var future=isFutureDateTime(e.datum,e.tijd);
@@ -44270,7 +44270,6 @@ function eeNewExtraHtml(e){
     +'<div><span class="form-label">'+t('wizard_followup_time_lbl')+'</span>'+renderTimePicker('ee-reminder-time','')+'</div></div>'
     +'<div style="font-size:11px;color:var(--text3);margin-top:3px">'+t('wizard_followup_date_hint')+'</div></div>';
   var trQ=tMap({nl:'Gerelateerd aan',en:'Related to',es:'Relacionado con',fr:'Lié à',de:'Bezogen auf',ro:'Legat de',it:'Collegato a',pt:'Relacionado a'});
-  h+=eeTravelRelHtml(e,trQ);
   var calLbl=tMap({nl:'Ook toevoegen aan agenda-app (Apple/Google/Windows) met herinnering 30 min. van tevoren',en:'Also add to Calendar app (Apple/Google/Windows) with a 30-min reminder',es:'También añadir a la app de calendario (Apple/Google/Windows) con recordatorio 30 min. antes',fr:'Ajouter aussi à l\'app calendrier (Apple/Google/Windows) avec rappel 30 min. avant',de:'Auch zur Kalender-App hinzufügen (Apple/Google/Windows) mit Erinnerung 30 Min. vorher',ro:'Adaugă și în aplicația de calendar (Apple/Google/Windows) cu memento cu 30 min. înainte',it:'Aggiungi anche all\'app calendario (Apple/Google/Windows) con promemoria 30 min. prima',pt:'Também adicionar à app de calendário (Apple/Google/Windows) com lembrete 30 min. antes'});
   h+='<div id="ee-new-cal" style="display:'+(future?'block':'none')+';margin-bottom:12px"><label style="display:flex;align-items:flex-start;gap:8px;font-size:13px;color:var(--text2);cursor:pointer;line-height:1.4"><input type="checkbox" id="ee-add-to-cal" '+(getCalExportPref()?'checked':'')+' style="width:16px;height:16px;flex-shrink:0;margin-top:1px">'+calLbl+'</label></div>';
   return h;
