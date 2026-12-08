@@ -1080,7 +1080,7 @@ input[type="radio"]:checked::after{content:'';position:absolute;inset:3px;border
      row instead of the old free-floating "Totaal: Xu" line indented under
      the description, which sat in a visually arbitrary spot unrelated to
      any column above it. */
-  .rp-act-row3{display:grid;grid-template-columns:26pt 55pt 1fr 20pt 24pt 30pt;align-items:baseline;gap:5pt;padding:.75pt 0;border:none!important;line-height:1.25}
+  .rp-act-row3{display:grid;grid-template-columns:26pt 55pt 1fr 20pt 24pt 42pt;align-items:baseline;gap:5pt;padding:.75pt 0;border:none!important;line-height:1.25}
   .rp-act-r3-date{font-size:6.5pt;color:#999!important;white-space:nowrap;overflow:hidden}
   .rp-leave-row .rp-act-r3-date{white-space:normal;line-height:1.2}
   .rp-act-r3-cat{display:flex;align-items:baseline;gap:3pt;font-size:6.5pt;color:#777!important;min-width:0}
@@ -1143,7 +1143,7 @@ input[type="radio"]:checked::after{content:'';position:absolute;inset:3px;border
   #rp-print-version .rp-km-headline .rp-sh{background:transparent!important;padding:0!important;border-radius:0}
   #rp-print-version .rp-bs-name.rp-bs-band{background:var(--brand)!important;color:#fff!important;border-radius:2pt;padding:2pt 6pt;margin-bottom:2pt}
   #rp-print-version .rp-bs-name.rp-bs-band *{background:transparent!important;color:#fff!important}
-  #rp-print-version .rp-day-block.rp-sat{background:var(--brand-light)!important;border-left:1pt solid var(--brand)!important;padding-left:3pt}
+  #rp-print-version .rp-day-block.rp-sat{background:var(--brand-light)!important;border-left:1pt solid var(--brand)!important;margin-left:-5pt;margin-right:-4pt;padding-left:4pt;padding-right:4pt}
 }
 
 
@@ -13098,7 +13098,7 @@ function loadGIS(){return new Promise(r=>{if(!GAPI_CLIENT_ID){r();return;}const 
   callback:async(resp)=>{if(_driveManualOut&&_silentDriveAttempt){_silentDriveAttempt=false;return;}if(resp.error){var wasSilent=_silentDriveAttempt;_silentDriveAttempt=false;if(wasSilent)return;setSyncStatus('err','Aanmelden mislukt');renderDriveStatus();return;}_silentDriveAttempt=false;accessToken=resp.access_token;gapi.client.setToken({access_token:accessToken});useGoogleDrive=true;try{localStorage.setItem(DRIVE_AUTORECONNECT_KEY,'1');}catch(e){}cacheDriveToken(resp.access_token,resp.expires_in);await loadFromDrive();showMain();renderDriveStatus();}});gisLoaded=true;r();};document.head.appendChild(s);});}
 function signIn(){_driveManualOut=false;if(!GAPI_CLIENT_ID){useLocal();return;}_silentDriveAttempt=false;Promise.all([loadGAPI(),loadGIS()]).then(()=>tokenClient.requestAccessToken({prompt:'consent'}));}
 var _driveManualOut=false; // set by signOut so a pending silent reconnect / in-flight token callback can't silently log back in
-function signOut(){_driveManualOut=true;var _oldTok=accessToken;accessToken=null;useGoogleDrive=false;try{if(_oldTok&&window.google&&google.accounts&&google.accounts.oauth2)google.accounts.oauth2.revoke(_oldTok,()=>{});}catch(e){}try{if(window.gapi&&gapi.client)gapi.client.setToken(null);}catch(e){}try{localStorage.removeItem(DRIVE_AUTORECONNECT_KEY);}catch(e){}clearCachedDriveToken();setSyncStatus('warn',LANG==='en'?'Signed out.':LANG==='es'?'Sesión cerrada.':LANG==='fr'?'Déconnecté.':LANG==='de'?'Abgemeldet.':LANG==='it'?'Disconnesso.':'Afgemeld.');document.getElementById('btn-signout').style.display='none';renderDriveStatus();}
+function signOut(){_driveManualOut=true;var _oldTok=accessToken;accessToken=null;useGoogleDrive=false;try{if(_oldTok&&window.google&&google.accounts&&google.accounts.oauth2)google.accounts.oauth2.revoke(_oldTok,()=>{});}catch(e){}try{if(window.gapi&&gapi.client)gapi.client.setToken(null);}catch(e){}try{localStorage.removeItem(DRIVE_AUTORECONNECT_KEY);}catch(e){}clearCachedDriveToken();setSyncStatus('warn',LANG==='en'?'Signed out.':LANG==='es'?'Sesión cerrada.':LANG==='fr'?'Déconnecté.':LANG==='de'?'Abgemeldet.':LANG==='it'?'Disconnesso.':LANG==='ro'?'Deconectat.':LANG==='pt'?'Sessão terminada.':'Afgemeld.');document.getElementById('btn-signout').style.display='none';renderDriveStatus();}
 // Runs once on every app open. accessToken/useGoogleDrive reset to
 // disconnected on every page load (see comment above syncNow), so without
 // this the app would silently sit on stale local data until the user
@@ -13562,7 +13562,7 @@ function isDriveAuthError(e){
 var KEEP_LOCAL_SETTING_KEYS=['hoursOff','showGemeentePlanning','showGpAbsences','orgStructureMode','fieldLabel','unionLabel','orgBothCountBoth','receiptQuality','calExportOn','uiMode','uiFeatures','uiModeChosen','uiModeAsked'];
 function _snapKeepLocal(){var o={};KEEP_LOCAL_SETTING_KEYS.forEach(function(k){if(db.settings&&db.settings[k]!==undefined)o[k]=db.settings[k];});return o;}
 function _restoreKeepLocal(o){Object.keys(o||{}).forEach(function(k){db.settings[k]=o[k];});}
-async function syncToDrive(forceOverwrite){if(!useGoogleDrive||!accessToken){saveLocal();pulseSsSaveStatus('ok',(LANG==='en'?'Saved locally · ':LANG==='es'?'Guardado localmente · ':LANG==='fr'?'Enregistré localement · ':LANG==='de'?'Lokal gespeichert · ':LANG==='it'?'Salvato in locale · ':'Lokaal opgeslagen · ')+new Date().toLocaleTimeString(getLocale(),{hour:'2-digit',minute:'2-digit'}));return;}setSyncStatus('info',LANG==='en'?'Saving…':LANG==='es'?'Guardando…':LANG==='fr'?'Sauvegarde…':LANG==='de'?'Speichern…':LANG==='it'?'Salvataggio…':'Opslaan…',true);try{await pullEncMetaFromDrive();if(!driveFileId){const l=await gapi.client.drive.files.list({spaces:'appDataFolder',q:`name='${DRIVE_FILE_NAME}'`,fields:'files(id)'});const f=l.result.files;if(f&&f.length)driveFileId=f[0].id;}if(driveFileId&&!forceOverwrite){var _pullOk=false;try{const rres=await fetch(`https://www.googleapis.com/drive/v3/files/${driveFileId}?alt=media`,{headers:{'Authorization':'Bearer '+accessToken}});if(rres.ok){const rdata=await deserializeDb(await rres.text());_pullOk=true;if(rdata&&rdata.entries){db.tombstones=mergeTombstones(db.tombstones,rdata.tombstones||[]);var _tE=tombIdsFor('entries',db.tombstones),_tP=tombIdsFor('planned',db.tombstones),_tT=tombIdsFor('todos',db.tombstones),_tPr=tombIdsFor('prayers',db.tombstones),_tPj=tombIdsFor('projects',db.tombstones),_tCs=tombIdsFor('customStudies',db.tombstones),_tCu=tombIdsFor('cursisten',db.tombstones),_tGp=tombIdsFor('gemeentePlanning',db.tombstones),_tCc=tombIdsFor('customCategories',db.tombstones);db.entries=mergeArraysById(db.entries,rdata.entries,_tE);db.cursisten=mergeArraysById(db.cursisten,rdata.cursisten||[],_tCu);db.churches=mergeArraysByValue(db.churches,rdata.churches||[]);db.planned=mergeArraysById(db.planned,rdata.planned||[],_tP);db.vacationDays=mergeArraysByValue(db.vacationDays,rdata.vacationDays||[]);db.todos=mergeArraysById(db.todos,rdata.todos||[],_tT);db.prayers=mergeArraysById(db.prayers,rdata.prayers||[],_tPr);db.projects=mergeArraysById(db.projects||[],rdata.projects||[],_tPj);db.customStudies=mergeArraysById(db.customStudies,rdata.customStudies||[],_tCs);db.approvals=mergeArraysById(db.approvals,rdata.approvals||[]);db.gemeentePlanning=mergeArraysById(db.gemeentePlanning||[],rdata.gemeentePlanning||[],_tGp);
+async function syncToDrive(forceOverwrite){if(!useGoogleDrive||!accessToken){saveLocal();pulseSsSaveStatus('ok',(LANG==='en'?'Saved locally · ':LANG==='es'?'Guardado localmente · ':LANG==='fr'?'Enregistré localement · ':LANG==='de'?'Lokal gespeichert · ':LANG==='it'?'Salvato in locale · ':LANG==='ro'?'Salvat local · ':LANG==='pt'?'Guardado localmente · ':'Lokaal opgeslagen · ')+new Date().toLocaleTimeString(getLocale(),{hour:'2-digit',minute:'2-digit'}));return;}setSyncStatus('info',LANG==='en'?'Saving…':LANG==='es'?'Guardando…':LANG==='fr'?'Sauvegarde…':LANG==='de'?'Speichern…':LANG==='it'?'Salvataggio…':LANG==='ro'?'Se salvează…':LANG==='pt'?'A guardar…':'Opslaan…',true);try{await pullEncMetaFromDrive();if(!driveFileId){const l=await gapi.client.drive.files.list({spaces:'appDataFolder',q:`name='${DRIVE_FILE_NAME}'`,fields:'files(id)'});const f=l.result.files;if(f&&f.length)driveFileId=f[0].id;}if(driveFileId&&!forceOverwrite){var _pullOk=false;try{const rres=await fetch(`https://www.googleapis.com/drive/v3/files/${driveFileId}?alt=media`,{headers:{'Authorization':'Bearer '+accessToken}});if(rres.ok){const rdata=await deserializeDb(await rres.text());_pullOk=true;if(rdata&&rdata.entries){db.tombstones=mergeTombstones(db.tombstones,rdata.tombstones||[]);var _tE=tombIdsFor('entries',db.tombstones),_tP=tombIdsFor('planned',db.tombstones),_tT=tombIdsFor('todos',db.tombstones),_tPr=tombIdsFor('prayers',db.tombstones),_tPj=tombIdsFor('projects',db.tombstones),_tCs=tombIdsFor('customStudies',db.tombstones),_tCu=tombIdsFor('cursisten',db.tombstones),_tGp=tombIdsFor('gemeentePlanning',db.tombstones),_tCc=tombIdsFor('customCategories',db.tombstones);db.entries=mergeArraysById(db.entries,rdata.entries,_tE);db.cursisten=mergeArraysById(db.cursisten,rdata.cursisten||[],_tCu);db.churches=mergeArraysByValue(db.churches,rdata.churches||[]);db.planned=mergeArraysById(db.planned,rdata.planned||[],_tP);db.vacationDays=mergeArraysByValue(db.vacationDays,rdata.vacationDays||[]);db.todos=mergeArraysById(db.todos,rdata.todos||[],_tT);db.prayers=mergeArraysById(db.prayers,rdata.prayers||[],_tPr);db.projects=mergeArraysById(db.projects||[],rdata.projects||[],_tPj);db.customStudies=mergeArraysById(db.customStudies,rdata.customStudies||[],_tCs);db.approvals=mergeArraysById(db.approvals,rdata.approvals||[]);db.gemeentePlanning=mergeArraysById(db.gemeentePlanning||[],rdata.gemeentePlanning||[],_tGp);
       // #1262 Gabriel: "the AI commentary for the daily verse doesn't get
       // synchronized? that would be nice" - was DOM-only before (see
       // generateDailyVerseAi), never touched db at all. No tombstones needed
@@ -13676,8 +13676,8 @@ async function syncToDrive(forceOverwrite){if(!useGoogleDrive||!accessToken){sav
   // saved locally, shown as an error, and retried on the next sync cycle
   // once the pull can actually succeed.
   if(!forceOverwrite&&!_pullOk)throw new Error('Drive pull failed before upload - aborting to avoid overwriting remote changes');
-  }const body=await serializeDb(db);if(driveFileId){await driveUploadBody(driveFileId,body);}else{const m=await gapi.client.drive.files.create({resource:{name:DRIVE_FILE_NAME,parents:['appDataFolder']},fields:'id'});driveFileId=m.result.id;await driveUploadBody(driveFileId,body);}lastSyncTime=new Date();setSyncStatus('ok',(LANG==='en'?'Saved to Drive · ':LANG==='es'?'Guardado en Drive · ':LANG==='fr'?'Enregistré dans Drive · ':LANG==='de'?'In Drive gespeichert · ':LANG==='it'?'Salvato su Drive · ':'Opgeslagen in Drive · ')+lastSyncTime.toLocaleTimeString(getLocale(),{hour:'2-digit',minute:'2-digit'}));maybeCreateDailySnapshot();}catch(e){if(isDriveAuthError(e)){accessToken=null;}saveLocal();setSyncStatus('err',LANG==='en'?'Drive error — saved locally':LANG==='es'?'Error Drive — guardado local':LANG==='fr'?'Erreur Drive — sauvegarde locale':LANG==='de'?'Drive-Fehler — lokal gespeichert':LANG==='it'?'Errore di Drive — salvato in locale':'Drive fout — lokaal opgeslagen');}}
-async function loadFromDrive(){setSyncStatus('info',LANG==='en'?'Loading from Drive…':LANG==='es'?'Cargando de Drive…':LANG==='fr'?'Chargement Drive…':LANG==='de'?'Laden von Drive…':LANG==='it'?'Caricamento da Drive…':'Laden van Drive…',true);try{await pullEncMetaFromDrive();const l=await gapi.client.drive.files.list({spaces:'appDataFolder',q:`name='${DRIVE_FILE_NAME}'`,fields:'files(id)'});const f=l.result.files;if(f&&f.length){driveFileId=f[0].id;const res=await fetch(`https://www.googleapis.com/drive/v3/files/${driveFileId}?alt=media`,{headers:{'Authorization':'Bearer '+accessToken}});if(!res.ok){var _e=new Error('Drive load failed: '+res.status);_e.driveStatus=res.status;throw _e;}const data=await deserializeDb(await res.text());if(data.entries){db.tombstones=mergeTombstones(db.tombstones,data.tombstones||[]);var _tE2=tombIdsFor('entries',db.tombstones),_tP2=tombIdsFor('planned',db.tombstones),_tT2=tombIdsFor('todos',db.tombstones),_tPr2=tombIdsFor('prayers',db.tombstones),_tPj2=tombIdsFor('projects',db.tombstones),_tCs2=tombIdsFor('customStudies',db.tombstones),_tCu2=tombIdsFor('cursisten',db.tombstones),_tGp2=tombIdsFor('gemeentePlanning',db.tombstones),_tCc2=tombIdsFor('customCategories',db.tombstones);db.entries=mergeArraysById(db.entries,data.entries,_tE2);db.cursisten=mergeArraysById(db.cursisten,data.cursisten||[],_tCu2);db.churches=mergeArraysByValue(db.churches,data.churches||[]);db.planned=mergeArraysById(db.planned,data.planned||[],_tP2);db.vacationDays=mergeArraysByValue(db.vacationDays,data.vacationDays||[]);db.todos=mergeArraysById(db.todos,data.todos||[],_tT2);db.prayers=mergeArraysById(db.prayers,data.prayers||[],_tPr2);db.projects=mergeArraysById(db.projects||[],data.projects||[],_tPj2);db.customStudies=mergeArraysById(db.customStudies,data.customStudies||[],_tCs2);db.approvals=mergeArraysById(db.approvals,data.approvals||[]);db.gemeentePlanning=mergeArraysById(db.gemeentePlanning||[],data.gemeentePlanning||[],_tGp2);
+  }const body=await serializeDb(db);if(driveFileId){await driveUploadBody(driveFileId,body);}else{const m=await gapi.client.drive.files.create({resource:{name:DRIVE_FILE_NAME,parents:['appDataFolder']},fields:'id'});driveFileId=m.result.id;await driveUploadBody(driveFileId,body);}lastSyncTime=new Date();setSyncStatus('ok',(LANG==='en'?'Saved to Drive · ':LANG==='es'?'Guardado en Drive · ':LANG==='fr'?'Enregistré dans Drive · ':LANG==='de'?'In Drive gespeichert · ':LANG==='it'?'Salvato su Drive · ':LANG==='ro'?'Salvat în Drive · ':LANG==='pt'?'Guardado no Drive · ':'Opgeslagen in Drive · ')+lastSyncTime.toLocaleTimeString(getLocale(),{hour:'2-digit',minute:'2-digit'}));maybeCreateDailySnapshot();}catch(e){if(isDriveAuthError(e)){accessToken=null;}saveLocal();setSyncStatus('err',LANG==='en'?'Drive error — saved locally':LANG==='es'?'Error Drive — guardado local':LANG==='fr'?'Erreur Drive — sauvegarde locale':LANG==='de'?'Drive-Fehler — lokal gespeichert':LANG==='it'?'Errore di Drive — salvato in locale':LANG==='ro'?'Eroare Drive — salvat local':LANG==='pt'?'Erro do Drive — guardado localmente':'Drive fout — lokaal opgeslagen');}}
+async function loadFromDrive(){setSyncStatus('info',LANG==='en'?'Loading from Drive…':LANG==='es'?'Cargando de Drive…':LANG==='fr'?'Chargement Drive…':LANG==='de'?'Laden von Drive…':LANG==='it'?'Caricamento da Drive…':LANG==='ro'?'Se încarcă din Drive…':LANG==='pt'?'A carregar do Drive…':'Laden van Drive…',true);try{await pullEncMetaFromDrive();const l=await gapi.client.drive.files.list({spaces:'appDataFolder',q:`name='${DRIVE_FILE_NAME}'`,fields:'files(id)'});const f=l.result.files;if(f&&f.length){driveFileId=f[0].id;const res=await fetch(`https://www.googleapis.com/drive/v3/files/${driveFileId}?alt=media`,{headers:{'Authorization':'Bearer '+accessToken}});if(!res.ok){var _e=new Error('Drive load failed: '+res.status);_e.driveStatus=res.status;throw _e;}const data=await deserializeDb(await res.text());if(data.entries){db.tombstones=mergeTombstones(db.tombstones,data.tombstones||[]);var _tE2=tombIdsFor('entries',db.tombstones),_tP2=tombIdsFor('planned',db.tombstones),_tT2=tombIdsFor('todos',db.tombstones),_tPr2=tombIdsFor('prayers',db.tombstones),_tPj2=tombIdsFor('projects',db.tombstones),_tCs2=tombIdsFor('customStudies',db.tombstones),_tCu2=tombIdsFor('cursisten',db.tombstones),_tGp2=tombIdsFor('gemeentePlanning',db.tombstones),_tCc2=tombIdsFor('customCategories',db.tombstones);db.entries=mergeArraysById(db.entries,data.entries,_tE2);db.cursisten=mergeArraysById(db.cursisten,data.cursisten||[],_tCu2);db.churches=mergeArraysByValue(db.churches,data.churches||[]);db.planned=mergeArraysById(db.planned,data.planned||[],_tP2);db.vacationDays=mergeArraysByValue(db.vacationDays,data.vacationDays||[]);db.todos=mergeArraysById(db.todos,data.todos||[],_tT2);db.prayers=mergeArraysById(db.prayers,data.prayers||[],_tPr2);db.projects=mergeArraysById(db.projects||[],data.projects||[],_tPj2);db.customStudies=mergeArraysById(db.customStudies,data.customStudies||[],_tCs2);db.approvals=mergeArraysById(db.approvals,data.approvals||[]);db.gemeentePlanning=mergeArraysById(db.gemeentePlanning||[],data.gemeentePlanning||[],_tGp2);
       // #1262: same field as syncToDrive above - see its comment.
       db.dailyVerseAi=mergeArraysById(db.dailyVerseAi||[],data.dailyVerseAi||[],tombIdsFor('dailyVerseAi',db.tombstones));
       db.cronogramas=mergeArraysById(db.cronogramas||[],data.cronogramas||[],{});
@@ -13719,7 +13719,7 @@ async function loadFromDrive(){setSyncStatus('info',LANG==='en'?'Loading from Dr
       // Same fix as syncToDrive for dismissedDupeGroups - union instead of
       // overwrite, so a "geen duplicaten - negeren" dismissal made on this
       // device (or another one) never gets silently undone by a Drive pull.
-      db.settings.dismissedDupeGroups=Array.from(new Set([].concat((data.settings&&data.settings.dismissedDupeGroups)||[],_ddg2||[])));}try{applyStoredTheme();applyStoredDarkMode();var _tsz=db.settings.textSize,_rl=document.documentElement.classList;_rl.remove('text-sm','text-lg','text-xl');if(_tsz==='sm'||_tsz==='lg'||_tsz==='xl')_rl.add('text-'+_tsz);}catch(e){}migrateCategoryLabels();migrateThemaOmschrijvingBug();migrateDuplicateEntryIds();migrateDuplicatePlannedIds();migrateDuplicateTodoIds();migrateDuplicatePrayerIds();migrateContactsWithoutId();migrateLidPersonType();saveLocal();try{if(typeof renderHomeCalendar==='function')renderHomeCalendar();if(typeof fcRefreshFull==='function'&&document.getElementById('full-cal-overlay'))fcRefreshFull();}catch(_rc){}await syncToDrive();setSyncStatus('ok',LANG==='en'?'Loaded from Drive':LANG==='es'?'Cargado de Drive':LANG==='fr'?'Chargé depuis Drive':LANG==='de'?'Von Drive geladen':LANG==='it'?'Caricato da Drive':'Geladen vanuit Drive');}}else{
+      db.settings.dismissedDupeGroups=Array.from(new Set([].concat((data.settings&&data.settings.dismissedDupeGroups)||[],_ddg2||[])));}try{applyStoredTheme();applyStoredDarkMode();var _tsz=db.settings.textSize,_rl=document.documentElement.classList;_rl.remove('text-sm','text-lg','text-xl');if(_tsz==='sm'||_tsz==='lg'||_tsz==='xl')_rl.add('text-'+_tsz);}catch(e){}migrateCategoryLabels();migrateThemaOmschrijvingBug();migrateDuplicateEntryIds();migrateDuplicatePlannedIds();migrateDuplicateTodoIds();migrateDuplicatePrayerIds();migrateContactsWithoutId();migrateLidPersonType();saveLocal();try{if(typeof renderHomeCalendar==='function')renderHomeCalendar();if(typeof fcRefreshFull==='function'&&document.getElementById('full-cal-overlay'))fcRefreshFull();}catch(_rc){}await syncToDrive();setSyncStatus('ok',LANG==='en'?'Loaded from Drive':LANG==='es'?'Cargado de Drive':LANG==='fr'?'Chargé depuis Drive':LANG==='de'?'Von Drive geladen':LANG==='it'?'Caricato da Drive':LANG==='ro'?'Încărcat din Drive':LANG==='pt'?'Carregado do Drive':'Geladen vanuit Drive');}}else{
   // No file at all in this account's appDataFolder - this is NOT the same as
   // "loaded and merged successfully". It happens on a genuinely fresh
   // account (fine, nothing to warn about) but ALSO happens silently if this
@@ -13732,8 +13732,8 @@ async function loadFromDrive(){setSyncStatus('info',LANG==='en'?'Loading from Dr
   // device to connect), but flag the status distinctly so it doesn't read
   // as a normal successful sync.
   await syncToDrive();
-  setSyncStatus('warn',LANG==='en'?'No existing data found in this Google account\'s Drive - check you\'re signed in with the same account on every device.':LANG==='es'?'No se encontraron datos en Drive de esta cuenta de Google - comprueba que usas la misma cuenta en todos los dispositivos.':LANG==='fr'?'Aucune donnée trouvée dans Drive pour ce compte Google - vérifiez que vous utilisez le même compte sur tous les appareils.':LANG==='de'?'Keine Daten in Drive für dieses Google-Konto gefunden - prüfen Sie, ob auf allen Geräten dasselbe Konto verwendet wird.':LANG==='it'?'Nessun dato trovato nel Drive di questo account Google: controlla di aver effettuato l’accesso con lo stesso account su ogni dispositivo.':'Geen bestaande gegevens gevonden in Drive van dit Google-account - controleer of je op elk apparaat met hetzelfde account bent ingelogd.');
-}if(useGoogleDrive)document.getElementById('btn-signout').style.display='';maybeCreateDailySnapshot();}catch(e){if(isDriveAuthError(e)){accessToken=null;}loadLocal();setSyncStatus('warn',LANG==='en'?'Could not load from Drive.':LANG==='es'?'No se pudo cargar de Drive.':LANG==='fr'?'Impossible de charger de Drive.':LANG==='de'?'Konnte nicht von Drive laden.':LANG==='it'?'Impossibile caricare da Drive.':'Kon niet laden van Drive.');}}
+  setSyncStatus('warn',LANG==='en'?'No existing data found in this Google account\'s Drive - check you\'re signed in with the same account on every device.':LANG==='es'?'No se encontraron datos en Drive de esta cuenta de Google - comprueba que usas la misma cuenta en todos los dispositivos.':LANG==='fr'?'Aucune donnée trouvée dans Drive pour ce compte Google - vérifiez que vous utilisez le même compte sur tous les appareils.':LANG==='de'?'Keine Daten in Drive für dieses Google-Konto gefunden - prüfen Sie, ob auf allen Geräten dasselbe Konto verwendet wird.':LANG==='it'?'Nessun dato trovato nel Drive di questo account Google: controlla di aver effettuato l’accesso con lo stesso account su ogni dispositivo.':LANG==='ro'?'Nu s-au găsit date în Drive-ul acestui cont Google - verifică dacă ești conectat cu același cont pe fiecare dispozitiv.':LANG==='pt'?'Não foram encontrados dados no Drive desta conta Google - verifique se iniciou sessão com a mesma conta em todos os dispositivos.':'Geen bestaande gegevens gevonden in Drive van dit Google-account - controleer of je op elk apparaat met hetzelfde account bent ingelogd.');
+}if(useGoogleDrive)document.getElementById('btn-signout').style.display='';maybeCreateDailySnapshot();}catch(e){if(isDriveAuthError(e)){accessToken=null;}loadLocal();setSyncStatus('warn',LANG==='en'?'Could not load from Drive.':LANG==='es'?'No se pudo cargar de Drive.':LANG==='fr'?'Impossible de charger de Drive.':LANG==='de'?'Konnte nicht von Drive laden.':LANG==='it'?'Impossibile caricare da Drive.':LANG==='ro'?'Nu s-a putut încărca din Drive.':LANG==='pt'?'Não foi possível carregar do Drive.':'Kon niet laden van Drive.');}}
 var SYNC_HISTORY_KEY='zda_sync_history_v1';
 function logSyncHistory(type,msg){
   try{
@@ -15890,7 +15890,7 @@ function _renderHomeInner(){
   // The stopwatch lives on the Vandaag screen; a small circle in the header shows that it is running.
 
   // COMING UP — flat list of planned items, pulled from the calendar's data
-  var upcomingLbl=LANG==='en'?'Coming up':LANG==='es'?'Próximamente':LANG==='fr'?'À venir':LANG==='de'?'Demnächst':LANG==='ro'?'Urmează':LANG==='it'?'In arrivo':'Binnenkort';
+  var upcomingLbl=LANG==='en'?'Coming up':LANG==='es'?'Próximamente':LANG==='fr'?'À venir':LANG==='de'?'Demnächst':LANG==='ro'?'Urmează':LANG==='it'?'In arrivo':LANG==='pt'?'Em breve':'Binnenkort';
   // Gabriel: remove the "+ Plannen" link here — the calendar right below
   // this card already covers planning, so this card is info-only now.
 
@@ -20172,7 +20172,7 @@ function renderWiz(){
   }else if(s==='thema_details'){
     // Build grouped options for thema select
   const esOpts=''; const kubOpts='';
-  const freeLabel=LANG==='en'?'Free topic':LANG==='es'?'Tema libre':LANG==='fr'?'Thème libre':LANG==='de'?'Freies Thema':LANG==='ro'?'Temă liberă':LANG==='it'?'Argomento libero':'Vrij onderwerp';
+  const freeLabel=LANG==='en'?'Free topic':LANG==='es'?'Tema libre':LANG==='fr'?'Thème libre':LANG==='de'?'Freies Thema':LANG==='ro'?'Temă liberă':LANG==='it'?'Argomento libero':LANG==='pt'?'Tema livre':'Vrij onderwerp';
   // If we have a suggested next lesson for this contact (based on which
   // lessons they've already had) and no topic has been chosen yet this
   // round, pre-select it instead of leaving the picker on the first item.
@@ -23881,10 +23881,10 @@ function renderCursisten(){
       years.slice().reverse().forEach(function(yr){
         var ret=getRetentionStats(yr,null);
         if(!ret.newStudents.length&&!ret.droppedStudents.length)return;
-        var instroomLabel=LANG==='en'?'In- & outflow':LANG==='es'?'Entrada y salida':LANG==='fr'?'Entrée et sortie':LANG==='de'?'Ein- und Ausfluss':LANG==='ro'?'Intrare și ieșire':LANG==='it'?'Ingresso e uscita':'In- & uitstroom';
+        var instroomLabel=LANG==='en'?'In- & outflow':LANG==='es'?'Entrada y salida':LANG==='fr'?'Entrée et sortie':LANG==='de'?'Ein- und Ausfluss':LANG==='ro'?'Intrare și ieșire':LANG==='it'?'Ingresso e uscita':LANG==='pt'?'Entradas e saídas':'In- & uitstroom';
           rh+='<div class="card"><div class="card-label">'+instroomLabel+' '+yr+'</div>';
         if(ret.newStudents.length){
-          var nieuwLabel=LANG==='en'?'Newly started':LANG==='es'?'Nuevo inicio':LANG==='fr'?'Nouveaux démarrés':LANG==='de'?'Neu gestartet':LANG==='ro'?'Nou început':LANG==='it'?'Nuovi inizi':'Nieuw gestartet';
+          var nieuwLabel=LANG==='en'?'Newly started':LANG==='es'?'Nuevo inicio':LANG==='fr'?'Nouveaux démarrés':LANG==='de'?'Neu gestartet':LANG==='ro'?'Nou început':LANG==='it'?'Nuovi inizi':LANG==='pt'?'Recém-iniciados':'Nieuw gestartet';
           rh+='<div style="margin-bottom:12px"><div style="font-size:12px;font-weight:600;color:var(--green);margin-bottom:6px">+ '+nieuwLabel+' ('+ret.newStudents.length+')</div>';
           ret.newStudents.forEach(function(s){
             var tel_s=db.cursisten.find(function(c){return c.naam===s.naam;})?.tel||'';
@@ -23899,13 +23899,13 @@ function renderCursisten(){
               rh+='<a href="https://wa.me/'+waNum_s+'" target="_blank" style="display:inline-flex;padding:4px 8px;border-radius:6px;background:var(--brand);color:#fff;text-decoration:none">'+ICO_CHAT_SM+'</a>';
               rh+='</div>';}
             rh+='</div>';
-            rh+='<span style="font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;background:var(--green-light);color:var(--green)">'+( LANG==='en'?'New':LANG==='es'?'Nuevo':LANG==='fr'?'Nouveau':LANG==='de'?'Neu':LANG==='ro'?'Nou':LANG==='it'?'Nuovo':'Nieuw')+'</span></div>';
+            rh+='<span style="font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;background:var(--green-light);color:var(--green)">'+( LANG==='en'?'New':LANG==='es'?'Nuevo':LANG==='fr'?'Nouveau':LANG==='de'?'Neu':LANG==='ro'?'Nou':LANG==='it'?'Nuovo':LANG==='pt'?'Novo':'Nieuw')+'</span></div>';
           });
           rh+='</div>';
         }
         if(ret.droppedStudents.length){
-          var inactLabel=LANG==='en'?'Stopped / inactive':LANG==='es'?'Detenido / inactivo':LANG==='fr'?'Arrêté / inactif':LANG==='de'?'Gestoppt / inaktiv':LANG==='ro'?'Oprit / inactiv':LANG==='it'?'Interrotto / inattivo':'Gestopt / inactief';
-          var inactBadge=LANG==='en'?'Inactive':LANG==='es'?'Inactivo':LANG==='fr'?'Inactif':LANG==='de'?'Inaktiv':LANG==='ro'?'Inactiv':LANG==='it'?'Inattivo':'Inactief';
+          var inactLabel=LANG==='en'?'Stopped / inactive':LANG==='es'?'Detenido / inactivo':LANG==='fr'?'Arrêté / inactif':LANG==='de'?'Gestoppt / inaktiv':LANG==='ro'?'Oprit / inactiv':LANG==='it'?'Interrotto / inattivo':LANG==='pt'?'Parado / inativo':'Gestopt / inactief';
+          var inactBadge=LANG==='en'?'Inactive':LANG==='es'?'Inactivo':LANG==='fr'?'Inactif':LANG==='de'?'Inaktiv':LANG==='ro'?'Inactiv':LANG==='it'?'Inattivo':LANG==='pt'?'Inativo':'Inactief';
           rh+='<div><div style="font-size:12px;font-weight:600;color:var(--red);margin-bottom:6px">- '+inactLabel+' ('+ret.droppedStudents.length+')</div>';
           ret.droppedStudents.forEach(function(s){
             var ds=Math.round((new Date()-new Date(s.last))/86400000);
@@ -25569,7 +25569,7 @@ function expandEntriesForReport(entries){
       var travelCat=(ownCat&&ownCat.travelLabel)?ownCat.travelLabel:'Reizen - Overig';
       out.push(Object.assign({},e,{
         id:e.id+'-reis',categorie:travelCat,aard:'Reistijd',uren:reisU,km:0,kosten:0,reisUren:0,
-        omschrijving:(LANG==='en'?'Travel time: ':LANG==='es'?'Tiempo de viaje: ':LANG==='fr'?'Trajet : ':LANG==='de'?'Reisezeit: ':LANG==='it'?'Tempo di viaggio: ':'Reistijd: ')+((e.omschrijving||'').trim()||(e.categorie?getCatLabel(e.categorie):'')),
+        omschrijving:(LANG==='en'?'Travel time: ':LANG==='es'?'Tiempo de viaje: ':LANG==='fr'?'Trajet : ':LANG==='de'?'Reisezeit: ':LANG==='it'?'Tempo di viaggio: ':LANG==='ro'?'Timp de călătorie: ':LANG==='pt'?'Tempo de viagem: ':'Reistijd: ')+((e.omschrijving||'').trim()||(e.categorie?getCatLabel(e.categorie):'')),
         isAutoTravel:true,_shadowOf:e.id,_srcDesc:(e.omschrijving||'').trim()
       }));
     } else out.push(e);
@@ -25772,7 +25772,7 @@ function _buildRapportInner(){
   });
   const sortedDays=Object.keys(byDay).sort();
 
-  var jaarLabel=LANG==='en'?'Year overview':LANG==='es'?'Resumen anual':LANG==='fr'?'Aperçu annuel':LANG==='de'?'Jahresübersicht':LANG==='ro'?'Privire de ansamblu anuală':LANG==='it'?'Panoramica annuale':'Jaaroverzicht';
+  var jaarLabel=LANG==='en'?'Year overview':LANG==='es'?'Resumen anual':LANG==='fr'?'Aperçu annuel':LANG==='de'?'Jahresübersicht':LANG==='ro'?'Privire de ansamblu anuală':LANG==='it'?'Panoramica annuale':LANG==='pt'?'Resumo anual':'Jaaroverzicht';
   var maand=rapportViewMode==='year'?(rapportYear+' – '+jaarLabel):rapportViewMode==='range'?(formatDate(rapportRangeFrom)+' – '+formatDate(rapportRangeTo)):(rapportMonth?formatMonthFull(rapportMonth):'Alle periodes');
   // Vacation/leave stats (getVakantieStats/getRetentionStats) compute a
   // fixed annual allotment that resets every Jan 1 - meaningless summed
@@ -26130,7 +26130,7 @@ function _buildRapportInner(){
       ${es.map((e,ei)=>{
         const bsColor=e.categorie==='Bijbelstudie geven'?'color:var(--brand);':'';
         const idArg=ssIdArg(e.id); // see ssIdArg's comment - unquoted string ids break onclick parsing
-        return `<div style="padding:${ei===0?'0':'5px'} 0 5px;cursor:pointer" onclick="openRapportEntrySummary(${idArg})" title="${LANG==='en'?'Tap for details':LANG==='es'?'Toca para más detalles':LANG==='fr'?'Touchez pour plus de détails':LANG==='de'?'Für Details tippen':LANG==='it'?'Tocca per i dettagli':'Tik voor details'}">
+        return `<div style="padding:${ei===0?'0':'5px'} 0 5px;cursor:pointer" onclick="openRapportEntrySummary(${idArg})" title="${LANG==='en'?'Tap for details':LANG==='es'?'Toca para más detalles':LANG==='fr'?'Touchez pour plus de détails':LANG==='de'?'Für Details tippen':LANG==='it'?'Tocca per i dettagli':LANG==='ro'?'Atinge pentru detalii':LANG==='pt'?'Toque para detalhes':'Tik voor details'}">
           <div style="display:flex;align-items:center;gap:6px">
             <div style="font-size:13px;font-weight:600;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;${bsColor}">${activityTitle(e)}</div>
             ${entryPhotos(e).length?`<button type="button" onclick="openReceiptLightbox(${idArg},event)" title="${receiptPhotoLabel()}" style="background:none;border:none;padding:2px 4px;color:var(--brand);cursor:pointer;flex-shrink:0;display:inline-flex"><svg width="15" height="15"><use href="#ico-camera"/></svg></button>`:''}
@@ -26470,7 +26470,7 @@ function _buildRapportInner(){
           const bits=[];
           if(parseFloat(e.km))bits.push(Math.round(parseFloat(e.km))+distUnit());
           if(parseFloat(e.kosten))bits.push(currencySymbol()+parseFloat(e.kosten).toFixed(2).replace('.',',')+(e.kostenType?' ('+kostenTypeShort(e.kostenType)+')':''));
-          return `<div onclick="rpJumpToDay('${e.datum||''}')" style="display:flex;justify-content:space-between;gap:8px;font-size:12px;padding:6px 4px 6px 17px;cursor:pointer;color:var(--text2)" title="${LANG==='en'?'Jump to this day':LANG==='es'?'Ir a este día':LANG==='fr'?'Aller à ce jour':LANG==='de'?'Zu diesem Tag springen':LANG==='it'?'Vai a questo giorno':'Ga naar deze dag'}">`
+          return `<div onclick="rpJumpToDay('${e.datum||''}')" style="display:flex;justify-content:space-between;gap:8px;font-size:12px;padding:6px 4px 6px 17px;cursor:pointer;color:var(--text2)" title="${LANG==='en'?'Jump to this day':LANG==='es'?'Ir a este día':LANG==='fr'?'Aller à ce jour':LANG==='de'?'Zu diesem Tag springen':LANG==='it'?'Vai a questo giorno':LANG==='ro'?'Mergi la această zi':LANG==='pt'?'Ir para este dia':'Ga naar deze dag'}">`
             +`<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${dateStr}${whoBit}</span>`
             +`<span style="font-weight:600;flex-shrink:0;white-space:nowrap;color:var(--text)">${bits.join(' &middot; ')}</span>`
             +`</div>`;
@@ -26669,7 +26669,7 @@ function _buildRapportInner(){
           ${bsNumbersOnly?'':`<div class="bs-count">${bsCountLbl}</div>`}
         </div>
         ${bsNumbersOnly?`<div class="bs-body" style="display:flex;align-items:center;justify-content:flex-end;min-height:32px;cursor:pointer" onclick="openCursistByNaam('${naam}')"><span class="day-total-big" style="text-align:right">${bsCountLbl}</span></div>`:`<div class="bs-body">
-        ${sorted.map(s=>`<div class="study-timeline-item" style="cursor:pointer" onclick="openRapportEntrySummary(${ssIdArg(s.id)})" title="${LANG==='en'?'Tap for details':LANG==='es'?'Toca para más detalles':LANG==='fr'?'Touchez pour plus de détails':LANG==='de'?'Für Details tippen':LANG==='it'?'Tocca per i dettagli':'Tik voor details'}">
+        ${sorted.map(s=>`<div class="study-timeline-item" style="cursor:pointer" onclick="openRapportEntrySummary(${ssIdArg(s.id)})" title="${LANG==='en'?'Tap for details':LANG==='es'?'Toca para más detalles':LANG==='fr'?'Touchez pour plus de détails':LANG==='de'?'Für Details tippen':LANG==='it'?'Tocca per i dettagli':LANG==='ro'?'Atinge pentru detalii':LANG==='pt'?'Toque para detalhes':'Tik voor details'}">
           <div class="sti-date">${formatDateShort(s.datum)}</div>
           <div class="sti-content">
             <div class="sti-name">${getThemaDisplay(s.thema||s.omschrijving)||'—'}</div>
@@ -26729,7 +26729,7 @@ function _buildRapportInner(){
       <div class="rp-cover-title">${maand}</div>
       <div class="rp-cover-worker">${s.naam||''}</div>
     </div>
-    <div class="rp-masthead-right">${LANG==='en'?'Period':LANG==='es'?'Período':LANG==='fr'?'Période':LANG==='de'?'Zeitraum':LANG==='ro'?'Perioadă':LANG==='it'?'Periodo':'Periode'}: ${maand}<br>${LANG==='en'?'Generated':LANG==='es'?'Generado':LANG==='fr'?'Généré':LANG==='de'?'Erstellt':LANG==='ro'?'Generat':LANG==='it'?'Generato':'Gegenereerd'}: ${today}</div>
+    <div class="rp-masthead-right">${LANG==='en'?'Period':LANG==='es'?'Período':LANG==='fr'?'Période':LANG==='de'?'Zeitraum':LANG==='ro'?'Perioadă':LANG==='it'?'Periodo':LANG==='pt'?'Período':'Periode'}: ${maand}<br>${LANG==='en'?'Generated':LANG==='es'?'Generado':LANG==='fr'?'Généré':LANG==='de'?'Erstellt':LANG==='ro'?'Generat':LANG==='it'?'Generato':LANG==='pt'?'Gerado':'Gegenereerd'}: ${today}</div>
   </div>
   <div class="rp-tiles rp-sec-cover">
     <div class="rp-tile green"><div class="rp-tile-ico">&#9203;</div><div class="rp-tile-num">${fmtUren(totalUren)}</div><div class="rp-tile-label">${t('rapport_grand_hours').replace(' ','\n')}</div></div>
@@ -26770,7 +26770,7 @@ function _buildRapportInner(){
   </div>`;
   })()}
   <div class="rp-vak-section rp-sec-cover">
-    <div class="rp-sh">${LANG==='en'?'Activities':LANG==='es'?'Actividades':LANG==='fr'?'Activités':LANG==='de'?'Aktivitäten':LANG==='ro'?'Activități':LANG==='it'?'Attività':'Activiteiten'}</div>
+    <div class="rp-sh">${LANG==='en'?'Activities':LANG==='es'?'Actividades':LANG==='fr'?'Activités':LANG==='de'?'Aktivitäten':LANG==='ro'?'Activități':LANG==='it'?'Attività':LANG==='pt'?'Atividades':'Activiteiten'}</div>
     <div class="rp-cat-item"><div class="rp-cname">${t('rp_total_activities')}</div><div class="rp-chours">${data.length}</div></div>
     <div class="rp-cat-item"><div class="rp-cname">${t('rp_working_days')}</div><div class="rp-chours">${Object.keys(byDay).length}</div></div>
     ${hasBibleStudies?`<div class="rp-cat-item"><div class="rp-cname">${t('rp_bible_studies')}</div><div class="rp-chours" style="color:#1A6B47">${studyEntries.length}</div></div>`:''}
@@ -26782,7 +26782,7 @@ function _buildRapportInner(){
       <div class="rp-km-total">${Math.round(totalKm)} ${t('km_label')} &middot; ${currencySymbol()}${kmOnlyVergoeding}</div>
     </div>
     ${Object.entries(byAard).filter(([,v])=>v.km>0).map(([aard,v])=>`<div class="rp-km-row"><div class="rp-km-label">${getAardLabel(aard)}</div><div class="rp-km-val">${v.km}${distUnit()} &middot; ${currencySymbol()}${kmReimbursementForEntries(byAardEntries[aard]||[]).toFixed(2).replace('.',',')}</div></div>`).join('')}
-    ${!Object.entries(byAard).some(([,v])=>v.km>0)?`<div style="font-size:7pt;color:#B45309">${LANG==='en'?'No kilometers':LANG==='es'?'Sin kilómetros':LANG==='fr'?'Pas de kilomètres':LANG==='de'?'Keine Kilometer':LANG==='it'?'Nessun chilometro':'Geen kilometers'}</div>`:''}
+    ${!Object.entries(byAard).some(([,v])=>v.km>0)?`<div style="font-size:7pt;color:#B45309">${LANG==='en'?'No kilometers':LANG==='es'?'Sin kilómetros':LANG==='fr'?'Pas de kilomètres':LANG==='de'?'Keine Kilometer':LANG==='it'?'Nessun chilometro':LANG==='ro'?'Fără kilometri':LANG==='pt'?'Sem quilómetros':'Geen kilometers'}</div>`:''}
   </div>
   <div class="rp-km-section rp-sec-kosten">
     <div class="rp-km-headline rp-contrast">
@@ -26791,7 +26791,7 @@ function _buildRapportInner(){
     </div>
     ${Object.entries(byAard).filter(([,v])=>v.kosten>0).map(([aard,v])=>`<div class="rp-km-row"><div class="rp-km-label">${getAardLabel(aard)}</div><div class="rp-km-val">${currencySymbol()}${v.kosten.toFixed(2).replace('.',',')}</div></div>`).join('')}
     ${KOSTEN_TYPES.filter(k=>kostenByType[k]).map(k=>`<div class="rp-km-row"><div class="rp-km-label">${kostenTypeLabel(k)}</div><div class="rp-km-val">${currencySymbol()}${kostenByType[k].toFixed(2).replace('.',',')}</div></div>`).join('')}
-    ${!Object.entries(byAard).some(([,v])=>v.kosten>0)?`<div style="font-size:7pt;color:#B45309">${LANG==='en'?'No expenses':LANG==='es'?'Sin gastos':LANG==='fr'?'Pas de frais':LANG==='de'?'Keine Ausgaben':LANG==='it'?'Nessuna spesa':LANG==='pt'?'Sem despesas':'Geen onkosten'}</div>`:''}
+    ${!Object.entries(byAard).some(([,v])=>v.kosten>0)?`<div style="font-size:7pt;color:#B45309">${LANG==='en'?'No expenses':LANG==='es'?'Sin gastos':LANG==='fr'?'Pas de frais':LANG==='de'?'Keine Ausgaben':LANG==='it'?'Nessuna spesa':LANG==='pt'?'Sem despesas':LANG==='ro'?'Fără cheltuieli':'Geen onkosten'}</div>`:''}
     <div class="rp-km-row rp-sec-km rp-sec-kosten" style="border-top:.5pt solid #ddd;margin-top:3pt;padding-top:3pt;font-weight:700">
       <div class="rp-km-label">${LANG==='en'?'Total — kilometers + expenses':LANG==='es'?'Total — kilómetros + gastos':LANG==='fr'?'Total — kilomètres + frais':LANG==='de'?'Gesamt — Kilometer + Ausgaben':LANG==='ro'?'Total — kilometri + cheltuieli':LANG==='it'?'Totale — chilometri + spese':LANG==='pt'?'Total — quilómetros + despesas':'Totaal — kilometers + onkosten'}</div>
       <div class="rp-km-val">${currencySymbol()}${kmVergoeding}</div>
@@ -27100,7 +27100,7 @@ ${(function(){
       ${es.length>1?`<div class="rp-act-row3 rp-day-foot">
         <div class="rp-act-r3-date"></div>
         <div class="rp-act-r3-cat"></div>
-        <div class="rp-act-r3-desc">${t('rp_total_label')}</div>
+        <div class="rp-act-r3-desc"></div>
         <div class="rp-act-r3-km">${[dayKm>0?Math.round(dayKm)+distUnit():'',dayKosten>0?currencySymbol()+dayKosten.toFixed(2).replace('.',','):''].filter(Boolean).join(' · ')}</div>
         <div class="rp-act-r3-hrs"></div>
         <div class="rp-act-r3-total">${fmtHM(dayT)}</div>
@@ -27286,7 +27286,7 @@ function renderLedenFollowup(){
     h+='</div>';
   });
   if(due.length>5){
-    h+='<div style="text-align:center;margin-top:8px"><a href="#" onclick="switchCursistenTab(\'leden\',document.getElementById(\'ctab-leden\'));navTo(\'cursisten\');return false" style="font-size:12px;color:var(--brand);font-weight:500">+'+( due.length-5)+' '+(LANG==='en'?'more →':LANG==='es'?'más →':LANG==='fr'?'de plus →':LANG==='de'?'mehr →':LANG==='it'?'altro →':'meer →')+'</a></div>';
+    h+='<div style="text-align:center;margin-top:8px"><a href="#" onclick="switchCursistenTab(\'leden\',document.getElementById(\'ctab-leden\'));navTo(\'cursisten\');return false" style="font-size:12px;color:var(--brand);font-weight:500">+'+( due.length-5)+' '+(LANG==='en'?'more →':LANG==='es'?'más →':LANG==='fr'?'de plus →':LANG==='de'?'mehr →':LANG==='it'?'altro →':LANG==='ro'?'mai mult →':LANG==='pt'?'mais →':'meer →')+'</a></div>';
   }
   h+='</div>';
   el.innerHTML=h;
@@ -33076,7 +33076,7 @@ function addCategory(){
   var aEl=document.getElementById('new-cat-aard');
   if(!lEl||!lEl.value.trim())return;
   if(!db.settings.customCategories)db.settings.customCategories=[];
-  if(getCATEGORIES().find(function(c){return c.label===lEl.value.trim();})){alert(LANG==='en'?'Already exists.':LANG==='es'?'Ya existe.':LANG==='fr'?'Existe déjà.':LANG==='de'?'Existiert bereits.':LANG==='it'?'Esiste già.':'Bestaat al.');return;}
+  if(getCATEGORIES().find(function(c){return c.label===lEl.value.trim();})){alert(LANG==='en'?'Already exists.':LANG==='es'?'Ya existe.':LANG==='fr'?'Existe déjà.':LANG==='de'?'Existiert bereits.':LANG==='it'?'Esiste già.':LANG==='ro'?'Există deja.':LANG==='pt'?'Já existe.':'Bestaat al.');return;}
   // #1203: _upd lets mergeCustomCategories tell a fresh add/edit apart from
   // an older, already-deleted-elsewhere copy of the same label (see that
   // function's comment) - same role touch() plays for entries/planned/etc.
@@ -33127,7 +33127,7 @@ function renameCategory(oldLabel){
   // system that matches on the original Dutch label working unchanged,
   // while still letting the user see whatever name they typed everywhere
   // the category shows up.
-  var renamePrompt=LANG==='en'?'New name:':LANG==='es'?'Nuevo nombre:':LANG==='fr'?'Nouveau nom:':LANG==='de'?'Neuer Name:':LANG==='it'?'Nuovo nome:':'Nieuwe naam:';
+  var renamePrompt=LANG==='en'?'New name:':LANG==='es'?'Nuevo nombre:':LANG==='fr'?'Nouveau nom:':LANG==='de'?'Neuer Name:':LANG==='it'?'Nuovo nome:':LANG==='ro'?'Nume nou:':LANG==='pt'?'Novo nome:':'Nieuwe naam:';
   var nw=prompt(renamePrompt,getCatLabel(oldLabel));
   if(!nw||!nw.trim()||nw.trim()===getCatLabel(oldLabel))return;
   if(!db.settings.customCategories)db.settings.customCategories=[];
@@ -33226,7 +33226,7 @@ function populateRpCatList(byAard,totalUren,totalKm,allData){
       var catLbl=getCatLabel(e.categorie);
       var who=activityTitle(e);
       var whoBit=who&&who!==e.categorie?(' · '+who):'';
-      return '<div onclick="rpJumpToDay(\''+(e.datum||'')+'\')" style="display:flex;justify-content:space-between;gap:8px;font-size:12px;padding:6px 4px 6px 15px;cursor:pointer;color:var(--text2)" title="'+(LANG==='en'?'Jump to this day':LANG==='es'?'Ir a este día':LANG==='fr'?'Aller à ce jour':LANG==='de'?'Zu diesem Tag springen':LANG==='it'?'Vai a questo giorno':'Ga naar deze dag')+'">'
+      return '<div onclick="rpJumpToDay(\''+(e.datum||'')+'\')" style="display:flex;justify-content:space-between;gap:8px;font-size:12px;padding:6px 4px 6px 15px;cursor:pointer;color:var(--text2)" title="'+(LANG==='en'?'Jump to this day':LANG==='es'?'Ir a este día':LANG==='fr'?'Aller à ce jour':LANG==='de'?'Zu diesem Tag springen':LANG==='it'?'Vai a questo giorno':LANG==='ro'?'Mergi la această zi':LANG==='pt'?'Ir para este dia':'Ga naar deze dag')+'">'
         +'<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+dateStr+' &middot; '+(e.isAutoTravel&&e._srcDesc?escapeHtml(e._srcDesc):catLbl+whoBit)+'</span>'
         +'<span style="font-weight:600;flex-shrink:0;white-space:nowrap;color:var(--text)">'+rpEntryHrsHtml(e,_shMap)+'</span>'
         +'</div>';
@@ -33935,7 +33935,7 @@ function renderHomeUpcoming(){
   // item) this class does nothing, so mobile/tablet is unchanged.
   wrap.classList.toggle('upcoming-multi', items.length>1);
   if(!items.length){
-    var noUpcoming=LANG==='en'?'Nothing planned yet.':LANG==='es'?'Nada planificado aún.':LANG==='fr'?'Rien de planifié.':LANG==='de'?'Noch nichts geplant.':LANG==='ro'?'Nimic planificat încă.':LANG==='it'?'Ancora nulla in programma.':'Nog niets gepland.';
+    var noUpcoming=LANG==='en'?'Nothing planned yet.':LANG==='es'?'Nada planificado aún.':LANG==='fr'?'Rien de planifié.':LANG==='de'?'Noch nichts geplant.':LANG==='ro'?'Nimic planificat încă.':LANG==='it'?'Ancora nulla in programma.':LANG==='pt'?'Ainda nada planeado.':'Nog niets gepland.';
     wrap.innerHTML='<div style="text-align:center;padding:16px 0;color:var(--text3);font-size:13px">'+noUpcoming+'</div>';
     return;
   }
@@ -34106,7 +34106,7 @@ function renderHomeCalendar(){
     if(totU>0)h+='<div style="margin-left:auto;font-size:12px;font-weight:600;background:var(--border);color:var(--text2);padding:2px 9px;border-radius:20px">'+fmtUren(totU)+'u</div>';
     h+='</div>';
     if(selP.length){
-      var gepLbl=LANG==='en'?'Planned':LANG==='es'?'Planificado':LANG==='fr'?'Planifié':LANG==='de'?'Geplant':LANG==='ro'?'Planificat':LANG==='it'?'Pianificato':'Gepland';
+      var gepLbl=LANG==='en'?'Planned':LANG==='es'?'Planificado':LANG==='fr'?'Planifié':LANG==='de'?'Geplant':LANG==='ro'?'Planificat':LANG==='it'?'Pianificato':LANG==='pt'?'Planeado':'Gepland';
       h+='<div class="cal-acc acc-open">';
       h+='<div class="acc-header" onclick="toggleCalAcc(this)"><span class="acc-title"><span style="font-size:11px;font-weight:700;color:var(--amber)">'+gepLbl+' ('+selP.length+')</span></span><span class="acc-chevron">⌄</span></div>';
       h+='<div class="acc-body">';
@@ -34114,7 +34114,7 @@ function renderHomeCalendar(){
       h+='</div></div>';
     }
     if(selE.length){
-      var geregLbl=LANG==='en'?'Registered':LANG==='es'?'Registrado':LANG==='fr'?'Enregistré':LANG==='de'?'Registriert':LANG==='ro'?'Îregistrat':LANG==='it'?'Registrato':'Geregistreerd';
+      var geregLbl=LANG==='en'?'Registered':LANG==='es'?'Registrado':LANG==='fr'?'Enregistré':LANG==='de'?'Registriert':LANG==='ro'?'Îregistrat':LANG==='it'?'Registrato':LANG==='pt'?'Registado':'Geregistreerd';
       h+='<div class="cal-acc acc-open">';
       h+='<div class="acc-header" onclick="toggleCalAcc(this)"><span class="acc-title"><span style="font-size:11px;font-weight:700;color:var(--text3)">'+geregLbl+' ('+selE.length+')</span></span><span class="acc-chevron">⌄</span></div>';
       h+='<div class="acc-body">';
@@ -34149,7 +34149,7 @@ function renderHomeCalendar(){
       });
       h+='</div></div>';
     } else if(!selP.length){
-      h+='<div style="text-align:center;color:var(--text3);padding:12px 0;font-size:13px">'+(LANG==='en'?'No activities on this day':LANG==='es'?'Sin actividades este día':LANG==='fr'?'Aucune activité':LANG==='de'?'Keine Aktivitäten':LANG==='ro'?'Nicio activitate':LANG==='it'?'Nessuna attività in questo giorno':'Geen activiteiten op deze dag')+'</div>';
+      h+='<div style="text-align:center;color:var(--text3);padding:12px 0;font-size:13px">'+(LANG==='en'?'No activities on this day':LANG==='es'?'Sin actividades este día':LANG==='fr'?'Aucune activité':LANG==='de'?'Keine Aktivitäten':LANG==='ro'?'Nicio activitate':LANG==='it'?'Nessuna attività in questo giorno':LANG==='pt'?'Sem atividades neste dia':'Geen activiteiten op deze dag')+'</div>';
     }
     // Always-visible "plan on this day" button, pre-filled with the day
     // that's selected here. It opens the repeat/new gate first (same as
@@ -37489,7 +37489,7 @@ function buildAdvanceReminderMsg(p){
     +' ('+p.datum+')';
 }
 function buildCompletionCheckMsg(p){
-  var didHappenQ=LANG==='en'?'Did this happen: ':LANG==='es'?'¿Ocurrió esto: ':LANG==='fr'?'Est-ce que cela a eu lieu : ':LANG==='de'?'Ist das passiert: ':LANG==='ro'?'S-a întâmplat asta: ':LANG==='it'?'È successo: ':'Is dit gebeurd: ';
+  var didHappenQ=LANG==='en'?'Did this happen: ':LANG==='es'?'¿Ocurrió esto: ':LANG==='fr'?'Est-ce que cela a eu lieu : ':LANG==='de'?'Ist das passiert: ':LANG==='ro'?'S-a întâmplat asta: ':LANG==='it'?'È successo: ':LANG==='pt'?'Isto aconteceu: ':'Is dit gebeurd: ';
   return didHappenQ+p.categorie+(p.cursistNaam?' ('+p.cursistNaam+')':'')+'? — '+formatDateShort(p.datum)+(p.time?' · '+formatTimeDisplay(p.time):'');
 }
 // Shared "Yes/No" labels for the completion-check quick-confirm buttons —
@@ -37497,10 +37497,10 @@ function buildCompletionCheckMsg(p){
 // the calendar day panel) and by the legacy floating bar renderer below, so
 // the wording never drifts between the two.
 function completionYesLabel(){
-  return LANG==='en'?'Yes, log it':LANG==='es'?'Sí, registrar':LANG==='fr'?'Oui, enregistrer':LANG==='de'?'Ja, eintragen':LANG==='ro'?'Da, înregistrează':LANG==='it'?'Sì, registra':'Ja, registreren';
+  return LANG==='en'?'Yes, log it':LANG==='es'?'Sí, registrar':LANG==='fr'?'Oui, enregistrer':LANG==='de'?'Ja, eintragen':LANG==='ro'?'Da, înregistrează':LANG==='it'?'Sì, registra':LANG==='pt'?'Sim, registar':'Ja, registreren';
 }
 function completionNoLabel(){
-  return LANG==='en'?'No':LANG==='es'?'No':LANG==='fr'?'Non':LANG==='de'?'Nein':LANG==='ro'?'Nu':LANG==='it'?'No':'Nee';
+  return LANG==='en'?'No':LANG==='es'?'No':LANG==='fr'?'Non':LANG==='de'?'Nein':LANG==='ro'?'Nu':LANG==='it'?'No':LANG==='pt'?'Não':'Nee';
 }
 // Whether a plan's scheduled time (plus a duration-aware grace period) has
 // passed without it being marked done/skipped yet - i.e. it's due for the
@@ -37573,8 +37573,8 @@ function renderReminderBarInto(d, p, planId, isCompletionCheck){
   var btnStyle='border:none;background:rgba(255,255,255,.3);color:#fff;border-radius:4px;padding:2px 8px;cursor:pointer;font-size:12px;white-space:nowrap';
   var actionBtns;
   if(isCompletionCheck){
-    var yesLabel=LANG==='en'?'Yes, log it':LANG==='es'?'Sí, registrar':LANG==='fr'?'Oui, enregistrer':LANG==='de'?'Ja, eintragen':LANG==='ro'?'Da, înregistrează':LANG==='it'?'Sì, registra':'Ja, registreren';
-    var noLabel=LANG==='en'?'No':LANG==='es'?'No':LANG==='fr'?'Non':LANG==='de'?'Nein':LANG==='ro'?'Nu':LANG==='it'?'No':'Nee';
+    var yesLabel=LANG==='en'?'Yes, log it':LANG==='es'?'Sí, registrar':LANG==='fr'?'Oui, enregistrer':LANG==='de'?'Ja, eintragen':LANG==='ro'?'Da, înregistrează':LANG==='it'?'Sì, registra':LANG==='pt'?'Sim, registar':'Ja, registreren';
+    var noLabel=LANG==='en'?'No':LANG==='es'?'No':LANG==='fr'?'Non':LANG==='de'?'Nein':LANG==='ro'?'Nu':LANG==='it'?'No':LANG==='pt'?'Não':'Nee';
     actionBtns='<button onclick="agendaQuickConfirm('+planId+');this.closest(\'.reminder-bar\').remove()" style="'+btnStyle+'">'+yesLabel+'</button>'
       +'<button onclick="agendaCancelPrompt('+planId+');this.closest(\'.reminder-bar\').remove()" style="'+btnStyle+'">'+noLabel+'</button>';
   } else {
@@ -42949,7 +42949,7 @@ function ssEditThema(id,el){
     drop.appendChild(noneDiv);
 
     // Groups
-    var bsLabel=LANG==='en'?'Bible Study Themes':LANG==='es'?'Temas de Estudio Bíblico':LANG==='fr'?'Thèmes d\'Étude Biblique':LANG==='de'?'Bibelstudien-Themen':LANG==='it'?'Temi di studio biblico':'Bijbelstudie Thema\'s';
+    var bsLabel=LANG==='en'?'Bible Study Themes':LANG==='es'?'Temas de Estudio Bíblico':LANG==='fr'?'Thèmes d\'Étude Biblique':LANG==='de'?'Bibelstudien-Themen':LANG==='it'?'Temi di studio biblico':LANG==='ro'?'Teme de studiu biblic':LANG==='pt'?'Temas de estudo bíblico':'Bijbelstudie Thema\'s';
     var groups={};
     groups[bsLabel]=THEMAS.filter(function(th){return th[0].startsWith('BS');});
 
@@ -43116,7 +43116,7 @@ function renderVrijOnderwerpSection(){
   var subjects=Object.keys(bySubject).sort();
   var geplandLbl=tMap({nl:'Gepland',en:'Planned',es:'Planificado',fr:'Planifié',de:'Geplant',ro:'Planificat',it:'Pianificato',pt:'Planeado'});
   var h='<div class="card" style="padding:12px 14px;margin-bottom:10px">';
-  h+='<div class="card-label" style="margin-bottom:8px">'+(LANG==='en'?'Other Bible Studies':LANG==='es'?'Otros Estudios Bíblicos':LANG==='fr'?'Autres études bibliques':LANG==='de'?'Andere Bibelstudien':LANG==='ro'?'Alte studii biblice':LANG==='it'?'Altri studi biblici':'Andere Bijbelstudies')+'</div>';
+  h+='<div class="card-label" style="margin-bottom:8px">'+(LANG==='en'?'Other Bible Studies':LANG==='es'?'Otros Estudios Bíblicos':LANG==='fr'?'Autres études bibliques':LANG==='de'?'Andere Bibelstudien':LANG==='ro'?'Alte studii biblice':LANG==='it'?'Altri studi biblici':LANG==='pt'?'Outros estudos bíblicos':'Andere Bijbelstudies')+'</div>';
   // Free-subject studies never had the "+ add contacts who already
   // received it" backfill link that STUDIE_DATA lessons got - they're
   // logged the same way (categorie 'Bijbelstudie geven') but keyed by raw
