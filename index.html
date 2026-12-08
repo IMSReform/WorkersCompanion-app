@@ -1127,18 +1127,21 @@ input[type="radio"]:checked::after{content:'';position:absolute;inset:3px;border
 
   /* PDF colour accents (theme colours): summary + km/expense cards in the light theme colour with a thick
      left line, section titles as white-on-theme bands, Saturdays tinted in the daily overview. */
-  #rp-print-version .rp-tiles,#rp-print-version .rp-km-section{background:var(--brand-light)!important;border:.5pt solid var(--brand-light)!important;border-left:3.5pt solid var(--brand)!important;border-radius:2pt;padding:5pt 8pt;margin-bottom:8pt}
+  #rp-print-version .rp-tiles,#rp-print-version .rp-km-section{background:var(--brand-light)!important;border:.5pt solid var(--brand-light)!important;border-left:1pt solid var(--brand)!important;border-radius:2pt;padding:5pt 8pt;margin-bottom:8pt}
   /* the global print rule paints every element white - clear it inside the coloured blocks */
   #rp-print-version .rp-tiles *,#rp-print-version .rp-km-section *,#rp-print-version .rp-sat *,#rp-print-version .rp-sh *,#rp-print-version .rp-timeline-sh *{background:transparent!important}
   #rp-print-version .rp-tile{background:transparent!important;border-bottom:.5pt solid rgba(0,0,0,.08)!important}
   #rp-print-version .rp-tile:last-child{border-bottom:none!important}
-  #rp-print-version .rp-sh,#rp-print-version .rp-timeline-sh{background:var(--brand)!important;color:#fff!important;border:none!important;border-radius:2pt;padding:3.5pt 7pt!important}
-  #rp-print-version .rp-sh *,#rp-print-version .rp-timeline-sh *{color:#fff!important}
+  #rp-print-version .rp-sh,#rp-print-version .rp-timeline-sh{background:transparent!important;color:var(--brand)!important;border:none!important;border-radius:0;padding:0 0 2pt 0!important}
+  #rp-print-version .rp-timeline-sh.rp-contrast{background:var(--brand)!important;color:#fff!important;border-radius:2pt;padding:3.5pt 7pt!important}
+  #rp-print-version .rp-sh *,#rp-print-version .rp-timeline-sh *{color:inherit!important}
+  #rp-print-version .rp-contrast,#rp-print-version .rp-contrast *{color:#fff!important}
   #rp-print-version .rp-sh,#rp-print-version .rp-timeline-sh{text-transform:none!important;letter-spacing:0!important}
-  #rp-print-version .rp-km-section .rp-km-headline{background:var(--brand)!important;margin:-5pt -8pt 5pt -8pt;padding:3.5pt 8pt;align-items:center}
-  #rp-print-version .rp-km-headline,#rp-print-version .rp-km-headline *{color:#fff!important}
+  #rp-print-version .rp-km-section .rp-km-headline{margin:0 0 3pt 0;align-items:center}
+  #rp-print-version .rp-km-section .rp-km-headline.rp-contrast{background:var(--brand)!important;margin:-5pt -8pt 5pt -8pt;padding:3.5pt 8pt}
+  #rp-print-version .rp-km-headline.rp-contrast,#rp-print-version .rp-km-headline.rp-contrast *{color:#fff!important}
   #rp-print-version .rp-km-headline .rp-sh{background:transparent!important;padding:0!important;border-radius:0}
-  #rp-print-version .rp-day-block.rp-sat{background:var(--brand-light)!important;border-left:2.5pt solid var(--brand)!important;padding-left:3pt}
+  #rp-print-version .rp-day-block.rp-sat{background:var(--brand-light)!important;border-left:1pt solid var(--brand)!important;padding-left:3pt}
 }
 
 
@@ -26780,7 +26783,7 @@ function _buildRapportInner(){
     ${!Object.entries(byAard).some(([,v])=>v.km>0)?`<div style="font-size:7pt;color:#B45309">${LANG==='en'?'No kilometers':LANG==='es'?'Sin kilómetros':LANG==='fr'?'Pas de kilomètres':LANG==='de'?'Keine Kilometer':LANG==='it'?'Nessun chilometro':'Geen kilometers'}</div>`:''}
   </div>
   <div class="rp-km-section rp-sec-kosten">
-    <div class="rp-km-headline">
+    <div class="rp-km-headline rp-contrast">
       <div class="rp-sh" style="margin:0">${LANG==='en'?'Expenses — treasurer':LANG==='es'?'Gastos — tesorero':LANG==='fr'?'Frais — trésorier':LANG==='de'?'Ausgaben — Kassierer':LANG==='ro'?'Cheltuieli — trezorier':LANG==='it'?'Spese — tesoriere':LANG==='pt'?'Despesas — tesoureiro':'Onkosten — penningmeester'}</div>
       <div class="rp-km-total">${currencySymbol()}${totalKosten.toFixed(2).replace('.',',')}</div>
     </div>
@@ -26981,7 +26984,7 @@ ${(function(){
 
 <!-- PAGE 3+: DAILY TIMELINE — no break-after, flows naturally across pages -->
 <div class="rp-sec-timeline">
-  <div class="rp-timeline-sh">${t('rp_daily_overview')}</div>
+  <div class="rp-timeline-sh rp-contrast">${t('rp_daily_overview')}</div>
   ${(function(){
     // Build render blocks from daysSorted/byDay (shared vars, left untouched
     // for the other cards that rely on them - rp_working_days etc). A run of
