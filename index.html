@@ -1151,6 +1151,7 @@ input[type="radio"]:checked::after{content:'';position:absolute;inset:3px;border
   #rp-print-version .rp-bs-theme{font-size:8.5pt;font-weight:600;color:#111!important}
   #rp-print-version .rp-bs-hrs{font-size:8.5pt;font-weight:700;color:#333!important}
   #rp-print-version .rp-bs-note{font-size:6.5pt;font-weight:400;font-style:italic;color:#666!important;line-height:1.3;margin-top:.5pt}
+  #rp-print-version .rp-cost-chip{background:#555!important;color:#fff!important;padding:.6pt 3pt;border-radius:2pt;font-weight:600;white-space:nowrap}
   #rp-print-version .rp-day-block.rp-sat{background:var(--brand-light)!important;border-left:1pt solid var(--brand)!important;margin-left:-5pt;margin-right:-4pt;padding-left:4pt;padding-right:4pt}
 }
 
@@ -27077,7 +27078,7 @@ ${(function(){
         // entry normally carries one or the other, not both.
         const rawKosten=parseFloat(e.kosten);
         const displayKosten=!isNaN(rawKosten)&&rawKosten>0?rawKosten:null;
-        const kmKostenTxt=[displayKm?displayKm+distUnit():'',displayKosten?currencySymbol()+displayKosten.toFixed(2).replace('.',','):''].filter(Boolean).join(' · ');
+        const kmKostenTxt=[displayKm?displayKm+distUnit():'',displayKosten?'<span class="rp-cost-chip">'+currencySymbol()+displayKosten.toFixed(2).replace('.',',')+'</span>':''].filter(Boolean).join(' · ');
         // Receipt photo(s) attached to an expense entry (parking ticket etc.)
         // print as small inline thumbnails next to the amount, so the
         // president's PDF copy actually carries proof of the expense -
