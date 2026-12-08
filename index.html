@@ -46519,7 +46519,9 @@ function renderRoosterMain(){
   // follow-up (ported from the sister app once that's wired in), not
   // built here. ──
   h+='<div class="card" style="padding:12px 14px;margin-bottom:8px">';
-  h+='<div class="card-label" style="margin-bottom:8px">'+tp('rooster_word_title')+'</div>';
+  var _wOn=roosterWordOn();
+  h+='<label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-bottom:'+(_wOn?'10':'0')+'px"><input type="checkbox" onchange="roosterSetWordOn(this.checked)"'+(_wOn?' checked':'')+' style="width:16px;height:16px;flex-shrink:0"><span class="card-label" style="margin:0">'+tp('rooster_word_title')+'</span></label>';
+  if(_wOn){
   h+='<label style="font-size:11px;color:var(--text3);display:block;margin-bottom:3px">'+tp('rooster_word_quote_lbl')+'</label>';
   h+='<textarea id="rp-egwquote" rows="5" placeholder="'+tp('rooster_word_quote_ph')+'" oninput="roosterData.egwQuote=this.value" onchange="saveRooster()" style="width:100%;padding:9px;border-radius:8px;border:1.5px solid var(--border);background:var(--surface);font-size:13px;color:var(--text);box-sizing:border-box;resize:vertical;font-family:inherit;margin-bottom:8px">'+(roosterData.egwQuote||'')+'</textarea>';
   h+='<label style="font-size:11px;color:var(--text3);display:block;margin-bottom:3px">'+tp('rooster_word_source_lbl')+'</label>';
@@ -46529,7 +46531,9 @@ function renderRoosterMain(){
   h+='<input type="text" id="rp-egwsigner" value="'+(roosterData.egwSigner||'')+'" placeholder="'+tp('rooster_word_signer_ph')+'" oninput="roosterData.egwSigner=this.value" onchange="saveRooster()" style="width:100%;padding:9px;border-radius:8px;border:1.5px solid var(--border);background:var(--surface);font-size:13px;color:var(--text);box-sizing:border-box"></div>';
   h+='<div><label style="font-size:11px;color:var(--text3);display:block;margin-bottom:3px">'+tp('rooster_word_role_lbl')+'</label>';
   h+='<input type="text" id="rp-egwrole" value="'+(roosterData.egwSignerRole||'')+'" placeholder="'+tp('rooster_word_role_ph')+'" oninput="roosterData.egwSignerRole=this.value" onchange="saveRooster()" style="width:100%;padding:9px;border-radius:8px;border:1.5px solid var(--border);background:var(--surface);font-size:13px;color:var(--text);box-sizing:border-box"></div>';
-  h+='</div></div>';
+  h+='</div>';
+  }
+  h+='</div>';
 
   // ── VOETNOTEN — one line per footnote, auto-numbered 1), 2), 3)… by
   // order. Attach a footnote to a specific slot via the "Voetnoot" picker
@@ -47094,6 +47098,8 @@ function roosterEditSlot(sab, kerkId, dienst){
 // lines are dropped from the stored array (but not from the textarea
 // itself — we don't re-render on every keystroke, so the user's cursor and
 // in-progress blank lines are left alone while typing).
+function roosterWordOn(){ return roosterData.wordOn!==undefined?!!roosterData.wordOn:!!(roosterData.egwQuote&&roosterData.egwQuote.trim()); }
+function roosterSetWordOn(v){ roosterData.wordOn=!!v; saveRooster(); renderRooster(); }
 function roosterFootNumHtml(){
   return (roosterData.voetnoten||[]).map(function(t,i){return '<div><b style="display:inline-block;min-width:20px;color:var(--brand)">'+(i+1)+'.</b>'+escapeHtml(t)+'</div>';}).join('');
 }
@@ -47234,7 +47240,7 @@ function roosterExport(){
   // President's woord — only rendered if the president actually typed
   // something, so an empty export doesn't show a blank boxed area.
   var quoteHtml='';
-  if(roosterData.egwQuote&&roosterData.egwQuote.trim()){
+  if(roosterWordOn()&&roosterData.egwQuote&&roosterData.egwQuote.trim()){
     var quoteParas=roosterData.egwQuote.split('\n').filter(function(l){return l.trim();}).map(function(l){return '<p>'+l+'</p>';}).join('');
     quoteHtml='<div class="quote-block">'+quoteParas;
     if(roosterData.egwAuthor&&roosterData.egwAuthor.trim()) quoteHtml+='<p class="quote-author">'+roosterData.egwAuthor+'</p>';
