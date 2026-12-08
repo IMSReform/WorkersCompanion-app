@@ -20011,7 +20011,10 @@ function renderWiz(){
     var wizUntilLbl=tMap({nl:'Tot en met',en:'Through',es:'Hasta',fr:'Au',de:'Bis',ro:'Până la',it:'A',pt:'Até'});
     var wizMultiHint=tMap({nl:'Maakt één registratie per dag in deze periode.',en:'Creates one entry per day in this range.',es:'Crea un registro por cada día del período.',fr:'Crée une entrée par jour dans cette période.',de:'Erstellt einen Eintrag pro Tag in diesem Zeitraum.',ro:'Creează o intrare pentru fiecare zi din interval.',it:'Crea una voce per ogni giorno del periodo.',pt:'Cria um registro por dia neste período.'});
     var wizMultiChecked=!!draft.multiDayUntil;
-    c.innerHTML=`<div class="wiz-q">${t('wizard_what_done')}</div>
+    // After the stopwatch: the worked hours come first, right here - changing
+    // them moves the start time (end time of the stopwatch block minus hours).
+    var wizSwHrs=(draft._swTo&&draft.categorie!=='Vervoer'&&hoursOn())?`<div style="margin-bottom:14px"><span class="form-label">${t('wizard_how_many_hours')}</span><input type="number" id="w-uren" min="0" max="24" step="0.25" value="${draft.uren||''}" oninput="wSwHours(this.value)"></div>`:'';
+    c.innerHTML=wizSwHrs+`<div class="wiz-q">${t('wizard_what_done')}</div>
       <textarea id="w-desc" placeholder="${t('wizard_describe')}">${draft.omschrijving||''}</textarea>
       <span class="form-label">${t('wizard_date')}</span><input type="date" id="w-date" value="${draft.datum||''}">
       <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text2);cursor:pointer;margin:8px 0"><input type="checkbox" id="w-multiday" onchange="onWizMultiDayChange()" ${wizMultiChecked?'checked':''} style="width:16px;height:16px;flex-shrink:0">${wizMultiLbl}</label>
@@ -20019,9 +20022,9 @@ function renderWiz(){
         <span class="form-label">${wizUntilLbl}</span><input type="date" id="w-multiday-until" value="${draft.multiDayUntil||draft.datum||''}">
         <div style="font-size:11px;color:var(--text3);margin-top:3px">${wizMultiHint}</div>
       </div>
-      <span class="form-label">${t('wizard_time')} <span style="font-size:11px;color:var(--text3);font-weight:400">(${t('optional')||'opt.'})</span></span>${renderTimePicker('w-time',draft.tijd||'')}
+      <span class="form-label">${t('wizard_time')} <span style="font-size:11px;color:var(--text3);font-weight:400">(${t('optional')||'opt.'})</span></span>${'<div id="w-time-wrap">'+renderTimePicker('w-time',draft.tijd||'')+'</div>'}
       <div style="font-size:11px;color:var(--text3);margin-top:4px">${tMap({nl:'Leeg laten: de starttijd wordt berekend uit de tijdsduur (huidige tijd min tijdsduur).',en:'Leave empty: the start time is worked out from the duration (current time minus duration).',es:'Déjalo vacío: la hora de inicio se calcula a partir de la duración (hora actual menos duración).',fr:'Laissez vide : l\'heure de début est calculée à partir de la durée (heure actuelle moins durée).',de:'Leer lassen: Die Startzeit wird aus der Dauer berechnet (aktuelle Uhrzeit minus Dauer).',ro:'Lasă gol: ora de start se calculează din durată (ora curentă minus durata).',it:'Lascia vuoto: l\'ora di inizio viene calcolata dalla durata (ora attuale meno durata).',pt:'Deixe vazio: a hora de início é calculada pela duração (hora atual menos duração).'})}</div>
-      <div class="btn-row"><button class="btn" onclick="wBack()">${t('wizard_back')}</button><button class="btn" onclick="wQuickSave()">${t('save_btn')}</button><button class="btn primary" onclick="wSet('omschrijving','w-desc');wSet('datum','w-date');wSet('tijd','w-time');wSetMultiDay();wNext()">${t('wizard_next')}</button></div>`;
+      <div class="btn-row"><button class="btn" onclick="wBack()">${t('wizard_back')}</button><button class="btn" onclick="wQuickSave()">${t('save_btn')}</button><button class="btn primary" onclick="wSet('omschrijving','w-desc');wSet('datum','w-date');wSet('tijd','w-time');if(draft._swTo)wSet('uren','w-uren');wSetMultiDay();wNext()">${t('wizard_next')}</button></div>`;
     wizAttachSuggest('w-desc','omschrijving');
   }else if(s==='tijd'){
     c.innerHTML=`<div class="wiz-q">${t('wizard_how_many_hours')}</div>
@@ -20641,6 +20644,14 @@ function onWizMultiDayChange(){
   var wrap=document.getElementById('w-multiday-wrap');
   if(wrap)wrap.style.display=(cb&&cb.checked)?'block':'none';
 }
+function wSwHours(v){
+  if(!draft||!draft._swTo)return;
+  var h=parseFloat(String(v).replace(',','.'));if(!(h>=0))h=0;
+  var d=new Date(draft._swTo-Math.round(h*60)*60000),p2=function(n){return String(n).padStart(2,'0');},hh=p2(d.getHours())+':'+p2(d.getMinutes());
+  var w=document.getElementById('w-time-wrap');if(w)w.innerHTML=renderTimePicker('w-time',hh);
+  var de=document.getElementById('w-date');if(de)de.value=ymdLocal(d);
+  draft.tijd=hh;draft.datum=ymdLocal(d);draft.uren=h;
+}
 function wSetMultiDay(){
   var cb=document.getElementById('w-multiday');
   var untilEl=document.getElementById('w-multiday-until');
@@ -20668,7 +20679,7 @@ function wDecideType(){
   s=WIZ[wizStep];
   if(s==='travel'&&draft.noExpense)wizStep++;
   s=WIZ[wizStep];
-  if(s==='tijd'&&(!hoursOn()||draft.categorie==='Vervoer')){if(draft.categorie==='Vervoer')draft.uren=0;wizStep++;}
+  if(s==='tijd'&&(!hoursOn()||draft.categorie==='Vervoer'||draft._swTo)){if(draft.categorie==='Vervoer')draft.uren=0;wizStep++;}
   renderWiz();
 }
 function wNext(){
@@ -20684,7 +20695,7 @@ function wNext(){
   if(s==='travel'&&draft.noExpense)wizStep++;                     // skip if category has no travel/expense
   s=WIZ[wizStep];
   // Reis/vervoer is itself a travel category: its time is entered in the travel step, so no "worked hours" question.
-  if(s==='tijd'&&(!hoursOn()||draft.categorie==='Vervoer')){if(draft.categorie==='Vervoer')draft.uren=0;wizStep++;}
+  if(s==='tijd'&&(!hoursOn()||draft.categorie==='Vervoer'||draft._swTo)){if(draft.categorie==='Vervoer')draft.uren=0;wizStep++;}
   renderWiz();
 }
 function wBack(){
@@ -20698,7 +20709,7 @@ function wBack(){
   s=WIZ[wizStep];
   if(s==='cursist'&&!draft.needsCursist&&!draft.needsBS)wizStep--;
   s=WIZ[wizStep];
-  if(s==='tijd'&&(!hoursOn()||draft.categorie==='Vervoer')){
+  if(s==='tijd'&&(!hoursOn()||draft.categorie==='Vervoer'||draft._swTo)){
     wizStep--;
     s=WIZ[wizStep];
     if(s==='thema_details'&&!draft.needsBS)wizStep--;
@@ -20868,7 +20879,7 @@ function wQuickSave(){
   var _wqNvSel=document.querySelector('input[name="w-niveau"]:checked');
   if(_wqNvSel)draft.niveau=_wqNvSel.value;
   if(s==='type')wSet('categorie','w-cat');
-  else if(s==='details'){wSet('omschrijving','w-desc');wSet('datum','w-date');wSet('tijd','w-time');wSetMultiDay();}
+  else if(s==='details'){wSet('omschrijving','w-desc');wSet('datum','w-date');wSet('tijd','w-time');if(draft._swTo)wSet('uren','w-uren');wSetMultiDay();}
   else if(s==='tijd')wSet('uren','w-uren');
   else if(s==='travelRelated')wSetTravelRelated();
   else if(s==='travel'){wSet('reisUren','w-reisuren');wSetKm();wSet('kosten','w-kosten');}
@@ -48124,7 +48135,7 @@ window.swFill=function(id){
   draft.tijd=hm(p.from);
   draft.categorie=p.cat;
   if(p.cid){var _pc=(db.cursisten||[]).find(function(c){return String(c.id)===String(p.cid);});if(_pc){draft.cursistId=_pc.id;draft.cursistNaam=_pc.naam;}}
-  draft._swId=p.id;
+  draft._swId=p.id;draft._swTo=p.to;
   if(swIsTravel(p.cat)&&((p.fromLoc&&p.fromLoc.addr)||(p.toLoc&&p.toLoc.addr))){
     draft.vanAdres=(p.fromLoc&&p.fromLoc.addr)||'';draft.naarAdres=(p.toLoc&&p.toLoc.addr)||'';
     if(draft.vanAdres&&draft.naarAdres){
