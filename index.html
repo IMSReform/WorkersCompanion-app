@@ -36397,7 +36397,7 @@ function printReportInNewWindow(pw,pv,title){
     var attrs=Array.prototype.map.call(document.documentElement.attributes,function(a){return a.name+'="'+esc(a.value)+'"';}).join(' ');
     var css=Array.prototype.map.call(document.querySelectorAll('style'),function(st){return st.textContent;}).join('\n');
     pw.document.open();
-    pw.document.write('<!DOCTYPE html><html '+attrs+'><head><meta charset="utf-8"><title>'+esc(title)+'</title><style>'+css+'</style></head><body class="'+esc(document.body.className)+'"><div class="app"><div id="s-rapport" class="screen active"><div id="rapport-content">'+pv.outerHTML+'</div></div></div><scr'+'ipt>setTimeout(function(){window.print();},600);</scr'+'ipt></body></html>');
+    pw.document.write('<!DOCTYPE html><html '+attrs+'><head><meta charset="utf-8"><title>'+esc(title)+'</title><style>'+css+'</style></head><body class="'+esc(document.body.className)+'"><div class="app"><div id="s-rapport" class="screen active"><div id="rapport-content">'+pv.outerHTML+'</div></div></div><scr'+'ipt>window.onafterprint=function(){setTimeout(function(){try{window.close();}catch(e){}},400);};setTimeout(function(){window.print();},600);</scr'+'ipt></body></html>');
     pw.document.close();
     return true;
   }catch(e){return false;}
