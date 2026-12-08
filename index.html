@@ -36394,11 +36394,15 @@ function upgradeAttachmentPhotos(prefs){
 function printReportInNewWindow(pw,pv,title){
   try{
     var esc=function(x){return String(x).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');};
-    var attrs=Array.prototype.map.call(document.documentElement.attributes,function(a){return a.name+'="'+esc(a.value)+'"';}).join(' ');
     var css=Array.prototype.map.call(document.querySelectorAll('style'),function(st){return st.textContent;}).join('\n');
-    pw.document.open();
-    pw.document.write('<!DOCTYPE html><html '+attrs+'><head><meta charset="utf-8"><title>'+esc(title)+'</title><style>'+css+'</style></head><body class="'+esc(document.body.className)+'"><div class="app"><div id="s-rapport" class="screen active"><div id="rapport-content">'+pv.outerHTML+'</div></div></div><scr'+'ipt>window.onafterprint=function(){setTimeout(function(){try{window.close();}catch(e){}},400);};setTimeout(function(){window.print();},600);</scr'+'ipt></body></html>');
-    pw.document.close();
+    // NOT document.open()/write(): calling those from this window makes the new window's document inherit THIS page's address,
+    // and the browser then prints that address in the page footer. Setting innerHTML leaves the window on about:blank.
+    var root=pw.document.documentElement;
+    Array.prototype.forEach.call(document.documentElement.attributes,function(a){try{root.setAttribute(a.name,a.value);}catch(e){}});
+    root.innerHTML='<head><meta charset="utf-8"><title>'+esc(title)+'</title><style>'+css+'</style></head><body class="'+esc(document.body.className)+'"><div class="app"><div id="s-rapport" class="screen active"><div id="rapport-content">'+pv.outerHTML+'</div></div></div></body>';
+    pw.document.title=title;
+    pw.onafterprint=function(){setTimeout(function(){try{pw.close();}catch(e){}},400);};
+    setTimeout(function(){try{pw.focus();pw.print();}catch(e){}},700);
     return true;
   }catch(e){return false;}
 }
