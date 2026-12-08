@@ -19492,7 +19492,7 @@ function fabAction(){
   } else if(currentScreen==='bijbelstudies'){
     openCustomStudyForm();
   } else if(currentScreen==='log'){
-    openNewEntryForm();
+    startWizard(null,true);
   } else {
     startWizard();
   }
@@ -19546,7 +19546,7 @@ function startWizardFresh(){
   var _old=false;try{_old=localStorage.getItem('wc_old_wizard')==='1';}catch(e){}
   if(_old){renderWiz();return;}
   // New activity = the full form. Deferred one tick so callers that fill `draft` right after startWizard(...) are picked up.
-  setTimeout(openNewEntryForm,0);
+  setTimeout(openNewActivityForm,0);
 }
 // First screen of the wizard: offering to repeat a recent activity is a
 // much faster path than walking through every step again for something
@@ -25276,7 +25276,7 @@ function logLidBezoek(cursistId){
   document.getElementById('fab-btn').style.display='none';
   var sb=document.getElementById('g-subbar');if(sb)sb.style.display='none';
   var tf=document.getElementById('ss-toolbar-float');if(tf)tf.style.display='none';
-  openNewEntryForm();
+  openNewActivityForm();
 }
 
 // RAPPORT
@@ -44315,7 +44315,7 @@ function eeNewOnCat(){
     else{lh.style.display='none';lh.innerHTML='';}
   }
 }
-function openNewEntryForm(){
+function openNewActivityForm(){
   // The old wizard may already have taken over (e.g. the stopwatch import) - then do nothing.
   var sc=document.getElementById('s-wizard');
   if(typeof wizStep!=='undefined'&&wizStep>0)return;
@@ -44328,7 +44328,7 @@ function openNewEntryForm(){
   var stepsEl=document.getElementById('wiz-steps');if(stepsEl)stepsEl.innerHTML='';
   var banner=document.getElementById('wiz-autofill-banner');if(banner)banner.style.display='none';
   var c=document.getElementById('wiz-content');
-  if(c)c.innerHTML='<div class="wiz-q">'+t('new_activity')+'</div><div class="btn-row" style="margin-top:14px"><button class="btn" onclick="cancelWiz()">'+t('cancel_btn')+'</button><button class="btn primary" onclick="openNewEntryForm()">'+t('new_activity')+'</button></div>';
+  if(c)c.innerHTML='<div class="wiz-q">'+t('new_activity')+'</div><div class="btn-row" style="margin-top:14px"><button class="btn" onclick="cancelWiz()">'+t('cancel_btn')+'</button><button class="btn primary" onclick="openNewActivityForm()">'+t('new_activity')+'</button></div>';
   openEditEntryModal('__new__');
 }
 function eeCancelNew(){closeModals();cancelWiz();}
