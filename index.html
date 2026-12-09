@@ -17024,7 +17024,6 @@ function getFreqUrgency(daysSince,freq){
 // list, since that's the most useful place to find them.
 function getCursistGroupKey(cu){
   var _pt0=(cu.personTypes&&cu.personTypes.length)?cu.personTypes:[cu.personType];
-  if(_pt0.indexOf('church')>=0)return 'church';
   if(isPlaceContact(cu))return 'place';
   if(cu.type==='lid')return 'lid';
   var tags=(cu.personTypes&&cu.personTypes.length)?cu.personTypes:[cu.personType||'contact'];
@@ -24030,16 +24029,15 @@ function renderCursistenGrouped(enrichedList){
   // there's more than one, so the label itself switches to the plural
   // form rather than just bumping the count next to a singular word.
   var groups=[
+    {key:'place',singular:t('ct_place'),plural:t('ct_place_pl')||t('ct_place')}, // places + congregations: first card
     {key:'contact',singular:t('ct_contact'),plural:t('ct_contact_pl')||t('ct_contact')},
     {key:'interested',singular:t('ct_interested'),plural:t('ct_interested_pl')||t('ct_interested')},
     {key:'student',singular:t('ct_student'),plural:t('ct_student_pl')||t('ct_student')},
     {key:'sabbath',singular:t('ct_sabbath'),plural:t('ct_sabbath_pl')||t('ct_sabbath')},
     {key:'doop',singular:t('ct_doop'),plural:t('ct_doop_pl')||t('ct_doop')},
     {key:'lid',singular:t('ct_lid'),plural:t('ct_lid_pl')||t('ct_lid')},
-    {key:'place',singular:t('ct_place'),plural:t('ct_place_pl')||t('ct_place')},
-    {key:'church',singular:t('ct_church'),plural:t('ct_church_pl')||t('ct_church')}
   ];
-  var buckets={contact:[],interested:[],student:[],sabbath:[],doop:[],lid:[],place:[],church:[]};
+  var buckets={contact:[],interested:[],student:[],sabbath:[],doop:[],lid:[],place:[]};
   enrichedList.forEach(function(cu){
     buckets[getCursistGroupKey(cu)].push(cu);
   });
@@ -24066,7 +24064,7 @@ function renderCursistenGrouped(enrichedList){
     h+='<div'+(isLastOdd?' style="grid-column:1/-1"':'')+'>';
     h+='<div class="settings-section-title'+(firstShown?' settings-section-title-first':'')+'" style="display:flex;align-items:center;justify-content:space-between;gap:8px">';
     h+='<span>'+label+' <span style="font-weight:400;color:var(--text3)">('+items.length+')</span></span>';
-    h+=(g.key==='place'||g.key==='church')?'':groupFreqPickerHtml(g.key);
+    h+=(g.key==='place')?'':groupFreqPickerHtml(g.key);
     h+='</div>';
     h+=wrapCursistenList(items.map(function(cu){return renderCursistCard(cu);}).join(''));
     h+='</div>';
