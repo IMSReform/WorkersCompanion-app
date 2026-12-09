@@ -15292,6 +15292,14 @@ function openSettingsItemById(id){
     item.classList.add('acc-open');
     expandSettingsBody(item.querySelector('.settings-item-body'));
     setTimeout(function(){
+      // Settings is a scrolling panel now: scroll inside it (below its sticky title bar), not the page.
+      var panel=document.getElementById('s-settings');
+      if(panel&&document.body.classList.contains('settings-open')){
+        var hd=panel.querySelector('.settings-modal-head'),hh=hd?hd.getBoundingClientRect().height:60;
+        var pt=item.getBoundingClientRect().top-panel.getBoundingClientRect().top+panel.scrollTop-hh-8;
+        panel.scrollTo({top:Math.max(0,pt),behavior:'smooth'});
+        return;
+      }
       var ghead=document.getElementById('g-header');
       var headH=ghead?ghead.getBoundingClientRect().height:76;
       var top=item.getBoundingClientRect().top+window.pageYOffset-headH-10;
