@@ -15426,7 +15426,7 @@ function openSettingsOverlay(){
   _settingsPrev=prev;
   var st=document.getElementById('s-settings');if(!st)return;
   document.body.classList.add('settings-open');
-  if(!document.getElementById('settings-backdrop')){var bd=document.createElement('div');bd.id='settings-backdrop';bd.onclick=function(){closeSettingsOverlay();};document.body.appendChild(bd);}
+  if(!document.getElementById('settings-backdrop')){var bd=document.createElement('div');bd.id='settings-backdrop';bd.style.cursor='pointer';var _cl=function(ev){if(ev&&ev.cancelable)ev.preventDefault();if(document.body.classList.contains('settings-open'))closeSettingsOverlay();};bd.addEventListener('pointerdown',_cl);bd.addEventListener('click',_cl);bd.addEventListener('touchstart',_cl,{passive:false});document.body.appendChild(bd);}
   if(!st.querySelector('.settings-modal-head')){
     var hd=document.createElement('div');hd.className='settings-modal-head';
     hd.innerHTML='<b>'+escapeHtml(t('settings_title'))+'</b><button type="button" onclick="closeSettingsOverlay()">\u2715 '+escapeHtml(tMap({nl:'Sluiten',en:'Close',es:'Cerrar',fr:'Fermer',de:'Schlie\u00dfen',ro:'\u00cenchide',it:'Chiudi',pt:'Fechar'}))+'</button>';
