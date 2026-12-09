@@ -2412,6 +2412,7 @@ function hideBootSplash(){
           <label class="ptype-chip"><input type="checkbox" class="c-ptype-cb" value="child" onchange="updateGemeenteFieldVisibility()"><span data-i18n="ct_child">Kind</span></label>
           <label class="ptype-chip"><input type="checkbox" class="c-ptype-cb" value="teen" onchange="updateGemeenteFieldVisibility()"><span data-i18n="ct_teen">Tiener</span></label>
           <label class="ptype-chip"><input type="checkbox" class="c-ptype-cb" value="jeugd" onchange="updateGemeenteFieldVisibility()"><span data-i18n="ct_jeugd">Jeugd</span></label>
+          <label class="ptype-chip"><input type="checkbox" class="c-ptype-cb" value="adult" onchange="updateGemeenteFieldVisibility()"><span data-i18n="ct_adult">Volwassene</span></label>
           <label class="ptype-chip"><input type="checkbox" class="c-ptype-cb" value="elderly" onchange="updateGemeenteFieldVisibility()"><span data-i18n="ct_elderly">Oudere</span></label>
         </div>
         </div><div style="width:1px;background:var(--border);flex-shrink:0"></div><div style="display:flex;flex-direction:column;gap:6px;flex-shrink:0"><label class="ptype-chip"><input type="checkbox" class="c-ptype-cb" value="place" onchange="updateGemeenteFieldVisibility()"><span data-i18n="ct_place">Plaats</span></label><label class="ptype-chip"><input type="checkbox" class="c-ptype-cb" value="church" onchange="updateGemeenteFieldVisibility()"><span data-i18n="ct_church">Gemeente</span></label></div></div>
@@ -7081,7 +7082,7 @@ var TRANSLATIONS = {
     form_postcode_lbl:'Postcode',form_postcode:'Postcode',time_format_lbl:'Tijdnotatie',time_format_24h:'24-uurs (14:30)',time_format_12h:'12-uurs (2:30 pm)',date_format_lbl:'Datumnotatie',date_format_dmy:'Dag-Maand-Jaar (26-05-2026)',date_format_mdy:'Maand-Dag-Jaar (05-26-2026)',
     visit_btn:'Bezoek',
     custom_study_new:'Nieuwe studie',my_studies:'Mijn studies',study_title_lbl:'Titel',study_refs_lbl:'Bijbelteksten',study_tags_lbl:'Tags',study_text_lbl:'Inhoud / Notities',send_gabriel_btn:'Verstuur naar Gabriel',study_suggest_edit:'Verbetering voorstellen',study_edit_footer:'Wil je een van de studies bewerken of een nieuwe toevoegen? Stuur de studie naar:',
-    person_type_lbl:'Type persoon',ct_contact:'Contact',ct_jeugd:'Jeugd',ct_sabbath:'Sabbatschoolgast',ct_interested:'Geïnteresseerde',ct_student:'Bijbelstudent',ct_doop:'Doopkandidaat',ct_lid:'Lid',ct_elderly:'Oudere',ct_child:'Kind',ct_teen:'Tiener',ct_place:'Plaats',ct_place_pl:'Plaatsen',ct_church:'Gemeente',ct_church_pl:'Gemeenten',ct_contact_pl:'Contacten',ct_interested_pl:'Geïnteresseerden',ct_student_pl:'Bijbelstudenten',ct_sabbath_pl:'Sabbatschoolgasten',ct_doop_pl:'Doopkandidaten',ct_lid_pl:'Leden',
+    person_type_lbl:'Type persoon',ct_contact:'Contact',ct_jeugd:'Jeugd',ct_sabbath:'Sabbatschoolgast',ct_interested:'Geïnteresseerde',ct_student:'Bijbelstudent',ct_doop:'Doopkandidaat',ct_lid:'Lid',ct_elderly:'Oudere',ct_child:'Kind',ct_teen:'Tiener',ct_place:'Plaats',ct_place_pl:'Plaatsen',ct_church:'Gemeente',ct_church_pl:'Gemeenten',ct_adult:'Volwassene',ct_contact_pl:'Contacten',ct_interested_pl:'Geïnteresseerden',ct_student_pl:'Bijbelstudenten',ct_sabbath_pl:'Sabbatschoolgasten',ct_doop_pl:'Doopkandidaten',ct_lid_pl:'Leden',
     planned_lbl:'gepland',
     plan_vacation_day:'Vakantiedag plannen',vacation_planned:'Vakantiedag gepland',
     doop_badge:'Doopkandidaat',
@@ -7443,7 +7444,7 @@ var TRANSLATIONS = {
     form_postcode_lbl:'Postal code',form_postcode:'Postal code',time_format_lbl:'Time format',time_format_24h:'24-hour (14:30)',time_format_12h:'12-hour (2:30 pm)',date_format_lbl:'Date format',date_format_dmy:'Day-Month-Year (26-05-2026)',date_format_mdy:'Month-Day-Year (05-26-2026)',
     visit_btn:'Visit',
     custom_study_new:'New study',my_studies:'My studies',study_title_lbl:'Title',study_refs_lbl:'Bible references',study_tags_lbl:'Tags',study_text_lbl:'Content / Notes',send_gabriel_btn:'Send to Gabriel',study_suggest_edit:'Suggest an edit',study_edit_footer:'If you want to edit one of the studies or want to add one, please send the study to:',
-    person_type_lbl:'Person type',ct_contact:'Contact',ct_jeugd:'Youth',ct_sabbath:'Sabbath school visitor',ct_interested:'Interested person',ct_student:'Bible student',ct_doop:'Baptism candidate',ct_lid:'Member',ct_elderly:'Elderly',ct_child:'Child',ct_teen:'Teen',ct_place:'Place',ct_place_pl:'Places',ct_church:'Church',ct_church_pl:'Churches',ct_contact_pl:'Contacts',ct_interested_pl:'Interested people',ct_student_pl:'Bible students',ct_sabbath_pl:'Sabbath school visitors',ct_doop_pl:'Baptism candidates',ct_lid_pl:'Members',
+    person_type_lbl:'Person type',ct_contact:'Contact',ct_jeugd:'Youth',ct_sabbath:'Sabbath school visitor',ct_interested:'Interested person',ct_student:'Bible student',ct_doop:'Baptism candidate',ct_lid:'Member',ct_elderly:'Elderly',ct_child:'Child',ct_teen:'Teen',ct_place:'Place',ct_place_pl:'Places',ct_church:'Church',ct_church_pl:'Churches',ct_adult:'Adult',ct_contact_pl:'Contacts',ct_interested_pl:'Interested people',ct_student_pl:'Bible students',ct_sabbath_pl:'Sabbath school visitors',ct_doop_pl:'Baptism candidates',ct_lid_pl:'Members',
     planned_lbl:'planned',
     plan_vacation_day:'Plan vacation day',vacation_planned:'Vacation day planned',
     doop_badge:'Baptism candidate',
@@ -7823,7 +7824,7 @@ var TRANSLATIONS = {
     form_postcode_lbl:'C\u00f3digo postal',form_postcode:'C\u00f3digo postal',time_format_lbl:'Formato de hora',time_format_24h:'24 horas (14:30)',time_format_12h:'12 horas (2:30 pm)',date_format_lbl:'Formato de fecha',date_format_dmy:'Día-Mes-Año (26-05-2026)',date_format_mdy:'Mes-Día-Año (05-26-2026)',
     visit_btn:'Visita',
     custom_study_new:'Nuevo estudio',my_studies:'Mis estudios',study_title_lbl:'Título',study_refs_lbl:'Referencias bíblicas',study_tags_lbl:'Etiquetas',study_text_lbl:'Contenido / Notas',send_gabriel_btn:'Enviar a Gabriel',study_suggest_edit:'Sugerir una edición',study_edit_footer:'¿Quieres editar uno de los estudios o añadir uno nuevo? Envía el estudio a:',
-    person_type_lbl:'Tipo de persona',ct_contact:'Contacto',ct_jeugd:'Joven',ct_sabbath:'Visitante escuela sabática',ct_interested:'Interesado',ct_student:'Estudiante bíblico',ct_doop:'Candidato bautismo',ct_lid:'Miembro',ct_elderly:'Persona mayor',ct_child:'Niño',ct_teen:'Adolescente',ct_place:'Lugar',ct_place_pl:'Lugares',ct_church:'Congregación',ct_church_pl:'Congregaciones',ct_contact_pl:'Contactos',ct_interested_pl:'Interesados',ct_student_pl:'Estudiantes bíblicos',ct_sabbath_pl:'Visitantes escuela sabática',ct_doop_pl:'Candidatos bautismo',ct_lid_pl:'Miembros',
+    person_type_lbl:'Tipo de persona',ct_contact:'Contacto',ct_jeugd:'Joven',ct_sabbath:'Visitante escuela sabática',ct_interested:'Interesado',ct_student:'Estudiante bíblico',ct_doop:'Candidato bautismo',ct_lid:'Miembro',ct_elderly:'Persona mayor',ct_child:'Niño',ct_teen:'Adolescente',ct_place:'Lugar',ct_place_pl:'Lugares',ct_church:'Congregación',ct_church_pl:'Congregaciones',ct_adult:'Adulto',ct_contact_pl:'Contactos',ct_interested_pl:'Interesados',ct_student_pl:'Estudiantes bíblicos',ct_sabbath_pl:'Visitantes escuela sabática',ct_doop_pl:'Candidatos bautismo',ct_lid_pl:'Miembros',
     planned_lbl:'planificado',
     plan_vacation_day:'Planear día de vacaciones',vacation_planned:'Día de vacaciones planificado',
     doop_badge:'Candidato bautismo',
@@ -8228,7 +8229,7 @@ var TRANSLATIONS = {
     studies_goal:"Études bibliques par mois",evang_goal:"Visites d'évangélisation par mois",hours_week_goal:"Heures par semaine",followup_goal:"Visites de suivi par mois",
     sick_leave:"Maladie",holiday:"Vacances et congés",sick_days_used:"Jours maladie pris",sick_days_rem:"Jours maladie restants",vacation_remaining:"Congés restants",
     custom_study_new:'Nouvelle étude',my_studies:'Mes études',study_title_lbl:'Titre',study_refs_lbl:'Références bibliques',study_tags_lbl:'Étiquettes',study_text_lbl:'Contenu / Notes',send_gabriel_btn:'Envoyer à Gabriel',study_suggest_edit:'Suggérer une modification',study_edit_footer:'Vous souhaitez modifier une étude ou en ajouter une nouvelle ? Envoyez l\'étude à :',
-    person_type_lbl:'Type de personne',ct_contact:'Contact',ct_jeugd:'Jeunesse',ct_sabbath:'Visiteur école du sabbat',ct_interested:'Intéressé',ct_student:'Étudiant biblique',ct_doop:'Candidat baptême',ct_lid:'Membre',ct_elderly:'Personne âgée',ct_child:'Enfant',ct_teen:'Adolescent',ct_place:'Lieu',ct_place_pl:'Lieux',ct_church:'Église',ct_church_pl:'Églises',ct_contact_pl:'Contacts',ct_interested_pl:'Intéressés',ct_student_pl:'Étudiants bibliques',ct_sabbath_pl:'Visiteurs école du sabbat',ct_doop_pl:'Candidats baptême',ct_lid_pl:'Membres',
+    person_type_lbl:'Type de personne',ct_contact:'Contact',ct_jeugd:'Jeunesse',ct_sabbath:'Visiteur école du sabbat',ct_interested:'Intéressé',ct_student:'Étudiant biblique',ct_doop:'Candidat baptême',ct_lid:'Membre',ct_elderly:'Personne âgée',ct_child:'Enfant',ct_teen:'Adolescent',ct_place:'Lieu',ct_place_pl:'Lieux',ct_church:'Église',ct_church_pl:'Églises',ct_adult:'Adulte',ct_contact_pl:'Contacts',ct_interested_pl:'Intéressés',ct_student_pl:'Étudiants bibliques',ct_sabbath_pl:'Visiteurs école du sabbat',ct_doop_pl:'Candidats baptême',ct_lid_pl:'Membres',
     planned_lbl:'planifié',
     plan_vacation_day:'Planifier jour de congé',vacation_planned:'Jour de congé planifié',
     doop_badge:'Candidat baptême',
@@ -8354,7 +8355,7 @@ var TRANSLATIONS = {
     studies_goal:'Bibelstudien pro Monat',evang_goal:'Evangelisationsbesuche pro Monat',hours_week_goal:'Stunden pro Woche',followup_goal:'Nachverfolgungsbesuche pro Monat',
     sick_leave:'Krankenstand',holiday:'Urlaub und Freizeit',sick_days_used:'Genommene Krankentage',sick_days_rem:'Verbleibende Krankentage',vacation_remaining:'Verbleibender Urlaub',
     custom_study_new:'Neue Studie',my_studies:'Meine Studien',study_title_lbl:'Titel',study_refs_lbl:'Bibelstellen',study_tags_lbl:'Tags',study_text_lbl:'Inhalt / Notizen',send_gabriel_btn:'An Gabriel senden',study_suggest_edit:'Änderung vorschlagen',study_edit_footer:'Möchtest du eine der Studien bearbeiten oder eine neue hinzufügen? Sende die Studie an:',
-    person_type_lbl:'Personentyp',ct_contact:'Kontakt',ct_jeugd:'Jugend',ct_sabbath:'Sabbatschulbesucher',ct_interested:'Interessierter',ct_student:'Bibelschüler',ct_doop:'Taufkandidat',ct_lid:'Mitglied',ct_elderly:'Senior',ct_child:'Kind',ct_teen:'Teenager',ct_place:'Ort',ct_place_pl:'Orte',ct_church:'Gemeinde',ct_church_pl:'Gemeinden',ct_contact_pl:'Kontakte',ct_interested_pl:'Interessierte',ct_student_pl:'Bibelschüler',ct_sabbath_pl:'Sabbatschulbesucher',ct_doop_pl:'Taufkandidaten',ct_lid_pl:'Mitglieder',
+    person_type_lbl:'Personentyp',ct_contact:'Kontakt',ct_jeugd:'Jugend',ct_sabbath:'Sabbatschulbesucher',ct_interested:'Interessierter',ct_student:'Bibelschüler',ct_doop:'Taufkandidat',ct_lid:'Mitglied',ct_elderly:'Senior',ct_child:'Kind',ct_teen:'Teenager',ct_place:'Ort',ct_place_pl:'Orte',ct_church:'Gemeinde',ct_church_pl:'Gemeinden',ct_adult:'Erwachsener',ct_contact_pl:'Kontakte',ct_interested_pl:'Interessierte',ct_student_pl:'Bibelschüler',ct_sabbath_pl:'Sabbatschulbesucher',ct_doop_pl:'Taufkandidaten',ct_lid_pl:'Mitglieder',
     planned_lbl:'geplant',
     plan_vacation_day:'Urlaubstag planen',vacation_planned:'Urlaubstag geplant',
     doop_badge:'Taufkandidat',
@@ -8507,7 +8508,7 @@ var TRANSLATIONS = {
     studies_goal:'Studii biblice pe lună',evang_goal:'Vizite evanghelizare pe lună',hours_week_goal:'Ore pe săptămână',followup_goal:'Vizite urmărire pe lună',
     sick_leave:'Concediu medical',holiday:'Vacanță și concediu',sick_days_used:'Zile medicale luate',sick_days_rem:'Zile medicale rămase',vacation_remaining:'Concediu rămas',
     custom_study_new:'Studiu nou',my_studies:'Studiile mele',study_title_lbl:'Titlu',study_refs_lbl:'Referințe biblice',study_tags_lbl:'Etichete',study_text_lbl:'Conținut / Note',send_gabriel_btn:'Trimite lui Gabriel',study_suggest_edit:'Sugerează o modificare',study_edit_footer:'Vrei să editezi unul dintre studii sau să adaugi unul nou? Trimite studiul la:',
-    person_type_lbl:'Tip persoană',ct_contact:'Contact',ct_jeugd:'Tineret',ct_sabbath:'Vizitator școală de sabat',ct_interested:'Interesat',ct_student:'Student biblic',ct_doop:'Candidat botez',ct_lid:'Membru',ct_elderly:'Persoană în vârstă',ct_child:'Copil',ct_teen:'Adolescent',ct_place:'Loc',ct_place_pl:'Locuri',ct_church:'Comunitate',ct_church_pl:'Comunități',ct_contact_pl:'Contacte',ct_interested_pl:'Interesați',ct_student_pl:'Studenți biblici',ct_sabbath_pl:'Vizitatori școală de sabat',ct_doop_pl:'Candidați botez',ct_lid_pl:'Membri',
+    person_type_lbl:'Tip persoană',ct_contact:'Contact',ct_jeugd:'Tineret',ct_sabbath:'Vizitator școală de sabat',ct_interested:'Interesat',ct_student:'Student biblic',ct_doop:'Candidat botez',ct_lid:'Membru',ct_elderly:'Persoană în vârstă',ct_child:'Copil',ct_teen:'Adolescent',ct_place:'Loc',ct_place_pl:'Locuri',ct_church:'Comunitate',ct_church_pl:'Comunități',ct_adult:'Adult',ct_contact_pl:'Contacte',ct_interested_pl:'Interesați',ct_student_pl:'Studenți biblici',ct_sabbath_pl:'Vizitatori școală de sabat',ct_doop_pl:'Candidați botez',ct_lid_pl:'Membri',
     planned_lbl:'planificat',
     plan_vacation_day:'Planificați zi de concediu',vacation_planned:'Zi de concediu planificată',
     doop_badge:'Candidat botez',
@@ -8681,7 +8682,7 @@ var TRANSLATIONS = {
     studies_goal:'Studi biblici al mese',evang_goal:'Visite di evangelizzazione al mese',hours_week_goal:'Ore a settimana',followup_goal:'Visite di seguito al mese',
     sick_leave:'Malattia',holiday:'Vacanze e permessi',sick_days_used:'Giorni malattia presi',sick_days_rem:'Giorni malattia rimanenti',vacation_remaining:'Ferie rimanenti',
     custom_study_new:'Nuovo studio',my_studies:'I miei studi',study_title_lbl:'Titolo',study_refs_lbl:'Riferimenti biblici',study_tags_lbl:'Tag',study_text_lbl:'Contenuto / Note',send_gabriel_btn:'Invia a Gabriel',study_suggest_edit:'Suggerisci una modifica',study_edit_footer:'Vuoi modificare uno degli studi o aggiungerne uno nuovo? Invia lo studio a:',
-    person_type_lbl:'Tipo persona',ct_contact:'Contatto',ct_jeugd:'Gioventù',ct_sabbath:'Visitatore scuola del sabato',ct_interested:'Interessato',ct_student:'Studente biblico',ct_doop:'Candidato battesimo',ct_lid:'Membro',ct_elderly:'Anziano',ct_child:'Bambino',ct_teen:'Adolescente',ct_place:'Luogo',ct_place_pl:'Luoghi',ct_church:'Congregazione',ct_church_pl:'Congregazioni',ct_contact_pl:'Contatti',ct_interested_pl:'Interessati',ct_student_pl:'Studenti biblici',ct_sabbath_pl:'Visitatori scuola del sabato',ct_doop_pl:'Candidati battesimo',ct_lid_pl:'Membri',
+    person_type_lbl:'Tipo persona',ct_contact:'Contatto',ct_jeugd:'Gioventù',ct_sabbath:'Visitatore scuola del sabato',ct_interested:'Interessato',ct_student:'Studente biblico',ct_doop:'Candidato battesimo',ct_lid:'Membro',ct_elderly:'Anziano',ct_child:'Bambino',ct_teen:'Adolescente',ct_place:'Luogo',ct_place_pl:'Luoghi',ct_church:'Congregazione',ct_church_pl:'Congregazioni',ct_adult:'Adulto',ct_contact_pl:'Contatti',ct_interested_pl:'Interessati',ct_student_pl:'Studenti biblici',ct_sabbath_pl:'Visitatori scuola del sabato',ct_doop_pl:'Candidati battesimo',ct_lid_pl:'Membri',
     planned_lbl:'pianificato',
     plan_vacation_day:'Pianifica giorno ferie',vacation_planned:'Giorno ferie pianificato',
     doop_badge:'Candidato battesimo',
@@ -8812,7 +8813,7 @@ var TRANSLATIONS = {
     studies_goal:'Estudos bíblicos por mês',evang_goal:'Visitas de evangelismo por mês',hours_week_goal:'Horas por semana',followup_goal:'Visitas de acompanhamento por mês',
     sick_leave:'Licença médica',holiday:'Férias e folgas',sick_days_used:'Dias de doença tirados',sick_days_rem:'Dias de doença restantes',vacation_remaining:'Férias restantes',
     custom_study_new:'Novo estudo',my_studies:'Meus estudos',study_title_lbl:'Título',study_refs_lbl:'Referências bíblicas',study_tags_lbl:'Tags',study_text_lbl:'Conteúdo / Notas',send_gabriel_btn:'Enviar para Gabriel',study_suggest_edit:'Sugerir uma edição',study_edit_footer:'Quer editar um dos estudos ou adicionar um novo? Envie o estudo para:',
-    person_type_lbl:'Tipo de pessoa',ct_contact:'Contato',ct_jeugd:'Jovem',ct_sabbath:'Visitante escola sabática',ct_interested:'Interessado',ct_student:'Estudante da Bíblia',ct_doop:'Candidato batismo',ct_lid:'Membro',ct_elderly:'Idoso',ct_child:'Criança',ct_teen:'Adolescente',ct_place:'Local',ct_place_pl:'Locais',ct_church:'Congregação',ct_church_pl:'Congregações',ct_contact_pl:'Contatos',ct_interested_pl:'Interessados',ct_student_pl:'Estudantes da Bíblia',ct_sabbath_pl:'Visitantes escola sabática',ct_doop_pl:'Candidatos batismo',ct_lid_pl:'Membros',
+    person_type_lbl:'Tipo de pessoa',ct_contact:'Contato',ct_jeugd:'Jovem',ct_sabbath:'Visitante escola sabática',ct_interested:'Interessado',ct_student:'Estudante da Bíblia',ct_doop:'Candidato batismo',ct_lid:'Membro',ct_elderly:'Idoso',ct_child:'Criança',ct_teen:'Adolescente',ct_place:'Local',ct_place_pl:'Locais',ct_church:'Congregação',ct_church_pl:'Congregações',ct_adult:'Adulto',ct_contact_pl:'Contatos',ct_interested_pl:'Interessados',ct_student_pl:'Estudantes da Bíblia',ct_sabbath_pl:'Visitantes escola sabática',ct_doop_pl:'Candidatos batismo',ct_lid_pl:'Membros',
     planned_lbl:'planejado',
     plan_vacation_day:'Planejar dia de férias',vacation_planned:'Dia de férias planejado',
     doop_badge:'Candidato batismo',
@@ -19424,7 +19425,7 @@ function loadDemoData_legacy2(){
   save();
   renderHome();
 }
-var PERSON_TYPES=['contact','jeugd','sabbath','interested','student','doop','lid','elderly','child','teen','place','church'];
+var PERSON_TYPES=['contact','jeugd','sabbath','interested','student','doop','lid','elderly','child','teen','adult','place','church'];
 // 'place' = a location (church, hall, hospital...) saved with an address; shows up in the trip address pickers, not in person pickers.
 var PERSON_TYPE_PLACES=['place','church'];
 function isPlaceContact(cu){return !!(cu&&PERSON_TYPE_PLACES.some(function(p){return (cu.personTypes&&cu.personTypes.indexOf(p)>=0)||cu.personType===p;}));}
@@ -19457,7 +19458,7 @@ document.addEventListener('change',function(ev){
 // between Bible student and Baptism candidate since attending Sabbath school
 // is typically the next step once someone is being studied with.
 var PERSON_TYPE_STAGE=['contact','interested','student','sabbath','doop','lid'];
-var PERSON_TYPE_TAGS=['child','teen','jeugd','elderly'];
+var PERSON_TYPE_TAGS=['child','teen','jeugd','adult','elderly'];
 // Which church a contact attends is only meaningful once they're actually
 // attached to a congregation in some way (Sabbath school visitor, baptism
 // candidate, member, youth, child, elderly) — a plain Contact/Interested/
@@ -19520,7 +19521,7 @@ function getPersonTypeLabel(type){
   // reports that the Children tag "isn't there": it's set on the contact
   // just fine, it just never displayed as its own label anywhere a badge
   // is shown (Contacts tab rows, contact detail popup, Follow-up card).
-  var map={contact:t('ct_contact'),jeugd:t('ct_jeugd'),sabbath:t('ct_sabbath'),interested:t('ct_interested'),student:t('ct_student'),doop:t('ct_doop'),lid:t('ct_lid'),elderly:t('ct_elderly'),child:t('ct_child'),teen:t('ct_teen'),place:t('ct_place'),church:t('ct_church')};
+  var map={contact:t('ct_contact'),jeugd:t('ct_jeugd'),sabbath:t('ct_sabbath'),interested:t('ct_interested'),student:t('ct_student'),doop:t('ct_doop'),lid:t('ct_lid'),elderly:t('ct_elderly'),child:t('ct_child'),teen:t('ct_teen'),adult:t('ct_adult'),place:t('ct_place'),church:t('ct_church')};
   return map[type]||t('ct_contact')||'Contact';
 }
 // Shared "Leden" / "Niet-leden" sectioning for every cursist/student picker
