@@ -1411,6 +1411,8 @@ input[type="radio"]:checked::after{content:'';position:absolute;inset:3px;border
      instead of the left column sitting ~22px higher than the right one. */
   .cursisten-2col-wrap>div>.settings-section-title{margin-top:0}
   .cursisten-flat-2col{column-count:2;column-gap:24px}
+  /* Places card: fill columns of 5 rows, then start the next column */
+  .place-grid{display:grid;grid-auto-flow:column;grid-template-rows:repeat(5,auto);grid-auto-columns:minmax(0,1fr);column-gap:24px}
   /* Rapport → Bijbelstudies list only (the chart+category split above it
      already has its own side-by-side treatment via .rp-split-wrap). */
   #rp-bijbelstudies-list.rp-bs-2col{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
@@ -24067,7 +24069,7 @@ function renderCursistenGrouped(enrichedList){
     h+=(g.key==='place')?'':groupFreqPickerHtml(g.key);
     h+='</div>';
     var _rowsH=items.map(function(cu){return renderCursistCard(cu);}).join('');
-    h+=g.key==='place'?'<div class="card cursisten-flat-2col" style="padding:4px 16px">'+_rowsH+'</div>':wrapCursistenList(_rowsH);
+    h+=g.key==='place'?'<div class="card place-grid" style="padding:4px 16px">'+_rowsH+'</div>':wrapCursistenList(_rowsH);
     h+='</div>';
     firstShown=false;
   });
