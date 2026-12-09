@@ -301,7 +301,7 @@ body{font-family:'Roboto','Segoe UI',system-ui,sans-serif;background:var(--bg);c
 body.settings-open #s-settings{display:block;position:fixed;z-index:901;top:max(12px,4vh);bottom:max(12px,4vh);left:50%;transform:translateX(-50%);width:min(780px,calc(100vw - 24px));overflow-y:auto;-webkit-overflow-scrolling:touch;background:var(--bg);border-radius:20px;box-shadow:0 20px 60px rgba(0,0,0,.35);padding:0 14px 24px;box-sizing:border-box}
 .settings-modal-head{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 2px 10px;margin:0 -2px 6px;background:var(--bg);border-bottom:1px solid var(--border)}
 .settings-modal-head b{font-size:19px;color:var(--text)}
-.settings-modal-head button{font:inherit;font-size:14px;font-weight:700;padding:9px 16px;border-radius:999px;border:1.5px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer}
+.settings-modal-head button{white-space:nowrap;font:inherit;font-size:14px;font-weight:700;padding:9px 16px;border-radius:999px;border:1.5px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer}
 
 /* ═══ CARDS ═══ */
 /* Tiny dark-gray stroke (rather than the previous near-invisible blue tint)
@@ -15429,7 +15429,7 @@ function openSettingsOverlay(){
   if(!document.getElementById('settings-backdrop')){var bd=document.createElement('div');bd.id='settings-backdrop';bd.style.cursor='pointer';var _cl=function(ev){if(ev&&ev.cancelable)ev.preventDefault();if(document.body.classList.contains('settings-open'))closeSettingsOverlay();};bd.addEventListener('pointerdown',_cl);bd.addEventListener('click',_cl);bd.addEventListener('touchstart',_cl,{passive:false});document.body.appendChild(bd);}
   if(!st.querySelector('.settings-modal-head')){
     var hd=document.createElement('div');hd.className='settings-modal-head';
-    hd.innerHTML='<b>'+escapeHtml(t('settings_title'))+'</b><button type="button" onclick="closeSettingsOverlay()">\u2715 '+escapeHtml(tMap({nl:'Sluiten',en:'Close',es:'Cerrar',fr:'Fermer',de:'Schlie\u00dfen',ro:'\u00cenchide',it:'Chiudi',pt:'Fechar'}))+'</button>';
+    hd.innerHTML='<b>'+escapeHtml(t('settings_title'))+'</b><span style="display:flex;gap:8px;align-items:center"><button type="button" onclick="forceAppUpdate()" style="font-size:12.5px;font-weight:600;padding:8px 12px;color:var(--text2)">\u21BB '+escapeHtml(t('force_update_btn'))+'</button><button type="button" onclick="closeSettingsOverlay()">\u2715 '+escapeHtml(tMap({nl:'Sluiten',en:'Close',es:'Cerrar',fr:'Fermer',de:'Schlie\u00dfen',ro:'\u00cenchide',it:'Chiudi',pt:'Fechar'}))+'</button></span>';
     st.insertBefore(hd,st.firstChild);
   }
   st.classList.add('active');
