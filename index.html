@@ -19694,6 +19694,68 @@ function parseCoordAddr(str){
   if(!m[2]&&!m[4]&&!/[.]/.test(m[1]+m[3])&&!/,\d/.test(m[1])&&!/,\d/.test(m[3]))return null; // plain integers are not coordinates
   return (Math.abs(la)<=90&&Math.abs(lo)<=180)?{lat:la,lon:lo}:null;
 }
+// Address suggestions while typing in the contact "Adres" field (Photon / OpenStreetMap, built for search-as-you-type).
+// Picking one fills Adres, Postcode, Plaats and Land.
+(function(){
+  var timer=null,drop=null,lastQ='',seq=0;
+  function pre(id){return id==='edit-c-adres'?'edit-c':'c';}
+  function closeDrop(){if(drop&&drop.parentNode)drop.parentNode.removeChild(drop);drop=null;}
+  function fill(id,v){var el=document.getElementById(id);if(el){el.value=v||'';el.dispatchEvent(new Event('input',{bubbles:true}));}}
+  function pick(inp,p){
+    var street=(p.street||p.name||'')+(p.street&&p.housenumber?' '+p.housenumber:'');
+    var px=pre(inp.id);
+    inp.value=street;
+    fill(px+'-postcode',p.postcode);fill(px+'-plaats',p.city||p.town||p.village||p.county||p.state);fill(px+'-land',p.country);
+    closeDrop();
+  }
+  function show(inp,feats){
+    closeDrop();if(!feats.length)return;
+    drop=document.createElement('div');
+    var r=inp.getBoundingClientRect();
+    drop.style.cssText='position:fixed;z-index:99999;background:var(--surface);border:1.5px solid var(--brand);border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.18);overflow-y:auto;max-height:240px;font-size:14px;left:'+Math.max(4,r.left)+'px;top:'+(r.bottom+4)+'px;min-width:'+Math.max(220,r.width)+'px;max-width:calc(100vw - 16px)';
+    feats.forEach(function(f){
+      var p=f.properties||{};
+      var line1=(p.street||p.name||'')+(p.street&&p.housenumber?' '+p.housenumber:'');
+      var line2=[p.postcode,p.city||p.town||p.village||p.county,p.country].filter(Boolean).join(', ');
+      var row=document.createElement('div');
+      row.style.cssText='padding:8px 12px;cursor:pointer;border-bottom:1px solid var(--border)';
+      row.innerHTML='<div style="color:var(--text);font-weight:600">'+escapeHtml(line1)+'</div><div style="color:var(--text3);font-size:12px">'+escapeHtml(line2)+'</div>';
+      row.onmousedown=function(ev){ev.preventDefault();pick(inp,p);};
+      drop.appendChild(row);
+    });
+    document.body.appendChild(drop);
+  }
+  document.addEventListener('input',function(ev){
+    var inp=ev.target;if(!inp||(inp.id!=='c-adres'&&inp.id!=='edit-c-adres'))return;
+    clearTimeout(timer);
+    var q=inp.value.trim();
+    inp.setAttribute('autocomplete','off');
+    if(q.length<3||parseCoordAddr(q)){closeDrop();return;}
+    timer=setTimeout(function(){
+      var px=pre(inp.id),city=(document.getElementById(px+'-plaats')||{}).value||'';
+      var full=q+(city&&q.toLowerCase().indexOf(city.toLowerCase())<0?' '+city:'');
+      if(full===lastQ)return;lastQ=full;var my=++seq;
+      function nominatimFallback(){
+        fetch('https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=6&accept-language='+encodeURIComponent(LANG||'nl')+'&q='+encodeURIComponent(full))
+          .then(function(r){return r.json();}).then(function(rs){
+            if(my!==seq||document.activeElement!==inp)return;
+            show(inp,(rs||[]).map(function(r){var a=r.address||{};return {properties:{street:a.road||a.pedestrian||a.footway||a.path||'',housenumber:a.house_number||'',postcode:a.postcode||'',city:a.city||a.town||a.village||a.municipality||a.hamlet||'',country:a.country||''}};}).filter(function(f){return f.properties.street;}));
+          }).catch(function(){});
+      }
+      fetch('https://photon.komoot.io/api/?limit=6&lat=52.1&lon=5.3&q='+encodeURIComponent(full))
+        .then(function(r){return r.json();})
+        .then(function(j){
+          if(my!==seq||document.activeElement!==inp)return;
+          var fs=(j&&j.features||[]).filter(function(f){return f.properties&&(f.properties.street||f.properties.name);});
+          if(fs.length)show(inp,fs);else nominatimFallback();
+        })
+        .catch(nominatimFallback);
+    },250);
+  });
+  document.addEventListener('mousedown',function(ev){if(drop&&!drop.contains(ev.target)&&ev.target.id!=='c-adres'&&ev.target.id!=='edit-c-adres')closeDrop();});
+  document.addEventListener('keydown',function(ev){if(ev.key==='Escape')closeDrop();});
+  document.addEventListener('focusout',function(ev){if(ev.target&&(ev.target.id==='c-adres'||ev.target.id==='edit-c-adres'))setTimeout(closeDrop,200);});
+})();
 function calcKmDistance(fromAddr, toAddr, callback){
   // Use Nominatim (OpenStreetMap) geocoding - free, no key needed
   function geocode(addr, cb){
@@ -24645,50 +24707,6 @@ function parsePlainContact(txt){
     apply(txt);
   });
 })();
-// ── Address suggestions for contact address fields (OpenStreetMap/Nominatim) ──
-(function(){
-  var timer=null, map={}, seq=0;
-  function pre(id){return id==='c-adres'?'c-':(id==='edit-c-adres'?'edit-c-':null);}
-  function dl(){
-    var d=document.getElementById('addr-suggest');
-    if(!d){d=document.createElement('datalist');d.id='addr-suggest';document.body.appendChild(d);}
-    return d;
-  }
-  function fill(p,a){
-    function set(id,v){var el=document.getElementById(p+id);if(el&&v)el.value=v;}
-    set('adres',a.adres);set('postcode',a.postcode);set('plaats',a.plaats);set('land',a.land);
-  }
-  document.addEventListener('input',function(ev){
-    var el=ev.target,p=el&&pre(el.id);if(!p)return;
-    el.setAttribute('list','addr-suggest');el.setAttribute('autocomplete','off');
-    var v=el.value;
-    if(map[v]){fill(p,map[v]);return;}   // a suggestion was chosen
-    clearTimeout(timer);
-    if(v.trim().length<4)return;
-    var my=++seq;
-    timer=setTimeout(function(){
-      var lang=LANG||'nl';
-      fetch('https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=6&accept-language='+encodeURIComponent(lang)+'&q='+encodeURIComponent(v))
-        .then(function(r){return r.json();}).then(function(rs){
-          if(my!==seq)return;
-          var d=dl();d.innerHTML='';map={};
-          (rs||[]).forEach(function(r){
-            var a=r.address||{};
-            var street=a.road||a.pedestrian||a.footway||a.path||'';
-            if(!street)return;
-            var adres=street+(a.house_number?' '+a.house_number:'');
-            var plaats=a.city||a.town||a.village||a.municipality||a.hamlet||'';
-            var o={adres:adres,postcode:a.postcode||'',plaats:plaats,land:a.country||''};
-            var label=adres+(plaats?', '+plaats:'');
-            if(map[label])return;
-            map[label]=o;
-            var op=document.createElement('option');op.value=label;d.appendChild(op);
-          });
-        }).catch(function(){});
-    },600);
-  });
-})();
-
 // ── Legacy congregation member list import ──────────────────────────────
 // Single entry point for the Contacts-tab "Importeren" button. There is no
 // embedded member data of any kind here - the app never ships real people
