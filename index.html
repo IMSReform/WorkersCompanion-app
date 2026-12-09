@@ -45189,6 +45189,10 @@ loadLocal().then(function(){
 migrateSettings();
 // Render the app - wrapped in try/catch so any JS error shows the empty state not a blank page
 try {
+  // Read the remembered screen BEFORE applySettings(): in Lite mode (no dashboard) applySettings() redirects the still-active
+  // Home screen to the Logbook, and navTo() saves that as the "last screen" - so the real last screen was always overwritten by 'log'.
+  var _lastScreen=null;
+  try{_lastScreen=localStorage.getItem(LAST_SCREEN_KEY);}catch(e){}
   applySettings();
   // Reopen on whatever screen the user was last on (task: "remember where I
   // was working"), instead of always resetting to Home - falls back to Home
@@ -45196,8 +45200,6 @@ try {
   // it was 'settings'/'bijbelstudies' but the current work role can't see it
   // (navTo() itself already redirects an inaccessible 'bijbelstudies' back
   // to home for the kantoor role).
-  var _lastScreen=null;
-  try{_lastScreen=localStorage.getItem(LAST_SCREEN_KEY);}catch(e){}
   var _restorableScreens=['home','vandaag','log','cursisten','rapport','bijbelstudies','settings','voice','meer','gebed','proyectos'];
   if(_lastScreen&&_restorableScreens.indexOf(_lastScreen)>=0&&_lastScreen!=='home'){
     navTo(_lastScreen);
