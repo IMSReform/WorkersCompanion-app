@@ -19465,7 +19465,30 @@ var PERSON_TYPE_TAGS=['child','teen','jeugd','elderly'];
 // actually present in the DOM right now, called on every ptype checkbox
 // change and once when a form is opened/populated.
 var GEMEENTE_RELEVANT_TYPES=['sabbath','doop','lid','jeugd','child','teen','elderly'];
+// A contact of type Plaats / Gemeente is a location: all person-only fields disappear while it is checked.
+function updatePlaceMode(){
+  [['c-ptype-cb','c'],['edit-c-ptype-cb','edit-c']].forEach(function(p){
+    var boxes=document.querySelectorAll('.'+p[0]);if(!boxes.length)return;
+    var on=false;boxes.forEach(function(cb){if(cb.checked&&PERSON_TYPE_PLACES.indexOf(cb.value)>=0)on=true;});
+    var g=function(id){return document.getElementById(p[1]+'-'+id);};
+    var hide=function(el){if(el)el.style.display=on?'none':'';};
+    var prevLbl=function(el){var x=el&&el.previousElementSibling;return (x&&x.classList&&x.classList.contains('form-label'))?x:null;};
+    hide(g('andere-werker')&&g('andere-werker').closest('label'));
+    var hint=g('andere-werker-hint');if(hint){var aw=g('andere-werker');hint.style.display=(on||!(aw&&aw.checked))?'none':'';}
+    hide(g('freq'));hide(prevLbl(g('freq')));
+    hide(g('extra-zorg')&&g('extra-zorg').closest('label'));
+    hide(g('geloof')&&g('geloof').closest('.field-row'));
+    hide(g('highlights'));hide(prevLbl(g('highlights')));
+    var ach=g('achternaam');hide(ach&&ach.parentNode);
+    var vn=g('voornaam'),vl=prevLbl(vn);
+    if(vl){if(on){if(!vl.dataset.orig)vl.dataset.orig=vl.textContent;vl.textContent=tMap({nl:'Naam',en:'Name',es:'Nombre',fr:'Nom',de:'Name',ro:'Nume',it:'Nome',pt:'Nome'});}else if(vl.dataset.orig){vl.textContent=vl.dataset.orig;delete vl.dataset.orig;}}
+    var wrap=boxes[0].closest('div[style*="gap:12px"]');
+    if(wrap&&wrap.children.length>=3){wrap.children[0].style.display=on?'none':'';wrap.children[1].style.display=on?'none':'';}
+    var gr=g('gemeente-row');if(gr&&on)gr.style.display='none';
+  });
+}
 function updateGemeenteFieldVisibility(){
+  try{updatePlaceMode();}catch(e){}
   function computeShow(cbClass){
     var boxes=document.querySelectorAll('.'+cbClass);
     var show=false;
