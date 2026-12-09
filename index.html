@@ -2399,7 +2399,8 @@ function hideBootSplash(){
           <label class="ptype-chip"><input type="checkbox" class="c-ptype-cb" value="doop" onchange="updateGemeenteFieldVisibility()"><span data-i18n="ct_doop">Doopkandidaat</span></label>
           <label class="ptype-chip"><input type="checkbox" class="c-ptype-cb" value="lid" onchange="updateGemeenteFieldVisibility()"><span data-i18n="ct_lid">Lid</span></label>
         </div>
-        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">
+        <div style="height:1px;background:var(--border);margin:8px 0"></div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px">
           <label class="ptype-chip"><input type="checkbox" class="c-ptype-cb" value="child" onchange="updateGemeenteFieldVisibility()"><span data-i18n="ct_child">Kind</span></label>
           <label class="ptype-chip"><input type="checkbox" class="c-ptype-cb" value="teen" onchange="updateGemeenteFieldVisibility()"><span data-i18n="ct_teen">Tiener</span></label>
           <label class="ptype-chip"><input type="checkbox" class="c-ptype-cb" value="jeugd" onchange="updateGemeenteFieldVisibility()"><span data-i18n="ct_jeugd">Jeugd</span></label>
@@ -19435,7 +19436,7 @@ function personTypeChipsHtml(checkedTypes,cbClass){
     }).join('')+'</div>';
   }
   var placesCol='<div style="display:flex;flex-direction:column;gap:6px;flex-shrink:0">'+PERSON_TYPE_PLACES.map(function(pt){return '<label class="ptype-chip"><input type="checkbox" class="'+cbClass+'" value="'+pt+'" '+(checkedTypes.indexOf(pt)>=0?'checked':'')+' onchange="updateGemeenteFieldVisibility()"><span data-i18n="ct_'+pt+'">'+t('ct_'+pt)+'</span></label>';}).join('')+'</div>';
-  return '<div style="display:flex;gap:12px;align-items:stretch"><div style="flex:1;min-width:0">'+row(PERSON_TYPE_STAGE)+'<div style="height:6px"></div>'+row(PERSON_TYPE_TAGS)+'</div><div style="width:1px;background:var(--border);flex-shrink:0"></div>'+placesCol+'</div>';
+  return '<div style="display:flex;gap:12px;align-items:stretch"><div style="flex:1;min-width:0">'+row(PERSON_TYPE_STAGE)+'<div style="height:1px;background:var(--border);margin:8px 0"></div>'+row(PERSON_TYPE_TAGS)+'</div><div style="width:1px;background:var(--border);flex-shrink:0"></div>'+placesCol+'</div>';
 }
 function getPersonTypeLabel(type){
   // 'child' used to be missing from this map entirely, so any badge for a
