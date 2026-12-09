@@ -24069,7 +24069,7 @@ function renderCursistenGrouped(enrichedList){
     h+=(g.key==='place')?'':groupFreqPickerHtml(g.key);
     h+='</div>';
     var _rowsH=items.map(function(cu){return renderCursistCard(cu);}).join('');
-    h+=g.key==='place'?'<div class="card place-grid" style="padding:4px 16px">'+_rowsH+'</div>':wrapCursistenList(_rowsH);
+    h+=g.key==='place'?'<div class="card cursisten-flat-2col" style="padding:4px 16px">'+_rowsH+'</div>':wrapCursistenList(_rowsH);
     h+='</div>';
     firstShown=false;
   });
