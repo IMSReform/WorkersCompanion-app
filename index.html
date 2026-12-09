@@ -1412,7 +1412,7 @@ input[type="radio"]:checked::after{content:'';position:absolute;inset:3px;border
   .cursisten-2col-wrap>div>.settings-section-title{margin-top:0}
   .cursisten-flat-2col{column-count:2;column-gap:24px}
   /* Places card: fill columns of 5 rows, then start the next column */
-  .place-grid{display:grid;grid-auto-flow:column;grid-template-rows:repeat(5,auto);grid-auto-columns:minmax(0,1fr);column-gap:24px}
+  .place-grid{display:grid;grid-auto-flow:column;grid-template-rows:repeat(5,auto);grid-auto-columns:minmax(260px,1fr);column-gap:24px;overflow-x:auto}
   /* Rapport → Bijbelstudies list only (the chart+category split above it
      already has its own side-by-side treatment via .rp-split-wrap). */
   #rp-bijbelstudies-list.rp-bs-2col{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
