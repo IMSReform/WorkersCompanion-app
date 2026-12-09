@@ -19625,6 +19625,8 @@ function calcKmDistance(fromAddr, toAddr, callback){
     var _c=parseCoordAddr(addr);if(_c){cb(_c);return;}
     // Nominatim often misses house numbers with a letter ("41A") or unknown numbers: retry with simpler versions of the address.
     var parts=String(addr).split(',').map(function(p){return p.trim();}).filter(Boolean),tries=[String(addr)];
+    // "Stadswerf, 50, Almere": a house number in its own comma part belongs to the street before it
+    if(parts.length>2&&/^\d+\s*[A-Za-z]{0,3}$/.test(parts[1])){parts=[parts[0]+' '+parts[1]].concat(parts.slice(2));tries.unshift(parts.join(', '));}
     if(parts.length){
       var p0=parts[0],rest=parts.slice(1);
       var noLetter=p0.replace(/(\d+)\s*[A-Za-z]{1,3}$/,'$1'),noNr=p0.replace(/\s*\d+\s*[A-Za-z]{0,3}$/,'');
@@ -19794,7 +19796,7 @@ function kmAddrCalc(prefix,leg){
   calcKmRoute(pts,function(k0){done(k0==null?null:k0);});
   function done(km){
     if(km==null){say(tMap({nl:'Niet gelukt: controleer de adressen',en:'Could not calculate: check the addresses',es:'No se pudo: revisa las direcciones',fr:'Échec : vérifiez les adresses',de:'Nicht möglich: Adressen prüfen',ro:'Nu s-a putut: verifică adresele',it:'Non riuscito: controlla gli indirizzi',pt:'Não foi possível: verifique os endereços'}));return;}
-    if(kmEl){var prevKm=parseFloat(kmEl.value)||0;kmEl.value=km;kmEl.dispatchEvent(new Event('input',{bubbles:true}));
+    if(kmEl){var prevKm=parseFloat(kmEl.value)||0;kmEl.value=km;kmEl.dispatchEvent(new Event('input',{bubbles:true}));kmEl.dataset.auto='1';
       var rw=document.getElementById(prefix+'-retour-wrap'),re=document.getElementById(prefix+'-km-retour');
       if(!r&&rw&&rw.style.display!=='none'&&re&&(!re.value||parseFloat(re.value)===prevKm))re.value=km; // the way back is the same route
     }
@@ -19869,6 +19871,24 @@ function kmReadLegs(prefix,kind){
   });
   return out;
 }
+// Auto-calculate: as soon as both Van and Naar are filled, the km is worked out (only while the km is empty or was itself calculated, never over a number typed by hand).
+document.addEventListener('input',function(ev){var el=ev.target;if(el&&el.dataset&&el.dataset.auto&&ev.isTrusted)delete el.dataset.auto;});
+document.addEventListener('change',function(ev){
+  var t0=ev.target;if(!t0||!t0.tagName||t0.tagName!=='INPUT')return;
+  try{
+    if(t0.classList.contains('leg-van')||t0.classList.contains('leg-naar')){
+      var row=t0.closest('.trip-leg-x');if(!row)return;
+      var v=row.querySelector('.leg-van').value.trim(),n=row.querySelector('.leg-naar').value.trim(),k=row.querySelector('.leg-km');
+      if(v&&n&&(!(parseFloat(k.value)>0)||k.dataset.auto))kmLegCalc(row.querySelector('button'));
+      return;
+    }
+    var m=(t0.id||'').match(/^(.*)-(van|naar|rvan|rnaar)$/);if(!m)return;
+    var r=m[2].charAt(0)==='r'&&m[2]!=='naar'&&m[2]!=='van';
+    var vEl=document.getElementById(m[1]+(r?'-rvan':'-van')),nEl=document.getElementById(m[1]+(r?'-rnaar':'-naar')),kEl=document.getElementById(m[1]+(r?'-km-retour':'-km'));
+    if(!vEl||!nEl||!kEl||!document.getElementById(m[1]+'-calc-link'+(r?'-x':''))&&!document.getElementById(m[1]+(r?'-calc-info-r':'-calc-info')))return;
+    if(vEl.value.trim()&&nEl.value.trim()&&(!(parseFloat(kEl.value)>0)||kEl.dataset.auto))kmAddrCalc(m[1],r?'r':undefined);
+  }catch(e0){}
+});
 function kmLegSum(legs,key){return (legs||[]).reduce(function(a,l){return a+(parseFloat(l[key])||0);},0);}
 // "Berekenen" on an extra Van/Naar row: measures that row's own distance.
 function kmLegCalc(btn){
@@ -19880,7 +19900,7 @@ function kmLegCalc(btn){
   calcKmDistance(a.value.trim(),b.value.trim(),function(km){
     btn.textContent=old;
     if(km==null){k.value='';k.placeholder='?';return;}
-    k.value=km;k.dispatchEvent(new Event('input',{bubbles:true}));
+    k.value=km;k.dispatchEvent(new Event('input',{bubbles:true}));k.dataset.auto='1';
   });
 }
 function kmViaAdd(prefix){
