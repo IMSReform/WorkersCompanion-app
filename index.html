@@ -19610,9 +19610,18 @@ function wizPickRepeat(){
 }
 function cancelWiz(){navTo(currentScreen==='wizard'?'home':currentScreen);}
 
+// "51.8456, 5.9321" (also "51,8456 5,9321") typed instead of an address = exact point, no address lookup.
+function parseCoordAddr(str){
+  var v=String(str||'').trim().replace(/[°]/g,'');
+  var m=v.match(/^(-?\d{1,2}\.\d+)\s*[,;\s]\s*(-?\d{1,3}\.\d+)$/)||v.match(/^(-?\d{1,2},\d+)\s*[;\s]\s*(-?\d{1,3},\d+)$/);
+  if(!m)return null;
+  var la=parseFloat(m[1].replace(',','.')),lo=parseFloat(m[2].replace(',','.'));
+  return (Math.abs(la)<=90&&Math.abs(lo)<=180)?{lat:la,lon:lo}:null;
+}
 function calcKmDistance(fromAddr, toAddr, callback){
   // Use Nominatim (OpenStreetMap) geocoding - free, no key needed
   function geocode(addr, cb){
+    var _c=parseCoordAddr(addr);if(_c){cb(_c);return;}
     fetch('https://nominatim.openstreetmap.org/search?format=json&q='+encodeURIComponent(addr)+'&limit=1',
       {headers:{'Accept-Language':'nl,en','User-Agent':'ZDAApp/1.0'}})
       .then(function(r){return r.json();})
@@ -19708,7 +19717,7 @@ function readVehicle(prefix){
 // Travel addresses (from / to) - needed to justify reimbursed kilometres. The two text fields offer
 // saved places (home address, contacts with an address, addresses used before) through one shared <datalist>.
 function addrHome(){var s0=db.settings||{};return [s0.myAdres,s0.myAdresPostcode,s0.myAdresCity,s0.myAdresCountry].filter(Boolean).join(', ');}
-function addrOfContact(cu){return [cu.adres,cu.postcode,cu.plaats,cu.land].filter(Boolean).join(', ');}
+function addrOfContact(cu){if(parseCoordAddr(cu.adres))return String(cu.adres).trim();return [cu.adres,cu.postcode,cu.plaats,cu.land].filter(Boolean).join(', ');}
 function addrPlacesRefresh(){
   var seen={},o='';
   function add(v,l){v=String(v||'').trim();if(!v||seen[v])return;seen[v]=1;o+='<option value="'+escapeHtml(v)+'" label="'+escapeHtml(l||'')+'"></option>';}
