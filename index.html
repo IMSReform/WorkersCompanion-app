@@ -19612,10 +19612,14 @@ function cancelWiz(){navTo(currentScreen==='wizard'?'home':currentScreen);}
 
 // "51.8456, 5.9321" (also "51,8456 5,9321") typed instead of an address = exact point, no address lookup.
 function parseCoordAddr(str){
-  var v=String(str||'').trim().replace(/[°]/g,'');
-  var m=v.match(/^(-?\d{1,2}\.\d+)\s*[,;\s]\s*(-?\d{1,3}\.\d+)$/)||v.match(/^(-?\d{1,2},\d+)\s*[;\s]\s*(-?\d{1,3},\d+)$/);
-  if(!m)return null;
-  var la=parseFloat(m[1].replace(',','.')),lo=parseFloat(m[2].replace(',','.'));
+  var v=String(str||'').trim().replace(/[°º]/g,'');
+  // two numbers (dot or comma decimals), optional N/S/E/W letters, separated by comma/semicolon/space
+  var re=/^(-?\d{1,3}(?:[.,]\d+)?)\s*([NSEWnsew])?\s*[,;\s]\s*(-?\d{1,3}(?:[.,]\d+)?)\s*([NSEWnsew])?$/;
+  var m=v.match(re);if(!m)return null;
+  var la=parseFloat(m[1].replace(',','.')),lo=parseFloat(m[3].replace(',','.')),l1=(m[2]||'').toUpperCase(),l2=(m[4]||'').toUpperCase();
+  if((l1==='E'||l1==='W')&&(l2==='N'||l2==='S')){var tmp=la;la=lo;lo=tmp;var tl=l1;l1=l2;l2=tl;}
+  if(l1==='S')la=-Math.abs(la);if(l2==='W')lo=-Math.abs(lo);
+  if(!m[2]&&!m[4]&&!/[.]/.test(m[1]+m[3])&&!/,\d/.test(m[1])&&!/,\d/.test(m[3]))return null; // plain integers are not coordinates
   return (Math.abs(la)<=90&&Math.abs(lo)<=180)?{lat:la,lon:lo}:null;
 }
 function calcKmDistance(fromAddr, toAddr, callback){
