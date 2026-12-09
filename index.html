@@ -15484,6 +15484,8 @@ function navTo(screen){
   else if(screen==='meer'&&typeof renderMeer==='function'){renderMeer();}
   else if(screen==='gebed'&&typeof renderGebed==='function'){renderGebed();}
   if(screen==='settings'){renderCategorySettings();applySettings();renderDriveStatus();updateReminderBar();}
+  // A new screen always starts at the top (the page used to keep the scroll position of the previous screen, e.g. the bottom of the log).
+  if(screen!=='log'){try{window.scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0;var _sm=document.getElementById('screen-main');if(_sm)_sm.scrollTop=0;var _se=document.getElementById('s-'+screen);if(_se)_se.scrollTop=0;}catch(e0){}}
 }
 
 function renderSubbar(screen){
