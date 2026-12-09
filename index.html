@@ -19371,6 +19371,17 @@ function loadDemoData_legacy2(){
 var PERSON_TYPES=['contact','jeugd','sabbath','interested','student','doop','lid','elderly','child','teen','place'];
 // 'place' = a location (church, hall, hospital...) saved with an address; shows up in the trip address pickers, not in person pickers.
 function isPlaceContact(cu){return !!(cu&&((cu.personTypes&&cu.personTypes.indexOf('place')>=0)||cu.personType==='place'));}
+// 'Plaats' is exclusive: checking it clears every person type, checking any person type clears it.
+document.addEventListener('change',function(ev){
+  var cb=ev.target;if(!cb||!cb.classList||!cb.checked)return;
+  var cls=cb.classList.contains('c-ptype-cb')?'c-ptype-cb':(cb.classList.contains('edit-c-ptype-cb')?'edit-c-ptype-cb':'');
+  if(!cls)return;
+  document.querySelectorAll('.'+cls).forEach(function(o){
+    if(o===cb)return;
+    if(cb.value==='place'||o.value==='place')o.checked=false;
+  });
+  try{updateGemeenteFieldVisibility();}catch(e){}
+});
 // The picker used to be one flat flex-wrap row, which just happened to
 // break onto two lines at most phone widths - not an intentional grouping,
 // so it looked arbitrary (e.g. "Lid" landing next to "Doopkandidaat" by
