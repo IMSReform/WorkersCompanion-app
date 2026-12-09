@@ -1356,6 +1356,9 @@ input[type="radio"]:checked::after{content:'';position:absolute;inset:3px;border
 @media(max-width:620px){.trip-leg{grid-template-columns:1fr 1fr 1fr}.trip-leg>div:nth-child(1),.trip-leg>div:nth-child(2){grid-column:1/-1}}
 .trip-via-row{display:flex;gap:8px;align-items:center;margin-bottom:6px}
 .trip-via-row input{flex:1;min-width:0}
+.trip-legrow{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:center;margin-top:8px}
+.trip-legrow input{min-width:0}
+@media(max-width:620px){.trip-legrow{grid-template-columns:1fr auto}.trip-legrow input:nth-child(2){grid-column:1}.trip-legrow .trip-via-x{grid-row:1/3;grid-column:2}}
 .trip-via-x{border:none;background:none;color:var(--text3);font-size:18px;line-height:1;cursor:pointer;padding:4px 8px}
 .trip-foot{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap}
 @media(max-width:620px){.trip-addr{grid-template-columns:1fr}}
@@ -19766,7 +19769,21 @@ function kmAddrCalc(prefix,leg){
   var pts=[van];
   if(!r)Array.prototype.forEach.call(document.querySelectorAll('#'+prefix+'-via-list input'),function(i){kmAddrPicked(i);var v=i.value.trim();if(v)pts.push(v);});
   pts.push(naar);
-  calcKmRoute(pts,function(km){
+  // extra Van→Naar pairs added with "+" (each measured on its own, then summed)
+  var extraPairs=[];
+  Array.prototype.forEach.call(document.querySelectorAll('#'+prefix+'-legs-'+(r?'r':'h')+' .trip-legrow'),function(row){
+    var a1=row.querySelector('.leg-van'),b1=row.querySelector('.leg-naar');kmAddrPicked(a1);kmAddrPicked(b1);
+    if(a1.value.trim()&&b1.value.trim())extraPairs.push([a1.value.trim(),b1.value.trim()]);
+  });
+  function sumPairs(i,acc,done){
+    if(i>=extraPairs.length){done(acc);return;}
+    calcKmDistance(extraPairs[i][0],extraPairs[i][1],function(k){if(k==null){done(null);return;}sumPairs(i+1,acc+k,done);});
+  }
+  calcKmRoute(pts,function(k0){
+    if(k0==null){done(null);return;}
+    sumPairs(0,k0,function(t0){done(t0==null?null:Math.round(t0*100)/100);});
+  });
+  function done(km){
     if(km==null){say(tMap({nl:'Niet gelukt: controleer de adressen',en:'Could not calculate: check the addresses',es:'No se pudo: revisa las direcciones',fr:'Échec : vérifiez les adresses',de:'Nicht möglich: Adressen prüfen',ro:'Nu s-a putut: verifică adresele',it:'Non riuscito: controlla gli indirizzi',pt:'Não foi possível: verifique os endereços'}));return;}
     if(kmEl){var prevKm=parseFloat(kmEl.value)||0;kmEl.value=km;kmEl.dispatchEvent(new Event('input',{bubbles:true}));
       var rw=document.getElementById(prefix+'-retour-wrap'),re=document.getElementById(prefix+'-km-retour');
@@ -19774,7 +19791,7 @@ function kmAddrCalc(prefix,leg){
     }
     try{kmTotalUpdate(prefix);}catch(e0){}
     say('≈ '+km+' '+distUnit()+' '+tMap({nl:'(enkele reis, route)',en:'(one way, by road)',es:'(solo ida, por carretera)',fr:'(aller simple, par la route)',de:'(einfache Fahrt, Straße)',ro:'(dus, pe șosea)',it:'(solo andata, su strada)',pt:'(só ida, por estrada)'}));
-  });
+  }
 }
 // When someone types a contact's name (or picks it), swap it for that contact's address.
 function kmAddrPicked(inp){
@@ -19805,6 +19822,27 @@ function kmAddrWarnHtml(list,blocking){
 function kmViaRowHtml(prefix,val){
   var ph=tMap({nl:'Tussenstop: adres of persoon',en:'Stop on the way: address or person',es:'Parada: dirección o persona',fr:'Étape : adresse ou personne',de:'Zwischenhalt: Adresse oder Person',ro:'Oprire: adresă sau persoană',it:'Tappa: indirizzo o persona',pt:'Paragem: endereço ou pessoa'});
   return '<div class="trip-via-row"><input type="text" list="addr-places" autocomplete="off" placeholder="'+escapeHtml(ph)+'" value="'+escapeHtml(val||'')+'" onchange="kmAddrPicked(this)"><button type="button" class="trip-via-x" onclick="this.parentNode.remove()" aria-label="-">&minus;</button></div>';
+}
+// Extra legs (flight-style): every "+" adds another Van + Naar pair, for the outbound ('h') and the return ('r') trip.
+function kmLegRowHtml(van,naar){
+  var l1=tMap({nl:'Van',en:'From',es:'Desde',fr:'De',de:'Von',ro:'De la',it:'Da',pt:'De'}),l2=tMap({nl:'Naar',en:'To',es:'Hasta',fr:'Vers',de:'Nach',ro:'Către',it:'A',pt:'Para'});
+  return '<div class="trip-legrow"><input type="text" class="leg-van" list="addr-places" autocomplete="off" placeholder="'+escapeHtml(l1)+'" value="'+escapeHtml(van||'')+'" onchange="kmAddrPicked(this)"><input type="text" class="leg-naar" list="addr-places" autocomplete="off" placeholder="'+escapeHtml(l2)+'" value="'+escapeHtml(naar||'')+'" onchange="kmAddrPicked(this)"><button type="button" class="trip-via-x" onclick="this.parentNode.remove()" aria-label="-">&minus;</button></div>';
+}
+function kmLegAdd(prefix,kind){
+  var list=document.getElementById(prefix+'-legs-'+kind);if(!list)return;
+  var prev=list.querySelector('.trip-legrow:last-child .leg-naar');
+  var main=document.getElementById(prefix+(kind==='r'?'-rnaar':'-naar'));
+  var start=prev?prev.value:(main?main.value:'');
+  list.insertAdjacentHTML('beforeend',kmLegRowHtml(start,''));
+  var ins=list.querySelectorAll('.trip-legrow:last-child input');if(ins[1])ins[1].focus();
+}
+function kmReadLegs(prefix,kind){
+  var out=[];
+  Array.prototype.forEach.call(document.querySelectorAll('#'+prefix+'-legs-'+kind+' .trip-legrow'),function(r){
+    var v=r.querySelector('.leg-van').value.trim(),n=r.querySelector('.leg-naar').value.trim();
+    if(v||n)out.push({van:v,naar:n});
+  });
+  return out;
 }
 function kmViaAdd(prefix){
   var list=document.getElementById(prefix+'-via-list');if(!list)return;
@@ -19840,11 +19878,12 @@ function kmTripCardHtml(prefix,e,extraHtml){
      +'<div id="'+noteId+'-wrap" style="display:'+(noteVal?'block':'none')+';margin-top:6px"><input type="text" id="'+noteId+'" placeholder="'+escapeHtml(notePh)+'" value="'+escapeHtml(noteVal||'')+'" style="width:100%"></div>';
   }
   h+=legHtml(prefix+'-van',prefix+'-naar',e.vanAdres,e.naarAdres,prefix+'-km',heen,false,prefix+'-calc-info',prefix+'-trip-note',e.reisOpmerking,prefix+'-reisuren',Math.max(0,(parseFloat(e.reisUren)||0)-(parseFloat(e.reisUrenRetour)||0)),
-    '<button type="button" class="btn sm" id="'+prefix+'-retour-link" data-compact="1" title="'+escapeHtml(kmRetourAddLbl())+'" aria-label="'+escapeHtml(kmRetourAddLbl())+'" onclick="toggleKmRetour(\''+prefix+'\')" style="padding:6px 14px;font-weight:800;display:'+(hasRet?'none':'inline-flex')+'"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button><button type="button" class="btn sm" title="'+escapeHtml(viaLbl+' — '+addAddr)+'" aria-label="'+escapeHtml(addAddr)+'" onclick="kmViaAdd(\''+prefix+'\')" style="padding:6px 14px;font-weight:800">+</button>');
+    '<button type="button" class="btn sm" id="'+prefix+'-retour-link" data-compact="1" title="'+escapeHtml(kmRetourAddLbl())+'" aria-label="'+escapeHtml(kmRetourAddLbl())+'" onclick="toggleKmRetour(\''+prefix+'\')" style="padding:6px 14px;font-weight:800;display:'+(hasRet?'none':'inline-flex')+'"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button><button type="button" class="btn sm" title="'+escapeHtml(addAddr)+'" aria-label="'+escapeHtml(addAddr)+'" onclick="kmLegAdd(\''+prefix+'\',\'h\')" style="padding:6px 14px;font-weight:800">+</button>');
+  h+='<div id="'+prefix+'-legs-h">'+(e.legsExtra||[]).map(function(l){return kmLegRowHtml(l.van,l.naar);}).join('')+'</div>';
   h+='<div class="trip-via" id="'+prefix+'-via-wrap" style="display:'+(vias.length?'block':'none')+'"><span class="form-label" style="font-size:11px">'+viaLbl+'</span><div id="'+prefix+'-via-list">'+vias.map(function(v){return kmViaRowHtml(prefix,v);}).join('')+'</div></div>';
   h+='<div class="trip-foot">'+kmSwImportBtnHtml(prefix)+'</div><div id="'+prefix+'-swimp-list" style="display:none;margin-top:8px"></div>';
   h+='<div id="'+prefix+'-retour-wrap" style="display:'+(hasRet?'block':'none')+'"><div class="trip-sub">'+kmRetourWordLbl()+'</div>'+legHtml(prefix+'-rvan',prefix+'-rnaar',rvan,rnaar,prefix+'-km-retour',(hasRet?e.kmRetour:''),true,prefix+'-calc-info-r',prefix+'-trip-note-r',e.reisOpmerkingRetour,prefix+'-reisuren-r',e.reisUrenRetour,
-    '<button type="button" class="btn sm" id="'+prefix+'-retour-rm" title="'+escapeHtml(kmRetourRemoveLbl())+'" aria-label="'+escapeHtml(kmRetourRemoveLbl())+'" onclick="toggleKmRetour(\''+prefix+'\')" style="padding:6px 14px;font-weight:800">&minus;</button>')+'</div>';
+    '<button type="button" class="btn sm" title="'+escapeHtml(addAddr)+'" aria-label="'+escapeHtml(addAddr)+'" onclick="kmLegAdd(\''+prefix+'\',\'r\')" style="padding:6px 14px;font-weight:800">+</button><button type="button" class="btn sm" id="'+prefix+'-retour-rm" title="'+escapeHtml(kmRetourRemoveLbl())+'" aria-label="'+escapeHtml(kmRetourRemoveLbl())+'" onclick="toggleKmRetour(\''+prefix+'\')" style="padding:6px 14px;font-weight:800">&minus;</button>')+'<div id="'+prefix+'-legs-r">'+(e.legsExtraR||[]).map(function(l){return kmLegRowHtml(l.van,l.naar);}).join('')+'</div></div>';
   h+='<div class="trip-total" id="'+prefix+'-total" data-lbl="'+escapeHtml(totLbl)+'"></div>';
   h+=vehicleSelectHtml(prefix,e.vehicle||'');
   if(extraHtml)h+='<div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border)">'+extraHtml+'</div>';
@@ -19915,6 +19954,7 @@ function toggleKmRetour(prefix){
     if(!link.hasAttribute('data-compact'))link.textContent=kmRetourAddLbl();else link.style.display='inline-flex';
     setTimeout(function(){try{kmTotalUpdate(prefix);}catch(e){}},0);
     if(retourInput)retourInput.value='';
+    var _lr=document.getElementById(prefix+'-legs-r');if(_lr)_lr.innerHTML='';
     var _rv0=document.getElementById(prefix+'-rvan'),_rn0=document.getElementById(prefix+'-rnaar');if(_rv0)_rv0.value='';if(_rn0)_rn0.value='';
     if(viaWrap&&!viaWrap.querySelector('.trip-via-row input'))viaWrap.style.display='none';
   }else{
@@ -19951,8 +19991,9 @@ function readKmWithRetour(prefix){
   var nrEl=document.getElementById(prefix+'-trip-note-r'),noteR=nrEl?nrEl.value.trim():undefined;
   var rvEl=document.getElementById(prefix+'-rvan'),rnEl=document.getElementById(prefix+'-rnaar');
   var rvan=(retourActive&&rvEl)?rvEl.value.trim():undefined,rnaar=(retourActive&&rnEl)?rnEl.value.trim():undefined;
-  if(retourActive&&retour>0)return {km:heen+retour,kmHeen:heen,kmRetour:retour,vehicle:veh,van:van,naar:naar,via:via,note:note,rvan:rvan,rnaar:rnaar,noteR:noteR};
-  return {km:heen,kmHeen:null,kmRetour:null,vehicle:veh,van:van,naar:naar,via:via,note:note};
+  var legs=document.getElementById(prefix+'-legs-h')?kmReadLegs(prefix,'h'):undefined,legsR=(retourActive&&document.getElementById(prefix+'-legs-r'))?kmReadLegs(prefix,'r'):undefined;
+  if(retourActive&&retour>0)return {km:heen+retour,kmHeen:heen,kmRetour:retour,vehicle:veh,van:van,naar:naar,via:via,note:note,rvan:rvan,rnaar:rnaar,noteR:noteR,legs:legs,legsR:legsR};
+  return {km:heen,kmHeen:null,kmRetour:null,vehicle:veh,van:van,naar:naar,via:via,note:note,legs:legs};
 }
 // Small " (12 + 12 retour)" suffix for anywhere that already prints a km
 // number and wants to show the heen/retour breakdown alongside the total -
@@ -31674,7 +31715,7 @@ function parseLegacyReportCSV(text){
 // copy of a single entry according to the user's saved prefs.
 function filterExportEntry(e,prefs){
   var ee=Object.assign({},e);
-  if(prefs.km===false){delete ee.km;delete ee.vanAdres;delete ee.naarAdres;delete ee.viaAdressen;delete ee.reisOpmerking;delete ee.retourVan;delete ee.retourNaar;delete ee.reisOpmerkingRetour;}
+  if(prefs.km===false){delete ee.km;delete ee.vanAdres;delete ee.naarAdres;delete ee.viaAdressen;delete ee.legsExtra;delete ee.legsExtraR;delete ee.reisOpmerking;delete ee.retourVan;delete ee.retourNaar;delete ee.reisOpmerkingRetour;}
   if(prefs.kosten===false)delete ee.kosten;
   if(prefs.timelineDetail===false){
     delete ee.omschrijving;
@@ -44085,11 +44126,11 @@ function openEditEntryModal(entryId,skipSummary){
     var heenLbl=tMap({nl:'Heen',en:'Outbound',es:'Ida',fr:'Aller',de:'Hinfahrt',ro:'Dus',it:'Andata',pt:'Ida'});
     var retLbl=tMap({nl:'Retour',en:'Return',es:'Vuelta',fr:'Retour',de:'Rückfahrt',ro:'Întoarcere',it:'Ritorno',pt:'Volta'});
     var totLbl=tMap({nl:'Totaal',en:'Total',es:'Total',fr:'Total',de:'Gesamt',ro:'Total',it:'Totale',pt:'Total'});
-    var route=escapeHtml(e.vanAdres||'?')+' → '+((e.viaAdressen||[]).map(function(v){return escapeHtml(v)+' → ';}).join(''))+escapeHtml(e.naarAdres||'?');
+    var route=escapeHtml(e.vanAdres||'?')+' → '+((e.viaAdressen||[]).map(function(v){return escapeHtml(v)+' → ';}).join(''))+escapeHtml(e.naarAdres||'?')+((e.legsExtra||[]).map(function(l){return ' · '+escapeHtml(l.van||'?')+' → '+escapeHtml(l.naar||'?');}).join(''));
     var heenKm=hasRet?(e.kmHeen!=null?e.kmHeen:km-parseFloat(e.kmRetour)):km;
     eeSumRow(heenLbl, legRow(route,fmtLeg(heenKm,rtH))+sub(e.reisOpmerking?escapeHtml(e.reisOpmerking):''));
     if(hasRet){
-      eeSumRow(retLbl, legRow(escapeHtml(e.retourVan||e.naarAdres||'?')+' → '+escapeHtml(e.retourNaar||e.vanAdres||'?'),fmtLeg(parseFloat(e.kmRetour),rtR))+sub(e.reisOpmerkingRetour?escapeHtml(e.reisOpmerkingRetour):''));
+      eeSumRow(retLbl, legRow(escapeHtml(e.retourVan||e.naarAdres||'?')+' → '+escapeHtml(e.retourNaar||e.vanAdres||'?')+((e.legsExtraR||[]).map(function(l){return ' · '+escapeHtml(l.van||'?')+' → '+escapeHtml(l.naar||'?');}).join('')),fmtLeg(parseFloat(e.kmRetour),rtR))+sub(e.reisOpmerkingRetour?escapeHtml(e.reisOpmerkingRetour):''));
       eeSumRow(totLbl, '<div style="font-size:16px;font-weight:800;text-align:right;padding-right:0">'+fmtLeg(km,rt)+'</div>');
     }
   })();
@@ -44450,6 +44491,8 @@ function eeReadFormInto(e){
     if(eeKmR2.noteR)e.reisOpmerkingRetour=eeKmR2.noteR;else delete e.reisOpmerkingRetour;
     if(eeKmR2.rvan||eeKmR2.rnaar){e.retourVan=eeKmR2.rvan||'';e.retourNaar=eeKmR2.rnaar||'';}else{delete e.retourVan;delete e.retourNaar;}
     if(eeKmR2.via!==undefined){if(eeKmR2.via.length)e.viaAdressen=eeKmR2.via;else delete e.viaAdressen;}
+    if(eeKmR2.legs!==undefined){if(eeKmR2.legs.length)e.legsExtra=eeKmR2.legs;else delete e.legsExtra;}
+    if(eeKmR2.legsR!==undefined&&eeKmR2.legsR.length)e.legsExtraR=eeKmR2.legsR;else delete e.legsExtraR;
     var _tn2=document.getElementById('ee-trip-note');if(_tn2){var _tv2=_tn2.value.trim();if(_tv2)e.reisOpmerking=_tv2;else delete e.reisOpmerking;}
     if(eeKmR2.kmHeen!=null){e.kmHeen=eeKmR2.kmHeen;e.kmRetour=eeKmR2.kmRetour;}
     else{delete e.kmHeen;delete e.kmRetour;}
@@ -44647,6 +44690,8 @@ function saveEditEntry(entryId){
     if(eeKmR.noteR)e.reisOpmerkingRetour=eeKmR.noteR;else delete e.reisOpmerkingRetour;
     if(eeKmR.rvan||eeKmR.rnaar){e.retourVan=eeKmR.rvan||'';e.retourNaar=eeKmR.rnaar||'';}else{delete e.retourVan;delete e.retourNaar;}
     if(eeKmR.via!==undefined){if(eeKmR.via.length)e.viaAdressen=eeKmR.via;else delete e.viaAdressen;}
+    if(eeKmR.legs!==undefined){if(eeKmR.legs.length)e.legsExtra=eeKmR.legs;else delete e.legsExtra;}
+    if(eeKmR.legsR!==undefined&&eeKmR.legsR.length)e.legsExtraR=eeKmR.legsR;else delete e.legsExtraR;
     var _tn=document.getElementById('ee-trip-note');if(_tn){var _tv=_tn.value.trim();if(_tv)e.reisOpmerking=_tv;else delete e.reisOpmerking;}
     if(eeKmR.kmHeen!=null){e.kmHeen=eeKmR.kmHeen;e.kmRetour=eeKmR.kmRetour;}
     else{delete e.kmHeen;delete e.kmRetour;}
