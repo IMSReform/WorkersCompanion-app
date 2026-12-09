@@ -47174,6 +47174,13 @@ function roosterAutoGenereer(){
       return;
     }
 
+    // Someone with a maximum ("max 3x") is spread over the whole period instead of being used up in the first
+    // Sabbaths: their k-th turn only opens from Sabbath floor(k * total / max) onwards. Only a preference -
+    // if nobody else is left for the slot, the paced-out people are still used.
+    var _sabIdx=sabbaths.indexOf(sab);
+    var _paced=avail.filter(function(s){ return !s.maxKeer || _sabIdx>=Math.floor((spCount[s.id]||0)*_nSab/s.maxKeer); });
+    if(_paced.length) avail=_paced;
+
     // Prefer speakers with church preference for this church
     var prefPool=avail.filter(function(s){return (s.voorkeur||[]).indexOf(kerkId)>=0;});
     var pool=prefPool.length?prefPool:avail;
