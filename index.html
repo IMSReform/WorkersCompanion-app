@@ -20200,6 +20200,7 @@ function renderWiz(){
       c.innerHTML=`<div class="wiz-q">${t('wizard_travel_title')}</div>
       <div class="wiz-hint" style="margin-bottom:0">${t('wizard_linked_to')} <strong>${getCatLabel(draft.travelLabel)}</strong></div>
       <div class="travel-box">
+        ${kmAddrBlockHtml('w',draft.vanAdres,draft.naarAdres,{via:draft.viaAdressen,note:draft.reisOpmerking,retour:draft.kmRetour!=null&&parseFloat(draft.kmRetour)>0})}
         <div class="field-row">
           <div class="hrs"><span class="form-label">${t('wizard_travel_hours')}</span>${travelHoursInput('w-reisuren',draft.reisUren||draft._autoTravelUren||0,'')}</div>
           <div>
@@ -20224,7 +20225,6 @@ function renderWiz(){
             ${kmRetourBlockHtml('w',draft.kmRetour,draft.vehicle,draft.vanAdres,draft.naarAdres,true)}
           </div>
         </div>
-        ${kmAddrBlockHtml('w',draft.vanAdres,draft.naarAdres,{via:draft.viaAdressen,note:draft.reisOpmerking,retour:draft.kmRetour!=null&&parseFloat(draft.kmRetour)>0})}
         <div style="margin-top:10px">
           <span class="form-label">${t('wizard_expense_label')}</span>
           <input type="number" id="w-kosten" min="0" step="0.01" placeholder="0.00 (${currencySymbol()})" value="${draft.kosten||''}">
