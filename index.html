@@ -24066,7 +24066,8 @@ function renderCursistenGrouped(enrichedList){
     h+='<span>'+label+' <span style="font-weight:400;color:var(--text3)">('+items.length+')</span></span>';
     h+=(g.key==='place')?'':groupFreqPickerHtml(g.key);
     h+='</div>';
-    h+=wrapCursistenList(items.map(function(cu){return renderCursistCard(cu);}).join(''));
+    var _rowsH=items.map(function(cu){return renderCursistCard(cu);}).join('');
+    h+=g.key==='place'?'<div class="card cursisten-flat-2col" style="padding:4px 16px">'+_rowsH+'</div>':wrapCursistenList(_rowsH);
     h+='</div>';
     firstShown=false;
   });
