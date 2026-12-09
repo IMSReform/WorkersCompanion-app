@@ -15593,8 +15593,15 @@ function renderSubbar(screen){
     csi.type='text';csi.id='cursist-search';
     csi.placeholder=t('search_placeholder');
     csi.style.cssText='width:100%;padding:4px 8px 4px 26px;border:1px solid var(--border2);border-radius:6px;font-size:13px;background:var(--surface);color:var(--text)';
-    csi.oninput=function(){renderCursisten();};
-    csWrap.appendChild(csi);
+    csi.style.paddingRight='28px';
+    var csx=document.createElement('button');csx.type='button';csx.setAttribute('aria-label','\u2715');
+    csx.innerHTML='&times;';
+    csx.style.cssText='position:absolute;right:5px;top:50%;transform:translateY(-50%);width:20px;height:20px;border:none;border-radius:50%;background:var(--surface2);color:var(--text2);font-size:15px;line-height:1;cursor:pointer;padding:0;display:none;align-items:center;justify-content:center';
+    var csxShow=function(){csx.style.display=csi.value?'flex':'none';};
+    csi.oninput=function(){csxShow();renderCursisten();};
+    csx.onmousedown=function(ev){ev.preventDefault();};
+    csx.onclick=function(){csi.value='';csxShow();renderCursisten();csi.focus();};
+    csWrap.appendChild(csi);csWrap.appendChild(csx);csxShow();
     sb.appendChild(csWrap);
 
   } else if(screen==='rapport'){
