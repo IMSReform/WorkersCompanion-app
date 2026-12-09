@@ -296,6 +296,12 @@ body{font-family:'Roboto','Segoe UI',system-ui,sans-serif;background:var(--bg);c
 
 /* ═══ SCREENS ═══ */
 .screen{display:none;padding:7px 7px 0}.screen.active{display:block}
+/* Settings open as a large panel over the current screen (click outside or the Sluiten button to leave) */
+#settings-backdrop{position:fixed;inset:0;background:rgba(10,20,35,.5);z-index:900}
+body.settings-open #s-settings{display:block;position:fixed;z-index:901;top:max(12px,4vh);bottom:max(12px,4vh);left:50%;transform:translateX(-50%);width:min(780px,calc(100vw - 24px));overflow-y:auto;-webkit-overflow-scrolling:touch;background:var(--bg);border-radius:20px;box-shadow:0 20px 60px rgba(0,0,0,.35);padding:0 14px 24px;box-sizing:border-box}
+.settings-modal-head{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 2px 10px;margin:0 -2px 6px;background:var(--bg);border-bottom:1px solid var(--border)}
+.settings-modal-head b{font-size:19px;color:var(--text)}
+.settings-modal-head button{font:inherit;font-size:14px;font-weight:700;padding:9px 16px;border-radius:999px;border:1.5px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer}
 
 /* ═══ CARDS ═══ */
 /* Tiny dark-gray stroke (rather than the previous near-invisible blue tint)
@@ -15404,7 +15410,36 @@ function makePills(items, activeVal, onclickFn, labelFn){
 }
 // NAVIGATION
 let currentScreen='home';
+var _settingsPrev='home';
+function openSettingsOverlay(){
+  var prev=currentScreen;
+  if(prev==='settings'||!document.querySelector('#screen-main .screen.active:not(#s-settings)')){navTo('home');prev='home';}
+  _settingsPrev=prev;
+  var st=document.getElementById('s-settings');if(!st)return;
+  document.body.classList.add('settings-open');
+  if(!document.getElementById('settings-backdrop')){var bd=document.createElement('div');bd.id='settings-backdrop';bd.onclick=function(){closeSettingsOverlay();};document.body.appendChild(bd);}
+  if(!st.querySelector('.settings-modal-head')){
+    var hd=document.createElement('div');hd.className='settings-modal-head';
+    hd.innerHTML='<b>'+escapeHtml(t('settings_title'))+'</b><button type="button" onclick="closeSettingsOverlay()">\u2715 '+escapeHtml(tMap({nl:'Sluiten',en:'Close',es:'Cerrar',fr:'Fermer',de:'Schlie\u00dfen',ro:'\u00cenchide',it:'Chiudi',pt:'Fechar'}))+'</button>';
+    st.insertBefore(hd,st.firstChild);
+  }
+  st.classList.add('active');
+  currentScreen='settings';
+  var fabEl=document.getElementById('fab-btn');if(fabEl)fabEl.style.display='none';
+  try{renderCategorySettings();applySettings();renderDriveStatus();updateReminderBar();}catch(e){}
+  st.scrollTop=0;
+}
+function closeSettingsOverlay(silent){
+  document.body.classList.remove('settings-open');
+  var bd=document.getElementById('settings-backdrop');if(bd)bd.remove();
+  var st=document.getElementById('s-settings');if(st)st.classList.remove('active');
+  currentScreen=_settingsPrev||'home';
+  if(!silent)navTo(currentScreen);
+}
+document.addEventListener('keydown',function(ev){if(ev.key==='Escape'&&document.body.classList.contains('settings-open')){var ae=document.activeElement;if(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)&&ae.type!=='checkbox'&&ae.type!=='button')return;closeSettingsOverlay();}});
 function navTo(screen){
+  if(screen==='settings'){if(!document.body.classList.contains('settings-open'))openSettingsOverlay();else{var _oh=document.querySelector('#s-settings .settings-modal-head');if(_oh)_oh.remove();var _st=document.getElementById('s-settings'),_sc=_st?_st.scrollTop:0;var _keepPrev=_settingsPrev;document.body.classList.remove('settings-open');currentScreen=_keepPrev;openSettingsOverlay();if(_st)_st.scrollTop=_sc;}return;}
+  if(document.body.classList.contains('settings-open'))closeSettingsOverlay(true);
   if(screen==='bijbelstudies'&&(db.settings.workRole==='kantoor'||!uiFeat('bible')))screen='home';
   if(screen==='cursisten'&&!uiFeat('contacts'))screen='home';
   if(screen==='proyectos'&&!uiFeat('projects'))screen='home';
