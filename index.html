@@ -18422,7 +18422,7 @@ function renderProjectWorkspace(item){
     // hover title (which never shows on a touchscreen), easy to miss next to
     // the equally-plain close button. Giving it a visible text label + brand
     // color makes it read as an actual action instead of decoration.
-    +'<button onclick="exportProjectPdf('+ssIdArg(item.id)+')" title="'+t('project_export_pdf')+'" style="background:none;border:1px solid var(--border);border-radius:var(--r-sm);color:var(--brand);cursor:pointer;padding:6px 10px;display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;flex-shrink:0"><svg width="16" height="16" viewBox="0 0 24 24"><use href="#ico-printer"/></svg>'+t('project_export_pdf')+'</button>'
+    +'<button onclick="deleteProjectConfirm('+ssIdArg(item.id)+')" title="'+projT('delete_project')+'" aria-label="'+projT('delete_project')+'" style="background:none;border:none;color:var(--text3);cursor:pointer;padding:6px 8px;display:flex;align-items:center;flex-shrink:0"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/></svg></button>'
     +'</div>'
     +'<div id="proj-ws-body" style="flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 14px 40px;box-sizing:border-box"></div>';
   var body=document.getElementById('proj-ws-body');
@@ -18504,9 +18504,9 @@ function renderProjectWorkspaceBody(item){
   h+=projSectionHeader('proj-so-'+item.id,projT('section_signoff'));
   h+='<div class="card card-acc-plain'+(soOpen?' acc-open':'')+'" data-acc-key="proj-so-'+item.id+'" style="margin-bottom:16px"><div class="acc-body">'+renderProjSignoffSection(item)+'</div></div>';
 
-  h+='<div style="display:flex;gap:8px;margin-top:8px">';
-  h+='<button class="btn" style="flex:1;background:var(--surface2);color:var(--text)" onclick="toggleProjectDone('+idArg+')">'+(item.done?projT('mark_undone'):projT('mark_done'))+'</button>';
-  h+='<button class="btn" style="flex:1;background:#fee2e2;color:#dc2626" onclick="deleteProjectConfirm('+idArg+')">'+projT('delete_project')+'</button>';
+  h+='<div style="display:flex;gap:8px;margin-top:8px;justify-content:flex-end;flex-wrap:wrap">';
+  h+='<button class="btn sm" style="background:var(--surface2);color:var(--text)" onclick="toggleProjectDone('+idArg+')">'+(item.done?projT('mark_undone'):projT('mark_done'))+'</button>';
+  h+='<button class="btn sm" style="display:inline-flex;align-items:center;gap:6px;color:var(--brand)" onclick="exportProjectPdf('+idArg+')"><svg width="15" height="15" viewBox="0 0 24 24"><use href="#ico-printer"/></svg>'+t('project_export_pdf')+'</button>';
   h+='</div>';
   return h;
 }
