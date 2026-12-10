@@ -21772,7 +21772,7 @@ function renderCalendar(){
       <div style="display:flex;align-items:baseline;gap:8px;margin-bottom:12px">
         <div style="font-size:17px;font-weight:700">${calSelectedDay} ${MONTHS_FULL[calMonth]} ${calYear}</div>
         <div style="font-size:12px;color:var(--text3)">${weekday}</div>
-        ${hoursOn()&&totalU>0?`<div style="margin-left:auto;font-size:12px;font-weight:600;background:var(--border);color:var(--text2);padding:2px 9px;border-radius:20px">${fmtUren(totalU)}${t('hours_abbr')}</div>`:''}
+        ${hoursOn()&&totalU>0?`<div style="margin-left:auto;font-size:12px;font-weight:600;background:var(--border);color:var(--text2);padding:2px 9px;border-radius:20px">${fmtHM(totalU)}</div>`:''}
       </div>`;
 
     if(selEntries.length){
@@ -34379,7 +34379,7 @@ function renderHomeCalendar(){
     h+='<div style="display:flex;align-items:baseline;gap:8px;margin-bottom:10px">';
     h+='<div style="font-size:16px;font-weight:700">'+calSelectedDay+' '+MONTHS_FULL[calMonth]+'</div>';
     h+='<div style="font-size:12px;color:var(--text3)">'+wday+'</div>';
-    if(totU>0)h+='<div style="margin-left:auto;font-size:12px;font-weight:600;background:var(--border);color:var(--text2);padding:2px 9px;border-radius:20px">'+fmtUren(totU)+'u</div>';
+    if(totU>0)h+='<div style="margin-left:auto;font-size:12px;font-weight:600;background:var(--border);color:var(--text2);padding:2px 9px;border-radius:20px">'+fmtHM(totU)+'</div>';
     h+='</div>';
     if(selP.length){
       var gepLbl=LANG==='en'?'Planned':LANG==='es'?'Planificado':LANG==='fr'?'Planifié':LANG==='de'?'Geplant':LANG==='ro'?'Planificat':LANG==='it'?'Pianificato':LANG==='pt'?'Planeado':'Gepland';
@@ -34417,7 +34417,7 @@ function renderHomeCalendar(){
         h+='<div class="ac-stripe" style="background:'+col+'"></div>';
         h+='<div class="ac-body">';
         h+='<div class="ac-top"><div class="ac-who" style="cursor:pointer;color:var(--brand)" onclick="openEditEntryModal('+idArg+')">'+titleTxt+'</div>';
-        h+=acRightHtml(e,(hoursOn()?(e.uren||0)+t('hours_abbr'):'')+(e.km?(hoursOn()?' \u00b7 ':'')+e.km+distUnit():''))+'</div>';
+        h+=acRightHtml(e,(hoursOn()?fmtHM(e.uren||0):'')+(e.km?(hoursOn()?' \u00b7 ':'')+e.km+distUnit():''))+'</div>';
         h+='<div class="ac-cat">'+(e.tijd?formatTimeDisplay(e.tijd)+' · ':'')+getCatLabel(e.categorie)+'</div>';
         if(hasDescWithContact)h+='<div class="ac-desc" style="color:var(--brand);font-weight:600">'+e.cursistNaam+'</div>';
         h+='</div><div class="ac-actions" style="display:flex;align-items:center"><button class="ac-del" style="color:var(--brand)" onclick="quickRepeatFromLogEntry('+idArg+')" title="'+(t('repeat_lbl')||'Herhaal')+'"><svg width="14" height="14"><use href="#ico-refresh"/></svg></button><button class="ac-del" onclick="deleteEntry('+idArg+');renderHomeCalendar()" title="'+t('delete_btn')+'">&times;</button></div>';
@@ -35040,7 +35040,7 @@ function renderFcDayDetail(ds){
   h+='<div style="display:flex;align-items:baseline;gap:8px;margin-bottom:10px">';
   h+='<div style="font-size:16px;font-weight:700">'+d.getDate()+' '+MONTHS_FULL[d.getMonth()]+'</div>';
   h+='<div style="font-size:12px;color:var(--text3)">'+wday+'</div>';
-  if(totU>0)h+='<div style="margin-left:auto;font-size:12px;font-weight:600;background:var(--border);color:var(--text2);padding:2px 9px;border-radius:20px">'+fmtUren(totU)+'u</div>';
+  if(totU>0)h+='<div style="margin-left:auto;font-size:12px;font-weight:600;background:var(--border);color:var(--text2);padding:2px 9px;border-radius:20px">'+fmtHM(totU)+'</div>';
   h+='</div>';
   if(!ents.length&&!plans.length&&!gpItems.length){
     h+='<div style="text-align:center;color:var(--text3);padding:12px 0;font-size:13px">'+fcLbl('no_activities')+'</div>';
