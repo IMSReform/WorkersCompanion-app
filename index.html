@@ -853,6 +853,7 @@ input[type="radio"]:checked::after{content:'';position:absolute;inset:3px;border
    spare there - and only opens up once the viewport actually has the
    space, matching the .sti-cols column layout switch above. */
 .modal-box.wide{max-width:480px}
+@media(min-width:768px){.modal-box:has(.trip-card){max-width:720px}}
 @media(min-width:768px){.modal-box.wide{max-width:900px}
 #modal-cursist .modal-box{max-width:860px;padding:24px 28px}
 #modal-cursist .modal-box .field-row,#modal-cursist .modal-box .form-row{gap:16px}}
@@ -1354,12 +1355,14 @@ input[type="radio"]:checked::after{content:'';position:absolute;inset:3px;border
 .trip-via{margin-top:10px}
 .ee-hdr-time select{font-family:Poppins,Roboto,sans-serif;font-weight:800;font-size:clamp(14px,3.4vw,19px);letter-spacing:-.3px;color:var(--brand);background:var(--surface);height:40px;padding:0 10px;border:none;border-radius:10px}
 .ee-hdr-time span{font-weight:800;color:var(--brand)}
-.trip-leg{display:grid;grid-template-columns:1fr 1fr 84px 84px auto;gap:8px 12px;align-items:end;margin-top:10px}
+.trip-leg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 12px;align-items:end;margin-top:10px}
+.trip-leg>div:nth-child(1),.trip-leg>div:nth-child(2){grid-column:span 2}
+.trip-leg>div:nth-child(5){grid-column:span 2;flex-wrap:wrap}
 .trip-leg .btn{white-space:nowrap}
 .trip-leg .form-label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .trip-sub{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--text3);margin-top:14px;padding-top:10px;border-top:1px dashed var(--border)}
 .trip-total{margin-top:12px;font-size:13px;font-weight:800;text-align:right}
-@media(max-width:620px){.trip-leg{grid-template-columns:1fr 1fr 1fr}.trip-leg>div:nth-child(1),.trip-leg>div:nth-child(2){grid-column:1/-1}}
+@media(max-width:620px){.trip-leg{grid-template-columns:repeat(2,minmax(0,1fr))}.trip-leg>div:nth-child(1),.trip-leg>div:nth-child(2),.trip-leg>div:nth-child(5){grid-column:1/-1}}
 .trip-via-row{display:flex;gap:8px;align-items:center;margin-bottom:6px}
 .trip-via-row input{flex:1;min-width:0}
 .trip-via-x{border:none;background:none;color:var(--text3);font-size:18px;line-height:1;cursor:pointer;padding:4px 8px}
