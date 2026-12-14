@@ -37512,8 +37512,17 @@ function savePlanModal(planId){
   }
   savePlanned();
   closeModals();
+  // A new item whose date+time is already over is not a plan but something that happened: register it right away.
+  var _pastDone=false;
+  if(!planId){
+    createdEntries.slice().forEach(function(e){
+      if(!isFutureDateTime(e.datum,e.time)){try{agendaQuickConfirm(e.id);_pastDone=true;}catch(_e){}}
+    });
+    if(_pastDone)createdEntries=createdEntries.filter(function(e){return isFutureDateTime(e.datum,e.time);});
+  }
   renderHomeAgenda();
   renderHomeUpcoming();
+  if(_pastDone){try{rerenderCurrentScreen();}catch(_e){}}
   // Export straight to .ics on save when the checkbox was ticked (default:
   // checked, or whatever the user left it at last time) - no extra "add it?"
   // popup, since ticking the box already is that confirmation. Only for a
