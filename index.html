@@ -36169,6 +36169,8 @@ function spConfirm(){
   },40);
 }
 function openPlanModal(planId, prefillDate){
+  // A new item on a day that is already over is not a plan but a registration: open the normal new-activity form for that date.
+  if(!planId&&prefillDate&&prefillDate<ymdLocal()){startWizard(prefillDate,true);return;}
   ensurePlanned();
   var p = planId ? db.planned.find(function(x){return x.id===planId;}) : null;
   var datum = p ? p.datum : (prefillDate||ymdLocal());
