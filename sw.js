@@ -52,6 +52,11 @@ self.addEventListener('activate', e => {
 });
 self.addEventListener('fetch', e => {
   var req = e.request;
+  // version.json (update notice) must always come fresh from the network, never from the cache.
+  if (req.url.indexOf('version.json') !== -1) {
+    e.respondWith(fetch(req).catch(() => new Response('{}', {headers: {'Content-Type': 'application/json'}})));
+    return;
+  }
   var isNav = req.mode === 'navigate' ||
     (req.method === 'GET' && (req.headers.get('accept') || '').indexOf('text/html') !== -1);
   if (req.url.startsWith(self.location.origin)) {
