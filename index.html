@@ -762,6 +762,7 @@ input[type="radio"]:checked::after{content:'';position:absolute;inset:3px;border
 @media(min-width:768px){
   .modal-sheet-overlay{align-items:center!important;padding:24px}
   .modal-sheet-box{max-width:640px!important;max-height:calc(100vh - 48px)!important;border-radius:16px!important}
+  .modal-sheet-box:has(.trip-card){max-width:860px!important}
 }
 
 
@@ -855,6 +856,7 @@ input[type="radio"]:checked::after{content:'';position:absolute;inset:3px;border
 .modal-box.wide{max-width:480px}
 @media(min-width:768px){.modal-box:has(.trip-card){max-width:860px}}
 @media(min-width:1200px){.modal-box:has(.trip-card){max-width:1040px}}
+@media(min-width:1200px){.modal-sheet-box:has(.trip-card){max-width:1040px!important}}
 @media(min-width:768px){.modal-box.wide{max-width:900px}
 #modal-cursist .modal-box{max-width:860px;padding:24px 28px}
 #modal-cursist .modal-box .field-row,#modal-cursist .modal-box .form-row{gap:16px}}
