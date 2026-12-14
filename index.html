@@ -36308,9 +36308,7 @@ function openPlanModal(planId, prefillDate){
   h += '<div id="plan-thema-completed-wrap" style="display:'+(planThemaCode?'block':'none')+';margin-bottom:8px">';
   h += '<label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer"><input id="plan-thema-completed" type="checkbox" '+(p&&p.themaCompleted===false?'':'checked')+' style="width:16px;height:16px;flex-shrink:0;margin-top:2px"><span><span style="font-size:13px;display:block">'+t('thema_completed_lbl')+'</span><span style="font-size:11px;color:var(--text3)">'+t('thema_completed_hint')+'</span></span></label>';
   h += '</div>';
-  h += '<div class="trip-card"><div class="trip-title">'+kmTripTitle()+'</div><span class="form-label">'+(t('wizard_km')||'Km')+'</span><input type="number" id="plan-km" value="'+(p&&p.kmHeen!=null?p.kmHeen:(p&&p.km?p.km:''))+'" min="0" placeholder="0" style="margin-bottom:8px">';
-  h += kmRetourBlockHtml('plan',p&&p.kmRetour,p&&p.vehicle,p&&p.vanAdres,p&&p.naarAdres,false,{via:p&&p.viaAdressen,note:p&&p.reisOpmerking,rvan:p&&p.retourVan,rnaar:p&&p.retourNaar});
-  h += '</div>';
+  h += kmTripCardHtml('plan', p?{vanAdres:p.vanAdres,naarAdres:p.naarAdres,km:p.km,kmHeen:p.kmHeen,kmRetour:p.kmRetour,reisUren:p.reisUren,reisUrenRetour:p.reisUrenRetour,retourVan:p.retourVan,retourNaar:p.retourNaar,viaAdressen:p.viaAdressen,legsExtra:p.legsExtra,legsExtraR:p.legsExtraR,reisOpmerking:p.reisOpmerking,reisOpmerkingRetour:p.reisOpmerkingRetour,vehicle:p.vehicle}:{}, '');
   h += '<span class="form-label">'+t('wizard_note')+'</span>';
   h += '<textarea id="plan-opmerking" placeholder="'+(t('wizard_notes_ph')||'Notities...')+'" style="height:60px">'+(p&&p.opmerking?p.opmerking:'')+'</textarea>';
   if(!p){
@@ -37410,6 +37408,17 @@ function savePlanModal(planId){
     opmerking: opm?opm.value:'',
     completed: false, skipped: false, reminded: false
   };
+  if(km){
+    var _pk=readKmWithRetour('plan');
+    if(_pk.legs&&_pk.legs.length)entry.legsExtra=_pk.legs;
+    if(_pk.legsR&&_pk.legsR.length)entry.legsExtraR=_pk.legsR;
+    if(_pk.noteR)entry.reisOpmerkingRetour=_pk.noteR;
+    var _pRt=document.getElementById('plan-reisuren-r'),_pRw=document.getElementById('plan-retour-wrap'),_pRn=document.getElementById('plan-reisuren');
+    var _pH=(parseFloat(_pRn&&_pRn.value)||0)+kmLegSum(kmReadLegs('plan','h'),'h');
+    var _pR=(_pRt&&_pRw&&_pRw.style.display!=='none')?(parseFloat(_pRt.value)||0)+kmLegSum(kmReadLegs('plan','r'),'h'):0;
+    if(_pH+_pR>0)entry.reisUren=Math.round((_pH+_pR)*100)/100;
+    if(_pR>0)entry.reisUrenRetour=_pR;
+  }
   touch(entry);
   // Tracks every planned item actually created by THIS save (one for a
   // simple plan, several for a multi-day span or a repeat series) so the
@@ -37686,11 +37695,7 @@ function agendaComplete(planId){
   var hasExtra = !!(parseFloat(p.km)>0||parseFloat(p.kosten)>0||parseFloat(p.reisUren)>0);
   h += '<button type="button" id="confirm-more-toggle" onclick="toggleConfirmMoreFields()" style="display:'+(hasExtra?'none':'block')+';width:100%;text-align:left;background:none;border:none;padding:6px 0;margin-bottom:6px;color:var(--brand);font-size:13px;font-weight:600;cursor:pointer">'+moreFieldsLbl+'</button>';
   h += '<div id="confirm-more-fields" style="display:'+(hasExtra?'block':'none')+';margin-bottom:8px">';
-  h += '<div class="field-row">';
-  h += '<div class="hrs"><span class="form-label">'+t('wizard_travel_hours')+'</span>'+travelHoursInput('confirm-reisuren',p.reisUren||0,'')+'</div>';
-  h += '<div><span class="form-label">'+distLabel()+'</span><input type="number" id="confirm-km" min="0" step="1" placeholder="0" value="'+(p.kmHeen!=null?p.kmHeen:(p.km||''))+'">'+kmRetourBlockHtml('confirm',p.kmRetour,p.vehicle,p.vanAdres,p.naarAdres,false,{via:p.viaAdressen,note:p.reisOpmerking,rvan:p.retourVan,rnaar:p.retourNaar})+'</div>';
-  h += '</div>';
-  h += '<div style="margin-top:8px"><span class="form-label">'+t('wizard_expense_label')+'</span><input type="number" id="confirm-kosten" min="0" step="0.01" placeholder="0.00 ('+currencySymbol()+')" value="'+(p.kosten||'')+'">'+kostenTypeSelectHtml('confirm-kostentype',p.kostenType)+'</div>';
+  h += kmTripCardHtml('confirm',{vanAdres:p.vanAdres,naarAdres:p.naarAdres,km:p.km,kmHeen:p.kmHeen,kmRetour:p.kmRetour,reisUren:p.reisUren,reisUrenRetour:p.reisUrenRetour,retourVan:p.retourVan,retourNaar:p.retourNaar,viaAdressen:p.viaAdressen,legsExtra:p.legsExtra,legsExtraR:p.legsExtraR,reisOpmerking:p.reisOpmerking,reisOpmerkingRetour:p.reisOpmerkingRetour,vehicle:p.vehicle},'<div style="margin-top:8px"><span class="form-label">'+t('wizard_expense_label')+'</span><input type="number" id="confirm-kosten" min="0" step="0.01" placeholder="0.00 ('+currencySymbol()+')" value="'+(p.kosten||'')+'">'+kostenTypeSelectHtml('confirm-kostentype',p.kostenType)+'</div>');
   h += '</div>';
   h += '<span class="form-label">'+noteOptLbl+'</span>';
   h += '<textarea id="confirm-opm" placeholder="'+howWentPh+'">'+(p.opmerking||'')+'</textarea>';
@@ -37739,7 +37744,11 @@ function agendaConfirmSave(planId){
     reisOpmerking: (confirmKmR&&confirmKmR.note!==undefined)?(confirmKmR.note||undefined):(p.reisOpmerking||undefined),
     kosten: kostenEl?(parseFloat(kostenEl.value)||0):(p.kosten||0),
     kostenType: (document.getElementById('confirm-kostentype')||{}).value!==undefined?document.getElementById('confirm-kostentype').value:(p.kostenType||''),
-    reisUren: reisEl?(parseFloat(reisEl.value)||0):(p.reisUren||0),
+    reisUren: reisEl?Math.round(((parseFloat(reisEl.value)||0)+kmLegSum(kmReadLegs('confirm','h'),'h')+(function(){var r=document.getElementById('confirm-reisuren-r'),w=document.getElementById('confirm-retour-wrap');return (r&&w&&w.style.display!=='none')?(parseFloat(r.value)||0)+kmLegSum(kmReadLegs('confirm','r'),'h'):0;})())*100)/100:(p.reisUren||0),
+    reisUrenRetour: (function(){var r=document.getElementById('confirm-reisuren-r'),w=document.getElementById('confirm-retour-wrap');var v=(r&&w&&w.style.display!=='none')?(parseFloat(r.value)||0)+kmLegSum(kmReadLegs('confirm','r'),'h'):0;return v>0?v:undefined;})(),
+    legsExtra: (confirmKmR&&confirmKmR.legs&&confirmKmR.legs.length)?confirmKmR.legs:undefined,
+    legsExtraR: (confirmKmR&&confirmKmR.legsR&&confirmKmR.legsR.length)?confirmKmR.legsR:undefined,
+    reisOpmerkingRetour: (confirmKmR&&confirmKmR.noteR)?confirmKmR.noteR:undefined,
     cursistId: p.cursistId||'',
     cursistNaam: p.cursistNaam||'',
     gemeente: p.gemeente||'',
@@ -37970,7 +37979,10 @@ function agendaQuickConfirm(planId){
     viaAdressen: p.viaAdressen||undefined,reisOpmerking: p.reisOpmerking||undefined,retourVan: p.retourVan||undefined,retourNaar: p.retourNaar||undefined,
     kosten: p.kosten||0,
     kostenType: p.kostenType||'',
-    reisUren: 0,
+    reisUren: parseFloat(p.reisUren)||0,
+    reisUrenRetour: p.reisUrenRetour||undefined,reisOpmerkingRetour: p.reisOpmerkingRetour||undefined,
+    kmHeen: p.kmHeen!=null?p.kmHeen:undefined,kmRetour: p.kmRetour!=null?p.kmRetour:undefined,
+    legsExtra: p.legsExtra||undefined,legsExtraR: p.legsExtraR||undefined,
     cursistId: p.cursistId||'',
     cursistNaam: p.cursistNaam||'',
     gemeente: p.gemeente||'',
