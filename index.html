@@ -36356,6 +36356,7 @@ function openPlanModal(planId, prefillDate){
   h += '</div>';
   h += '</div>';
   showModal(h);
+  try{wizAttachSuggest('plan-omschrijving','omschrijving');}catch(_x){}
   // Trigger suggestion if editing
   if(p && p.categorie) setTimeout(function(){ fillPlanSuggestions(p.categorie, p.cursistId); }, 100);
 }
