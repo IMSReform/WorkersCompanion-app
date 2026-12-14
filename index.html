@@ -12708,7 +12708,7 @@ function showEncUnlockGate(meta,onSuccess){
   setTimeout(function(){pwInp.focus();},50);
 }
 
-async function loadLocal(){try{const d=await deserializeDb(localStorage.getItem(LS_KEY)||'{}');if(d.entries){db.entries=d.entries;db.cursisten=d.cursisten||[];db.churches=d.churches||[];db.planned=d.planned||[];db.vacationDays=d.vacationDays||[];db.todos=d.todos||[];db.prayers=d.prayers||[];db.customStudies=d.customStudies||[];db.tombstones=d.tombstones||[];db.courseProgress=d.courseProgress||[];if(d.settings)Object.assign(db.settings,d.settings);}}catch(e){}}
+async function loadLocal(){try{var _txt=localStorage.getItem(LS_KEY)||'{}';var _tl=parseInt(localStorage.getItem(LS_KEY+'_t')||'0',10)||0;try{var _r=await idbGet(LS_KEY);if(_r&&_r.s&&_r.t>_tl)_txt=_r.s;}catch(_e){}const d=await deserializeDb(_txt);if(d.entries){db.entries=d.entries;db.cursisten=d.cursisten||[];db.churches=d.churches||[];db.planned=d.planned||[];db.vacationDays=d.vacationDays||[];db.todos=d.todos||[];db.prayers=d.prayers||[];db.customStudies=d.customStudies||[];db.tombstones=d.tombstones||[];db.courseProgress=d.courseProgress||[];if(d.settings)Object.assign(db.settings,d.settings);}}catch(e){}}
 function migrateSettings(){
   // One-time migration: clear reminder text if it equals ANY language default
   var rt=db.settings.reminderText;
@@ -13068,7 +13068,32 @@ function migrateCompanionKm(){
     else if(typeof saveLocal==='function')saveLocal();
   }
 }
-async function saveLocal(){try{localStorage.setItem(LS_KEY,await serializeDb(db));}catch(e){ if(e&&e.message==='zda-encryption-locked')return; localStorage.setItem(LS_KEY,JSON.stringify(db)); }}
+// Local storage layer. The same snapshot is written to localStorage AND to IndexedDB (a second, bigger store). If
+// localStorage is full or was wiped by the browser, the IndexedDB copy is used on the next start (the newer timestamp wins),
+// and the person is told when saving to localStorage fails, instead of it failing silently.
+var _idbP=null;
+function idbOpen(){
+  if(_idbP)return _idbP;
+  _idbP=new Promise(function(res,rej){try{var r=indexedDB.open('zda_backup',1);r.onupgradeneeded=function(){r.result.createObjectStore('kv');};r.onsuccess=function(){res(r.result);};r.onerror=function(){rej(r.error);};}catch(e){rej(e);}});
+  return _idbP;
+}
+function idbPut(k,v){return idbOpen().then(function(d){return new Promise(function(res,rej){var tx=d.transaction('kv','readwrite');tx.objectStore('kv').put(v,k);tx.oncomplete=function(){res();};tx.onerror=function(){rej(tx.error);};});});}
+function idbGet(k){return idbOpen().then(function(d){return new Promise(function(res,rej){var q=d.transaction('kv','readonly').objectStore('kv').get(k);q.onsuccess=function(){res(q.result);};q.onerror=function(){rej(q.error);};});});}
+var _saveWarned=false;
+function warnLocalSaveFailed(){
+  if(_saveWarned)return;_saveWarned=true;
+  try{alert(tMap({nl:'Let op: opslaan op dit apparaat lukt niet (opslag vol of geblokkeerd). Synchroniseer met Google Drive zodat je niets kwijtraakt.',en:'Warning: saving on this device failed (storage full or blocked). Sync with Google Drive so nothing gets lost.',es:'Atención: no se pudo guardar en este dispositivo (almacenamiento lleno o bloqueado). Sincroniza con Google Drive para no perder nada.',fr:'Attention : l\u2019enregistrement sur cet appareil a échoué (stockage plein ou bloqué). Synchronisez avec Google Drive pour ne rien perdre.',de:'Achtung: Speichern auf diesem Gerät ist fehlgeschlagen (Speicher voll oder blockiert). Synchronisiere mit Google Drive, damit nichts verloren geht.',ro:'Atenție: salvarea pe acest dispozitiv a eșuat (spațiu plin sau blocat). Sincronizează cu Google Drive ca să nu pierzi nimic.',it:'Attenzione: salvataggio su questo dispositivo non riuscito (spazio pieno o bloccato). Sincronizza con Google Drive per non perdere nulla.',pt:'Atenção: falhou guardar neste dispositivo (armazenamento cheio ou bloqueado). Sincronize com o Google Drive para não perder nada.'}));}catch(e){}
+}
+async function saveLocal(){
+  var txt;
+  try{txt=await serializeDb(db);}catch(e){ if(e&&e.message==='zda-encryption-locked')return; txt=JSON.stringify(db); }
+  var t=Date.now(),lsOk=true;
+  try{localStorage.setItem(LS_KEY,txt);localStorage.setItem(LS_KEY+'_t',String(t));}catch(e){lsOk=false;}
+  var idbOk=true;
+  try{await idbPut(LS_KEY,{t:t,s:txt});}catch(e){idbOk=false;}
+  if(!lsOk&&!idbOk)warnLocalSaveFailed();
+  else if(lsOk||idbOk)_saveWarned=false;
+}
 function migrateLocalStorage(){
   // Migrate from old fixed key to new year-based key
   if(!localStorage.getItem(LS_KEY)){
@@ -45244,6 +45269,7 @@ try{var _lastLogMode=localStorage.getItem('zda_last_logmode');if(_lastLogMode===
 // on their own - see deserializeDb/decryptSensitiveFieldsInPlace - so it
 // doesn't need to block the whole app just to protect those two fields).
 function finishBoot(){
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
 migrateLocalStorage();
 loadLocal().then(function(){
 migrateSettings();
