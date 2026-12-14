@@ -19928,6 +19928,10 @@ function kmAddrBlockHtml(prefix,van,naar,extra){
     var noteLbl=tMap({nl:'Opmerking bij de reis (optioneel)',en:'Note about the trip (optional)',es:'Nota sobre el viaje (opcional)',fr:'Remarque sur le trajet (facultatif)',de:'Anmerkung zur Fahrt (optional)',ro:'Observație despre deplasare (opțional)',it:'Nota sul viaggio (facoltativo)',pt:'Nota sobre a viagem (opcional)'});
     var notePh=tMap({nl:'bijv. afspraak geannuleerd, moest terugkeren, afslag gemist',en:'e.g. appointment canceled, had to turn back, missed the exit',es:'p. ej. cita cancelada, tuve que volver, salida perdida',fr:'p. ex. rendez-vous annulé, demi-tour, sortie ratée',de:'z. B. Termin abgesagt, umgekehrt, Ausfahrt verpasst',ro:'ex. programare anulată, a trebuit să mă întorc, ieșire ratată',it:'es. appuntamento annullato, dovuto tornare indietro, uscita persa',pt:'ex. compromisso cancelado, tive de voltar, saída perdida'});
     h+='<div class="trip-via" id="'+prefix+'-via-wrap" style="display:'+((extra.retour||vias.length)?'block':'none')+'"><span class="form-label" style="font-size:11px">'+viaLbl+'</span><div id="'+prefix+'-via-list">'+vias.map(function(v){return kmViaRowHtml(prefix,v);}).join('')+'</div><button type="button" class="btn sm" onclick="kmViaAdd(\''+prefix+'\')">'+addAddr+'</button></div>';
+    h+='<div id="'+prefix+'-retour-addr-wrap" style="display:'+(extra.retour?'block':'none')+'"><div class="trip-sub" style="margin-top:12px">'+kmRetourWordLbl()+'</div><div class="trip-addr">'
+     +'<div><span class="form-label" style="font-size:11px">'+l1+'</span><input type="text" id="'+prefix+'-rvan" list="addr-places" autocomplete="off" placeholder="'+escapeHtml(ph)+'" value="'+escapeHtml(extra.rvan||naar||'')+'" onchange="kmAddrPicked(this)"></div>'
+     +'<div><span class="form-label" style="font-size:11px">'+l2+'</span><input type="text" id="'+prefix+'-rnaar" list="addr-places" autocomplete="off" placeholder="'+escapeHtml(ph)+'" value="'+escapeHtml(extra.rnaar||van||'')+'" onchange="kmAddrPicked(this)"></div>'
+     +'<button type="button" class="btn sm" onclick="kmAddrCalc(\''+prefix+'\',\'r\')">'+calc+'</button></div><div class="trip-info" id="'+prefix+'-calc-info-r"></div></div>';
     h+='<div style="margin-top:10px"><span class="form-label" style="font-size:11px">'+noteLbl+'</span><input type="text" id="'+prefix+'-trip-note" placeholder="'+escapeHtml(notePh)+'" value="'+escapeHtml(extra.note||'')+'" style="width:100%"></div>';
   }
   return h;
@@ -20181,11 +20185,13 @@ function toggleKmRetour(prefix){
     if(!link.hasAttribute('data-compact'))link.textContent=kmRetourAddLbl();else link.style.display='inline-flex';
     setTimeout(function(){try{kmTotalUpdate(prefix);}catch(e){}},0);
     if(retourInput)retourInput.value='';
+    var _raw=document.getElementById(prefix+'-retour-addr-wrap');if(_raw)_raw.style.display='none';
     var _lr=document.getElementById(prefix+'-legs-r');if(_lr)_lr.innerHTML='';
     var _rv0=document.getElementById(prefix+'-rvan'),_rn0=document.getElementById(prefix+'-rnaar');if(_rv0)_rv0.value='';if(_rn0)_rn0.value='';
     if(viaWrap&&!viaWrap.querySelector('.trip-via-row input'))viaWrap.style.display='none';
   }else{
     wrap.style.display='block';
+    var _raw2=document.getElementById(prefix+'-retour-addr-wrap');if(_raw2)_raw2.style.display='block';
     if(viaWrap&&!document.getElementById(prefix+'-trip-card'))viaWrap.style.display='block';
     if(!link.hasAttribute('data-compact'))link.textContent=kmRetourRemoveLbl();else link.style.display='none';
     setTimeout(function(){try{kmTotalUpdate(prefix);}catch(e){}},0);
@@ -20349,7 +20355,7 @@ function renderWiz(){
       c.innerHTML=`<div class="wiz-q">${t('wizard_travel_title')}</div>
       <div class="wiz-hint" style="margin-bottom:0">${t('wizard_linked_to')} <strong>${getCatLabel(draft.travelLabel)}</strong></div>
       <div class="travel-box">
-        ${kmAddrBlockHtml('w',draft.vanAdres,draft.naarAdres,{via:draft.viaAdressen,note:draft.reisOpmerking,retour:draft.kmRetour!=null&&parseFloat(draft.kmRetour)>0})}
+        ${kmAddrBlockHtml('w',draft.vanAdres,draft.naarAdres,{via:draft.viaAdressen,note:draft.reisOpmerking,rvan:draft.retourVan,rnaar:draft.retourNaar,retour:draft.kmRetour!=null&&parseFloat(draft.kmRetour)>0})}
         <div class="field-row">
           <div class="hrs"><span class="form-label">${t('wizard_travel_hours')}</span>${travelHoursInput('w-reisuren',draft.reisUren||draft._autoTravelUren||0,'')}</div>
           <div>
@@ -20396,7 +20402,7 @@ function renderWiz(){
         <div>
           <span class="form-label">${distLabel()}</span>
           <input type="number" id="w-km" min="0" step="1" placeholder="0" value="${draft.kmHeen!=null?draft.kmHeen:(draft.km||'')}">
-          ${kmRetourBlockHtml('w',draft.kmRetour,draft.vehicle,draft.vanAdres,draft.naarAdres,false,{via:draft.viaAdressen,note:draft.reisOpmerking})}
+          ${kmRetourBlockHtml('w',draft.kmRetour,draft.vehicle,draft.vanAdres,draft.naarAdres,false,{via:draft.viaAdressen,note:draft.reisOpmerking,rvan:draft.retourVan,rnaar:draft.retourNaar})}
         </div>
         <div style="margin-top:10px">
           <input type="number" id="w-kosten" min="0" step="0.01" placeholder="0.00 (${currencySymbol()})" value="${draft.kosten||''}">
@@ -20849,6 +20855,7 @@ function wSetKm(){
   if(r.vehicle!==undefined)draft.vehicle=r.vehicle;
   if(r.van!==undefined){draft.vanAdres=r.van;draft.naarAdres=r.naar;}
   if(r.via!==undefined){if(r.via.length)draft.viaAdressen=r.via;else delete draft.viaAdressen;}
+  if(r.rvan||r.rnaar){draft.retourVan=r.rvan||'';draft.retourNaar=r.rnaar||'';}else{delete draft.retourVan;delete draft.retourNaar;}
   if(r.note!==undefined){if(r.note)draft.reisOpmerking=r.note;else delete draft.reisOpmerking;}
   if(r.kmHeen!=null){draft.kmHeen=r.kmHeen;draft.kmRetour=r.kmRetour;}
   else{delete draft.kmHeen;delete draft.kmRetour;}
@@ -21076,6 +21083,7 @@ function saveDraftAsPlanned(){
     vanAdres:(parseFloat(draft.km)>0)?(draft.vanAdres||''):'',
     naarAdres:(parseFloat(draft.km)>0)?(draft.naarAdres||''):'',
     viaAdressen:(parseFloat(draft.km)>0&&draft.viaAdressen&&draft.viaAdressen.length)?draft.viaAdressen:undefined,
+    retourVan:(parseFloat(draft.km)>0&&draft.retourVan)?draft.retourVan:undefined,retourNaar:(parseFloat(draft.km)>0&&draft.retourNaar)?draft.retourNaar:undefined,
     reisOpmerking:(parseFloat(draft.km)>0&&draft.reisOpmerking)?draft.reisOpmerking:undefined,
     kosten:parseFloat(draft.kosten)||0,
     kostenType:draft.kostenType||'',
@@ -36301,7 +36309,7 @@ function openPlanModal(planId, prefillDate){
   h += '<label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer"><input id="plan-thema-completed" type="checkbox" '+(p&&p.themaCompleted===false?'':'checked')+' style="width:16px;height:16px;flex-shrink:0;margin-top:2px"><span><span style="font-size:13px;display:block">'+t('thema_completed_lbl')+'</span><span style="font-size:11px;color:var(--text3)">'+t('thema_completed_hint')+'</span></span></label>';
   h += '</div>';
   h += '<div class="trip-card"><div class="trip-title">'+kmTripTitle()+'</div><span class="form-label">'+(t('wizard_km')||'Km')+'</span><input type="number" id="plan-km" value="'+(p&&p.kmHeen!=null?p.kmHeen:(p&&p.km?p.km:''))+'" min="0" placeholder="0" style="margin-bottom:8px">';
-  h += kmRetourBlockHtml('plan',p&&p.kmRetour,p&&p.vehicle,p&&p.vanAdres,p&&p.naarAdres,false,{via:p&&p.viaAdressen,note:p&&p.reisOpmerking});
+  h += kmRetourBlockHtml('plan',p&&p.kmRetour,p&&p.vehicle,p&&p.vanAdres,p&&p.naarAdres,false,{via:p&&p.viaAdressen,note:p&&p.reisOpmerking,rvan:p&&p.retourVan,rnaar:p&&p.retourNaar});
   h += '</div>';
   h += '<span class="form-label">'+t('wizard_note')+'</span>';
   h += '<textarea id="plan-opmerking" placeholder="'+(t('wizard_notes_ph')||'Notities...')+'" style="height:60px">'+(p&&p.opmerking?p.opmerking:'')+'</textarea>';
@@ -37397,6 +37405,7 @@ function savePlanModal(planId){
     vanAdres: (km?(readKmWithRetour('plan').van||''):''),
     naarAdres: (km?(readKmWithRetour('plan').naar||''):''),
     viaAdressen: (km&&readKmWithRetour('plan').via&&readKmWithRetour('plan').via.length)?readKmWithRetour('plan').via:undefined,
+    retourVan: (km&&readKmWithRetour('plan').rvan)?readKmWithRetour('plan').rvan:undefined,retourNaar: (km&&readKmWithRetour('plan').rnaar)?readKmWithRetour('plan').rnaar:undefined,
     reisOpmerking: (km&&readKmWithRetour('plan').note)?readKmWithRetour('plan').note:undefined,
     opmerking: opm?opm.value:'',
     completed: false, skipped: false, reminded: false
@@ -37679,7 +37688,7 @@ function agendaComplete(planId){
   h += '<div id="confirm-more-fields" style="display:'+(hasExtra?'block':'none')+';margin-bottom:8px">';
   h += '<div class="field-row">';
   h += '<div class="hrs"><span class="form-label">'+t('wizard_travel_hours')+'</span>'+travelHoursInput('confirm-reisuren',p.reisUren||0,'')+'</div>';
-  h += '<div><span class="form-label">'+distLabel()+'</span><input type="number" id="confirm-km" min="0" step="1" placeholder="0" value="'+(p.kmHeen!=null?p.kmHeen:(p.km||''))+'">'+kmRetourBlockHtml('confirm',p.kmRetour,p.vehicle,p.vanAdres,p.naarAdres,false,{via:p.viaAdressen,note:p.reisOpmerking})+'</div>';
+  h += '<div><span class="form-label">'+distLabel()+'</span><input type="number" id="confirm-km" min="0" step="1" placeholder="0" value="'+(p.kmHeen!=null?p.kmHeen:(p.km||''))+'">'+kmRetourBlockHtml('confirm',p.kmRetour,p.vehicle,p.vanAdres,p.naarAdres,false,{via:p.viaAdressen,note:p.reisOpmerking,rvan:p.retourVan,rnaar:p.retourNaar})+'</div>';
   h += '</div>';
   h += '<div style="margin-top:8px"><span class="form-label">'+t('wizard_expense_label')+'</span><input type="number" id="confirm-kosten" min="0" step="0.01" placeholder="0.00 ('+currencySymbol()+')" value="'+(p.kosten||'')+'">'+kostenTypeSelectHtml('confirm-kostentype',p.kostenType)+'</div>';
   h += '</div>';
@@ -37726,6 +37735,7 @@ function agendaConfirmSave(planId){
     vanAdres: (confirmKmR&&confirmKmR.van!==undefined)?confirmKmR.van:(p.vanAdres||''),
     naarAdres: (confirmKmR&&confirmKmR.naar!==undefined)?confirmKmR.naar:(p.naarAdres||''),
     viaAdressen: (confirmKmR&&confirmKmR.via!==undefined)?(confirmKmR.via.length?confirmKmR.via:undefined):(p.viaAdressen||undefined),
+    retourVan: (confirmKmR&&confirmKmR.rvan)?confirmKmR.rvan:(p.retourVan||undefined),retourNaar: (confirmKmR&&confirmKmR.rnaar)?confirmKmR.rnaar:(p.retourNaar||undefined),
     reisOpmerking: (confirmKmR&&confirmKmR.note!==undefined)?(confirmKmR.note||undefined):(p.reisOpmerking||undefined),
     kosten: kostenEl?(parseFloat(kostenEl.value)||0):(p.kosten||0),
     kostenType: (document.getElementById('confirm-kostentype')||{}).value!==undefined?document.getElementById('confirm-kostentype').value:(p.kostenType||''),
@@ -37957,7 +37967,7 @@ function agendaQuickConfirm(planId){
     km: p.km||0,
     vehicle: p.vehicle||'',
     vanAdres: p.vanAdres||'',naarAdres: p.naarAdres||'',
-    viaAdressen: p.viaAdressen||undefined,reisOpmerking: p.reisOpmerking||undefined,
+    viaAdressen: p.viaAdressen||undefined,reisOpmerking: p.reisOpmerking||undefined,retourVan: p.retourVan||undefined,retourNaar: p.retourNaar||undefined,
     kosten: p.kosten||0,
     kostenType: p.kostenType||'',
     reisUren: 0,
