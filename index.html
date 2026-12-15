@@ -36430,6 +36430,31 @@ function spConfirm(){
     }
   },40);
 }
+// New plan for today: the start time is filled in as "now minus the hours" (like Registreren), and follows the hours until a time is picked by hand.
+function ppSetTime(id,hhmm){
+  var hid=document.getElementById(id);if(!hid)return;
+  var m=/^(\d{1,2}):(\d{2})/.exec(hhmm||'');if(!m)return;
+  var h=parseInt(m[1],10),mi=parseInt(m[2],10),hs=document.getElementById(id+'_h'),ms=document.getElementById(id+'_m'),ap=document.getElementById(id+'_ap');
+  hid.value=(h<10?'0':'')+h+':'+(mi<10?'0':'')+mi;
+  if(hs)hs.value=String(ap?(h%12===0?12:h%12):h);
+  if(ap)ap.value=h>=12?'pm':'am';
+  if(ms){if(!Array.prototype.some.call(ms.options,function(o){return o.value===String(mi);})){var op=document.createElement('option');op.value=String(mi);op.textContent=(mi<10?'0':'')+mi;ms.appendChild(op);}ms.value=String(mi);}
+}
+function planAutoTime(){
+  var u=document.getElementById('plan-uren'),dt=document.getElementById('plan-datum'),tm=document.getElementById('plan-time');
+  if(!u||!dt||!tm)return;
+  if(tm.value&&!tm.dataset.auto)return;
+  var ai=autoStartInfo(u.value,dt.value);
+  if(!ai||ai.datum!==dt.value)return;
+  ppSetTime('plan-time',ai.tijd);tm.dataset.auto='1';
+}
+function planAutoTimeInit(){
+  var u=document.getElementById('plan-uren'),dt=document.getElementById('plan-datum'),tm=document.getElementById('plan-time');
+  if(!u||!dt||!tm)return;
+  ['plan-time_h','plan-time_m','plan-time_ap'].forEach(function(id){var el=document.getElementById(id);if(el)el.addEventListener('change',function(ev){if(ev.isTrusted)delete tm.dataset.auto;});});
+  u.addEventListener('change',planAutoTime);dt.addEventListener('change',planAutoTime);
+  planAutoTime();
+}
 function openPlanModal(planId, prefillDate){
   // A new item on a day that is already over is not a plan but a registration: open the normal new-activity form for that date.
   if(!planId&&prefillDate&&prefillDate<ymdLocal()){startWizard(prefillDate,true);return;}
@@ -36619,6 +36644,7 @@ function openPlanModal(planId, prefillDate){
   h += '</div>';
   showModal(h);
   try{wizAttachSuggest('plan-omschrijving','omschrijving');}catch(_x){}
+  if(!p){try{planAutoTimeInit();}catch(_x){}}
   // Trigger suggestion if editing
   if(p && p.categorie) setTimeout(function(){ fillPlanSuggestions(p.categorie, p.cursistId); }, 100);
 }
@@ -37451,7 +37477,7 @@ function fillPlanSuggestions(categorie, cursistId){
 function applyPlanSuggestion(e,uren,km,reisUren,omsch){
   if(e)e.preventDefault();
   var u=document.getElementById('plan-uren'),k=document.getElementById('plan-km'),o=document.getElementById('plan-omschrijving');
-  if(u&&uren&&!u.value)u.value=uren;
+  if(u&&uren&&!u.value){u.value=uren;try{planAutoTime();}catch(_x){}}
   if(k&&km&&!k.value)k.value=km;
   if(o&&omsch&&!o.value)o.value=omsch;
   var box=document.getElementById('plan-suggestions');
