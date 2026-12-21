@@ -21590,13 +21590,14 @@ function _renderLogInner(){
     // Rows started via "+ Nieuwe rij" but never given a category are drafts,
     // not registered activities — keep them out of the list until they have one.
     if(!e.categorie)return false;
+    if(isHiddenCompanion(e))return false;
     if(!sF&&logYear&&!(e.datum||'').startsWith(logYear))return false;
     if(!sF&&mF&&!(e.datum||'').startsWith(mF))return false;
     if(tF==='kostenzonder')return costNoTypeFilter(e);
     if(tF==='reis')return !!(findCatByLabel(e.categorie)?.isTravel||e.isAutoTravel||parseFloat(e.km)||parseFloat(e.kosten)||parseFloat(e.reisUren));
     if(tF&&e.categorie!==tF)return false;
     if(sF){
-      var hay=normNameForMatch((e.categorie||'')+' '+(e.omschrijving||'')+' '+(e.cursistNaam||'')+' '+(e.opmerking||'')+' '+(e.datum||'')+' '+(e.thema||'')+entryCostSearchText(e));
+      var hay=normNameForMatch((e.categorie||'')+' '+(e.omschrijving||'')+' '+entryContactNames(e)+' '+(e.opmerking||'')+' '+(e.datum||'')+' '+(e.thema||'')+entryCostSearchText(e));
       if(hay.indexOf(sF)<0)return false;
     }
     return true;
@@ -21656,10 +21657,11 @@ function _renderLogInner(){
       // the contact's own info page instead, where it reads naturally as
       // "what happened with this person" - but in Logboek/Calendar a note
       // should stay a note, not stand in for a missing description.)
-      const hasDescWithContact=!!(e.cursistNaam&&e.omschrijving);
+      const _cn=entryContactNames(e);
+      const hasDescWithContact=!!(_cn&&e.omschrijving);
       const usedNoteAsDesc=false;
-      const title=hasDescWithContact?e.omschrijving:activityTitle(e);
-      const subtitle=hasDescWithContact?e.cursistNaam:(!e.cursistNaam&&e.thema?getThemaDisplay(e.thema):'');
+      const title=hasDescWithContact?e.omschrijving:(entryCompanions(e).length?_cn:activityTitle(e));
+      const subtitle=hasDescWithContact?_cn:(!e.cursistNaam&&e.thema?getThemaDisplay(e.thema):'');
       const bsColor=e.categorie==='Bijbelstudie geven'?'color:var(--brand);':'';
       // idArg: see ssIdArg's comment (spreadsheet render) for why this
       // matters - entries whose id got reassigned to a "<timestamp>_<random>"
@@ -26064,6 +26066,11 @@ function buildRapport(){
 // there's no double-counting risk here. Without this, an entry with uren=0
 // and reisUren=5 silently showed "0u" everywhere (Logboek, Rapport totals) -
 // the travel time was saved but invisible.
+// Linked companion entries (extra contacts on one activity, see groupStudyId/groupStudyPrimaryId) are shown as ONE line in the lists:
+// the main entry with all the names. The companions stay in the data (own contact history, zero hours).
+function isHiddenCompanion(e){return !!(e&&e.groupStudyPrimaryId&&(db.entries||[]).some(function(x){return String(x.id)===String(e.groupStudyPrimaryId);}));}
+function entryCompanions(e){if(!e||!e.groupStudyId||e.groupStudyPrimaryId)return [];return (db.entries||[]).filter(function(x){return x&&x.id!==e.id&&x.groupStudyId===e.groupStudyId&&x.groupStudyPrimaryId&&String(x.groupStudyPrimaryId)===String(e.id);});}
+function entryContactNames(e){return [e.cursistNaam].concat(entryCompanions(e).map(function(x){return x.cursistNaam;})).filter(Boolean).join(', ');}
 function entryUren(e){
   // Hours off: stored hours are hidden everywhere; only count-projected copies
   // (see entriesForReport) carry a number.
@@ -34635,7 +34642,7 @@ function renderHomeCalendar(){
     // (Geregistreerd) was left in whatever order byDay happened to collect
     // entries in (essentially registration/save order, not clock order),
     // so a 22:00 entry saved before a 10:00 one would list first.
-    var selE=(byDay[calSelectedDay]||[]).slice().sort(sortByTimeAsc);
+    var selE=(byDay[calSelectedDay]||[]).filter(function(x){return !isHiddenCompanion(x);}).sort(sortByTimeAsc);
     var selP=(byDayPlan[calSelectedDay]||[]).slice().sort(sortByTimeAsc);
     var selDS=calYear+'-'+String(calMonth+1).padStart(2,'0')+'-'+String(calSelectedDay).padStart(2,'0');
     var selD=new Date(selDS);
@@ -34676,16 +34683,17 @@ function renderHomeCalendar(){
         // inconsistent depending on where an entry was viewed from.
         // Only omschrijving triggers the swap - a note (opmerking) stays a
         // separate line below and never stands in for the title here.
-        var hasDescWithContact=!!(e.omschrijving&&e.cursistNaam);
+        var _cn=entryContactNames(e);
+        var hasDescWithContact=!!(e.omschrijving&&_cn);
         var usedNoteAsDesc=false;
-        var titleTxt=hasDescWithContact?e.omschrijving:(e.cursistNaam||activityTitle(e));
+        var titleTxt=hasDescWithContact?e.omschrijving:(_cn||activityTitle(e));
         h+='<div class="activity-card" style="margin-bottom:6px"><div class="activity-card-inner">';
         h+='<div class="ac-stripe" style="background:'+col+'"></div>';
         h+='<div class="ac-body">';
         h+='<div class="ac-top"><div class="ac-who" style="cursor:pointer;color:var(--brand)" onclick="openEditEntryModal('+idArg+')">'+titleTxt+'</div>';
         h+=acRightHtml(e,(hoursOn()?fmtHM(e.uren||0):'')+(e.km?(hoursOn()?' \u00b7 ':'')+e.km+distUnit():''))+'</div>';
         h+='<div class="ac-cat">'+(e.tijd?formatTimeDisplay(e.tijd)+' · ':'')+getCatLabel(e.categorie)+'</div>';
-        if(hasDescWithContact)h+='<div class="ac-desc" style="color:var(--brand);font-weight:600">'+e.cursistNaam+'</div>';
+        if(hasDescWithContact)h+='<div class="ac-desc" style="color:var(--brand);font-weight:600">'+_cn+'</div>';
         h+='</div><div class="ac-actions" style="display:flex;align-items:center"><button class="ac-del" style="color:var(--brand)" onclick="quickRepeatFromLogEntry('+idArg+')" title="'+(t('repeat_lbl')||'Herhaal')+'"><svg width="14" height="14"><use href="#ico-refresh"/></svg></button><button class="ac-del" onclick="deleteEntry('+idArg+');renderHomeCalendar()" title="'+t('delete_btn')+'">&times;</button></div>';
         h+='</div></div>';
       });
