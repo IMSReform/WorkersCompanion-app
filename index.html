@@ -1358,6 +1358,8 @@ input[type="radio"]:checked::after{content:'';position:absolute;inset:3px;border
 .trip-via{margin-top:10px}
 .ee-hdr-time select{font-family:Poppins,Roboto,sans-serif;font-weight:800;font-size:clamp(14px,3.4vw,19px);letter-spacing:-.3px;color:var(--brand);background:var(--surface);height:40px;padding:0 10px;border:none;border-radius:10px}
 .ee-hdr-time span{font-weight:800;color:var(--brand)}
+.cc-hdr{grid-column:1/-1}
+#ee-multi-list,#w-multi-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));column-gap:12px}
 .trip-leg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 12px;align-items:end;margin-top:10px}
 .trip-leg>div:nth-child(1),.trip-leg>div:nth-child(2){grid-column:span 2}
 .trip-leg>div:nth-child(5){grid-column:span 2;flex-wrap:wrap}
@@ -44577,7 +44579,7 @@ function openEditEntryModal(entryId,skipSummary){
   var eeMultiChecked=eeExtraIds.length>0;
   var eeMultiLbl=multiContactLabel(e.categorie);
   var eeMultiHint=multiContactHint(e.categorie);
-  var eeMultiRow=function(cu){return '<label class="cc-row" data-cname="'+normNameForMatch(cu.naam)+'" style="display:flex;align-items:center;gap:8px;padding:6px 0;cursor:pointer"><input type="checkbox" class="ee-multi-cb" value="'+cu.id+'" '+(eeExtraIds.indexOf(String(cu.id))>=0?'checked':'')+' style="width:16px;height:16px;flex-shrink:0"><span style="font-size:13px">'+cu.naam+'</span></label>';};
+  var eeMultiRow=function(cu){return '<label class="cc-row" data-cname="'+normNameForMatch(cu.naam)+'" style="display:flex;align-items:center;gap:8px;padding:6px 0;cursor:pointer"><input type="checkbox" class="ee-multi-cb" onchange="eeMultiRefresh()" value="'+cu.id+'" '+(eeExtraIds.indexOf(String(cu.id))>=0?'checked':'')+' style="width:16px;height:16px;flex-shrink:0"><span style="font-size:13px">'+cu.naam+'</span></label>';};
   var eeMultiGroups=groupCursistenByLid(db.cursisten);
   var eeMultiSubtitle=function(lbl){return '<div class="cc-hdr" style="font-size:10px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.02em;margin:8px 0 2px">'+lbl+'</div>';};
   var eeCheckList='';
@@ -44685,7 +44687,8 @@ function openEditEntryModal(entryId,skipSummary){
     +'</div></div>';
   var _eeCosts='<div style="margin-bottom:8px"><span class="form-label">'+t('col_kosten')+' ('+currencySymbol()+')</span><div style="display:flex;gap:6px;align-items:center"><input type="number" id="ee-kosten" min="0" step="0.01" value="'+(kostenMain(e)||0)+'" style="width:90px;flex:0 0 90px">'+kostenTypeSelectHtml('ee-kostentype',e.kostenType,'flex:1;min-width:0;margin-top:0')+'<button type="button" class="btn" style="padding:4px 12px;flex:0 0 auto" onclick="eeKxAdd()" aria-label="+">+</button></div><div id="ee-kx-list">'+(e.kostenExtra||[]).map(function(x){return eeKxRowHtml(x.b,x.type);}).join('')+'</div></div>'+receiptPhotoFieldHtml('ee-receipt-photo-widget');
   h+='<span class="form-label">'+contactFieldLbl()+'</span>';
-  h+='<div style="display:flex;gap:6px;align-items:flex-start;margin-bottom:4px"><select id="ee-cursist" style="flex:1;min-width:0;margin-bottom:0" onchange="toggleEeCursistNew()">'+cursistOpts+'</select><button type="button" class="btn sm" id="ee-multi-plus" onclick="eeMultiPlus()" title="'+escapeHtml(multiContactLabel(e.categorie))+'" aria-label="'+escapeHtml(multiContactLabel(e.categorie))+'" style="padding:10px 16px;font-weight:800;font-size:16px;line-height:1">+</button></div>';
+  h+='<div style="display:flex;gap:6px;align-items:flex-start;margin-bottom:4px"><select id="ee-cursist" style="flex:1;min-width:0;margin-bottom:0" onchange="toggleEeCursistNew();eeMultiRefresh()">'+cursistOpts+'</select><button type="button" class="btn sm" id="ee-multi-plus" onclick="eeMultiPlus()" title="'+escapeHtml(multiContactLabel(e.categorie))+'" aria-label="'+escapeHtml(multiContactLabel(e.categorie))+'" style="padding:10px 16px;font-weight:800;font-size:16px;line-height:1">+</button></div>';
+  h+='<div id="ee-multi-chips" style="margin:0 0 6px">'+eeChipsHtml(eeExtraIds)+'</div>';
   // Same "+ add new" pattern as the Gemeente field just below (__new__
   // option -> reveal a plain name input) — previously this select only
   // offered contacts already in db.cursisten, so editing an entry to log a
@@ -44695,12 +44698,13 @@ function openEditEntryModal(entryId,skipSummary){
   h+='<div id="ee-cursist-new-wrap" style="display:none;margin-bottom:8px">';
   h+='<input type="text" id="ee-cursist-new" placeholder="'+(t('quick_add_name_ph')||t('cursist_naam_lbl')||'Naam')+'" style="width:100%">';
   h+='</div>';
-  h+='<div id="ee-multi-section" style="display:'+((MULTI_CONTACT_CATS.indexOf(e.categorie)>=0||eeMultiChecked)?'block':'none')+';margin-bottom:8px">';
+  h+='<div id="ee-multi-section" style="display:'+((MULTI_CONTACT_CATS.indexOf(e.categorie)>=0&&!eeMultiChecked)?'block':'none')+';margin-bottom:8px">';
   h+='<label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="ee-multi-toggle" onchange="toggleEeMultiStudent()" '+(eeMultiChecked?'checked':'')+' style="width:16px;height:16px;flex-shrink:0"><span id="ee-multi-toggle-lbl" style="font-size:13px;font-weight:600">'+eeMultiLbl+'</span></label>';
-  h+='<div id="ee-multi-wrap" style="display:'+(eeMultiChecked?'block':'none')+';margin-top:6px;padding:10px 12px;background:var(--surface2);border-radius:var(--r-sm)">';
+  h+='<div id="ee-multi-wrap" style="display:none;margin-top:6px;padding:10px 12px;background:var(--surface2);border-radius:var(--r-sm)">';
   h+='<div id="ee-multi-hint" style="font-size:11px;color:var(--text3);margin-bottom:6px">'+eeMultiHint+'</div>';
   if(eeCheckList)h+='<input type="text" id="ee-multi-search" placeholder="'+tMap({nl:'Zoeken...',en:'Search...',es:'Buscar...',fr:'Rechercher...',de:'Suchen...',ro:'Caută...',it:'Cerca...',pt:'Pesquisar...'})+'" oninput="filterContactChecklist(\'ee-multi-search\',\'ee-multi-list\')" style="margin-bottom:6px">';
   h+='<div id="ee-multi-list" style="max-height:180px;overflow-y:auto">'+(eeCheckList||'<div style="font-size:12px;color:var(--text3)">'+t('wizard_no_contact')+'</div>')+'</div>';
+  h+='<div style="text-align:right;margin-top:8px"><button type="button" class="btn sm" onclick="eeMultiDone()">'+VL(['Klaar','Done','Listo','Terminé','Fertig','Gata','Fatto','Concluído'])+'</button></div>';
   h+='</div></div>';
   // Category and (for trips) "Gerelateerd aan" sit side by side.
   h+='<div style="display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap"><div style="flex:1 1 220px;min-width:0"><span class="form-label">'+t('wizard_cat')+'</span>';
@@ -45446,11 +45450,46 @@ function toggleEeMultiVisibility(){
   var gemChip=document.getElementById('ee-chip-gem'),gemBox=document.getElementById('ee-opt-gem');
   if(gemChip&&gemBox)gemChip.style.display=(categoryNeedsGemeente(cat.value)&&gemBox.style.display==='none')?'inline-flex':'none';
 }
+// Extra contacts on an entry: the chosen ones show as small chips under the main contact; the long list closes when you are done.
+function eeChipsHtml(ids){
+  return (ids||[]).map(function(id){
+    var cu=(db.cursisten||[]).find(function(c){return String(c.id)===String(id);});if(!cu)return '';
+    return '<span style="display:inline-flex;align-items:center;background:var(--surface2);border-radius:16px;padding:4px 6px 4px 12px;margin:0 6px 6px 0;font-size:13px">'+escapeHtml(cu.naam)+'<button type="button" onclick="eeMultiUncheck(\''+cu.id+'\')" aria-label="\u00d7" style="border:none;background:none;color:var(--text3);font-size:16px;line-height:1;cursor:pointer;padding:0 6px">\u00d7</button></span>';
+  }).join('');
+}
+function eeMultiRefresh(){
+  var box=document.getElementById('ee-multi-chips');if(!box)return;
+  var cur=document.getElementById('ee-cursist'),main=cur?String(cur.value):'';
+  var ids=Array.prototype.map.call(document.querySelectorAll('.ee-multi-cb:checked'),function(c){return c.value;}).filter(function(id){return id!==main;});
+  box.innerHTML=eeChipsHtml(ids);
+}
+function eeMultiUncheck(id){
+  Array.prototype.forEach.call(document.querySelectorAll('.ee-multi-cb'),function(c){if(c.value===String(id))c.checked=false;});
+  eeMultiRefresh();
+}
+function eeMultiDone(){
+  var wrap=document.getElementById('ee-multi-wrap'),cb=document.getElementById('ee-multi-toggle'),sec=document.getElementById('ee-multi-section'),cat=document.getElementById('ee-cat');
+  eeMultiRefresh();
+  if(wrap)wrap.style.display='none';
+  var any=document.querySelectorAll('.ee-multi-cb:checked').length>0;
+  if(!any&&cb)cb.checked=false;
+  // Closed again: the chips under the contact show the choice and the "+" opens the list once more.
+  var isMultiCat=cat&&MULTI_CONTACT_CATS.indexOf(cat.value)>=0;
+  if(sec)sec.style.display=(any||!isMultiCat)?'none':'block';
+}
+document.addEventListener('click',function(ev){
+  var wrap=document.getElementById('ee-multi-wrap');
+  if(!wrap||wrap.style.display==='none')return;
+  var t0=ev.target;if(!t0||!t0.closest)return;
+  if(t0.closest('#ee-multi-section')||t0.closest('#ee-multi-plus')||t0.closest('#ee-multi-chips'))return;
+  if(!t0.closest('#plan-modal-overlay'))return;
+  eeMultiDone();
+});
 // The "+" next to Contact: shows the list of extra contacts (any category) and switches it on.
 function eeMultiPlus(){
   var sec=document.getElementById('ee-multi-section'),cb=document.getElementById('ee-multi-toggle'),wrap=document.getElementById('ee-multi-wrap');
   if(!sec||!cb||!wrap)return;
-  sec.style.display='block';cb.checked=true;wrap.style.display='block';
+  sec.style.display='block';cb.checked=true;wrap.style.display='block';eeMultiRefresh();
   var si=document.getElementById('ee-multi-search');if(si)si.focus();
   try{sec.scrollIntoView({block:'nearest',behavior:'smooth'});}catch(e){}
 }
