@@ -22415,7 +22415,7 @@ function fcOpenYearDayPopup(ds,anchorEl){
   closeFcYdPopup();
   var d=new Date(ds+'T00:00:00');
   var wday=d.toLocaleDateString(getLocale(),{weekday:'long'});
-  var ents=db.entries.filter(function(e){return e.categorie&&e.datum===ds;});
+  var ents=db.entries.filter(function(e){return e.categorie&&!isHiddenCompanion(e)&&e.datum===ds;});
   ensurePlanned();
   var plans=db.planned.filter(function(p){return p.datum===ds&&!p.completed&&!p.skipped;});
   var totU=ents.reduce(function(t,e){return t+entryUren(e);},0);
@@ -22455,7 +22455,7 @@ function fcOpenYearDayPopup(ds,anchorEl){
       var col=AARDEN_COLORS[cat?cat.aard:'Overig']||'#A1A1AA';
       var idArg=ssIdArg(item.id);
       var key=(isPlanned?'p':'e')+'-'+item.id;
-      var titleTxt=item.cursistNaam||activityTitle(item);
+      var titleTxt=(entryContactNames(item)||activityTitle(item));
       h+='<div class="activity-card"><div class="activity-card-inner">';
       h+='<div class="ac-stripe" style="background:'+col+'"></div>';
       h+='<div class="ac-body" style="cursor:pointer" onclick="fcYdToggle(\''+key+'\')">';
@@ -34561,7 +34561,7 @@ function renderHomeCalendar(){
   var monthLabel=MONTHS_FULL[calMonth]+' '+calYear;
   var dayNames=LANG==='en'?['Su','Mo','Tu','We','Th','Fr','Sa']:LANG==='es'?['Do','Lu','Ma','Mi','Ju','Vi','Sa']:LANG==='fr'?['Di','Lu','Ma','Me','Je','Ve','Sa']:LANG==='de'?['So','Mo','Di','Mi','Do','Fr','Sa']:LANG==='ro'?['Du','Lu','Ma','Mi','Jo','Vi','Sâ']:LANG==='it'?['Do','Lu','Ma','Me','Gi','Ve','Sa']:LANG==='pt'?['Do','Se','Te','Qu','Qu','Se','Sá']:['Zo','Ma','Di','Wo','Do','Vr','Za'];
   var prefix=calYear+'-'+String(calMonth+1).padStart(2,'0');
-  var monthEntries=db.entries.filter(function(e){return e.categorie&&(e.datum||'').startsWith(prefix);});
+  var monthEntries=db.entries.filter(function(e){return e.categorie&&!isHiddenCompanion(e)&&(e.datum||'').startsWith(prefix);});
   var byDay={};
   monthEntries.forEach(function(e){
     var d=parseInt((e.datum||'').split('-')[2]);
@@ -35171,7 +35171,7 @@ function renderFcMonthSection(yr,mo){
   var dayNames=fcDayNames();
   var prefix=yr+'-'+String(mo+1).padStart(2,'0');
   var byDay={};
-  db.entries.forEach(function(e){if(e.categorie&&(e.datum||'').startsWith(prefix)){var d=parseInt(e.datum.split('-')[2]);if(!byDay[d])byDay[d]=[];byDay[d].push(e);}});
+  db.entries.forEach(function(e){if(e.categorie&&!isHiddenCompanion(e)&&(e.datum||'').startsWith(prefix)){var d=parseInt(e.datum.split('-')[2]);if(!byDay[d])byDay[d]=[];byDay[d].push(e);}});
   ensurePlanned();
   var byDayPlan={};
   db.planned.filter(function(p){return (p.datum||'').startsWith(prefix)&&!p.completed&&!p.skipped;}).forEach(function(p){var d=parseInt(p.datum.split('-')[2]);if(!byDayPlan[d])byDayPlan[d]=[];byDayPlan[d].push(p);});
@@ -35190,7 +35190,7 @@ function renderFcMonthSection(yr,mo){
     items.slice(0,3).forEach(function(item){
       var cat=findCatByLabel(item.categorie);
       var col=AARDEN_COLORS[cat?cat.aard:'Overig']||'#A1A1AA';
-      var label=item.cursistNaam||activityTitle(item);
+      var label=(entryContactNames(item)||activityTitle(item));
       chips+='<div data-fc-id="'+escapeHtml(String(item.id))+'" data-fc-kind="'+(db.planned.indexOf(item)>=0?'p':'e')+'" style="font-size:9.5px;background:'+col+';color:#fff;border-radius:3px;padding:1px 4px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none">'+label+'</div>';
     });
     gpItems.slice(0,Math.max(0,3-items.length)).forEach(function(item){
@@ -35321,7 +35321,7 @@ function fcSelectDay(ds){
 function renderFcDayDetail(ds){
   var d=new Date(ds+'T00:00:00');
   var wday=d.toLocaleDateString(getLocale(),{weekday:'long'});
-  var ents=db.entries.filter(function(e){return e.categorie&&e.datum===ds;});
+  var ents=db.entries.filter(function(e){return e.categorie&&!isHiddenCompanion(e)&&e.datum===ds;});
   ensurePlanned();
   var plans=db.planned.filter(function(p){return p.datum===ds&&!p.completed&&!p.skipped;});
   var totU=ents.reduce(function(t,e){return t+entryUren(e);},0);
@@ -35339,7 +35339,7 @@ function renderFcDayDetail(ds){
       var cat=findCatByLabel(item.categorie);
       var col=AARDEN_COLORS[cat?cat.aard:'Overig']||'#A1A1AA';
       var idArg=ssIdArg(item.id);
-      var titleTxt=item.cursistNaam||activityTitle(item);
+      var titleTxt=(entryContactNames(item)||activityTitle(item));
       h+='<div class="activity-card" style="margin-bottom:6px"><div class="activity-card-inner">';
       h+='<div class="ac-stripe" style="background:'+col+'"></div>';
       h+='<div class="ac-body">';
@@ -35934,7 +35934,7 @@ function renderFullCalWeek(){
   var any=false;
   days.forEach(function(d){
     var ds=ymdLocal(d);
-    var ents=db.entries.filter(function(e){return e.categorie&&e.datum===ds;});
+    var ents=db.entries.filter(function(e){return e.categorie&&!isHiddenCompanion(e)&&e.datum===ds;});
     ensurePlanned();
     var plans=db.planned.filter(function(p){return p.datum===ds&&!p.completed&&!p.skipped;});
     var gpItems=gemeentePlanningForDay(ds);
@@ -35946,7 +35946,7 @@ function renderFullCalWeek(){
       var cat=findCatByLabel(item.categorie);
       var col=AARDEN_COLORS[cat?cat.aard:'Overig']||'#A1A1AA';
       var idArg=ssIdArg(item.id);
-      var label=item.cursistNaam||activityTitle(item);
+      var label=(entryContactNames(item)||activityTitle(item));
       h+='<div data-fc-id="'+escapeHtml(String(item.id))+'" data-fc-kind="'+(db.planned.indexOf(item)>=0?'p':'e')+'" onclick="openEditEntryModal('+idArg+')" style="display:flex;align-items:center;gap:8px;padding:7px 4px;border-bottom:1px solid var(--border);cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none">';
       h+='<div style="width:8px;height:8px;border-radius:50%;background:'+col+';flex-shrink:0"></div>';
       h+='<div style="font-size:13px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text)">'+label+'</div>';
@@ -36012,7 +36012,7 @@ function renderMiniMonthGrid(yr,mo){
   var startDow=firstDay.getDay();
   var prefix=yr+'-'+String(mo+1).padStart(2,'0');
   var byDay={};
-  db.entries.forEach(function(e){if(e.categorie&&(e.datum||'').startsWith(prefix)){var d=parseInt(e.datum.split('-')[2]);if(!byDay[d])byDay[d]=[];byDay[d].push(e);}});
+  db.entries.forEach(function(e){if(e.categorie&&!isHiddenCompanion(e)&&(e.datum||'').startsWith(prefix)){var d=parseInt(e.datum.split('-')[2]);if(!byDay[d])byDay[d]=[];byDay[d].push(e);}});
   ensurePlanned();
   var byDayPlan={};
   db.planned.filter(function(p){return (p.datum||'').startsWith(prefix)&&!p.completed&&!p.skipped;}).forEach(function(p){var d=parseInt(p.datum.split('-')[2]);if(!byDayPlan[d])byDayPlan[d]=[];byDayPlan[d].push(p);});
