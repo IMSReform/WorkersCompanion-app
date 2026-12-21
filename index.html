@@ -13302,7 +13302,12 @@ function rerenderCurrentScreen(){
   else if(screen==='rapport'){var _rpOpen=rpSnapshotOpen();renderRapport();buildChartTypeSelect();rpRestoreOpen(_rpOpen);}
   else if(screen==='bijbelstudies')renderBijbelstudies();
   else if(screen==='settings'){applySettings();renderCategorySettings();renderDriveStatus();}
-  else renderHome();
+  else{
+    // A background sync re-draws Home, which used to collapse the Follow-up list again: keep its expanded state.
+    var _fs=(typeof _fuStage!=='undefined')?_fuStage:0;
+    renderHome();
+    if(_fs){_fuStage=_fs;try{syncFollowupHeightToCalendar();}catch(e){}setTimeout(function(){try{syncFollowupHeightToCalendar();}catch(e){}},80);}
+  }
 }
 async function syncNow(){
   // This is the "refresh" button people actually reach for while the app
