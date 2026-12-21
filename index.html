@@ -44683,7 +44683,7 @@ function openEditEntryModal(entryId,skipSummary){
     +'</div></div>';
   var _eeCosts='<div style="margin-bottom:8px"><span class="form-label">'+t('col_kosten')+' ('+currencySymbol()+')</span><div style="display:flex;gap:6px;align-items:center"><input type="number" id="ee-kosten" min="0" step="0.01" value="'+(kostenMain(e)||0)+'" style="width:90px;flex:0 0 90px">'+kostenTypeSelectHtml('ee-kostentype',e.kostenType,'flex:1;min-width:0;margin-top:0')+'<button type="button" class="btn" style="padding:4px 12px;flex:0 0 auto" onclick="eeKxAdd()" aria-label="+">+</button></div><div id="ee-kx-list">'+(e.kostenExtra||[]).map(function(x){return eeKxRowHtml(x.b,x.type);}).join('')+'</div></div>'+receiptPhotoFieldHtml('ee-receipt-photo-widget');
   h+='<span class="form-label">'+contactFieldLbl()+'</span>';
-  h+='<select id="ee-cursist" style="width:100%;margin-bottom:4px" onchange="toggleEeCursistNew()">'+cursistOpts+'</select>';
+  h+='<div style="display:flex;gap:6px;align-items:flex-start;margin-bottom:4px"><select id="ee-cursist" style="flex:1;min-width:0;margin-bottom:0" onchange="toggleEeCursistNew()">'+cursistOpts+'</select><button type="button" class="btn sm" id="ee-multi-plus" onclick="eeMultiPlus()" title="'+escapeHtml(multiContactLabel(e.categorie))+'" aria-label="'+escapeHtml(multiContactLabel(e.categorie))+'" style="padding:10px 16px;font-weight:800;font-size:16px;line-height:1">+</button></div>';
   // Same "+ add new" pattern as the Gemeente field just below (__new__
   // option -> reveal a plain name input) — previously this select only
   // offered contacts already in db.cursisten, so editing an entry to log a
@@ -44693,7 +44693,7 @@ function openEditEntryModal(entryId,skipSummary){
   h+='<div id="ee-cursist-new-wrap" style="display:none;margin-bottom:8px">';
   h+='<input type="text" id="ee-cursist-new" placeholder="'+(t('quick_add_name_ph')||t('cursist_naam_lbl')||'Naam')+'" style="width:100%">';
   h+='</div>';
-  h+='<div id="ee-multi-section" style="display:'+(MULTI_CONTACT_CATS.indexOf(e.categorie)>=0?'block':'none')+';margin-bottom:8px">';
+  h+='<div id="ee-multi-section" style="display:'+((MULTI_CONTACT_CATS.indexOf(e.categorie)>=0||eeMultiChecked)?'block':'none')+';margin-bottom:8px">';
   h+='<label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="ee-multi-toggle" onchange="toggleEeMultiStudent()" '+(eeMultiChecked?'checked':'')+' style="width:16px;height:16px;flex-shrink:0"><span id="ee-multi-toggle-lbl" style="font-size:13px;font-weight:600">'+eeMultiLbl+'</span></label>';
   h+='<div id="ee-multi-wrap" style="display:'+(eeMultiChecked?'block':'none')+';margin-top:6px;padding:10px 12px;background:var(--surface2);border-radius:var(--r-sm)">';
   h+='<div id="ee-multi-hint" style="font-size:11px;color:var(--text3);margin-bottom:6px">'+eeMultiHint+'</div>';
@@ -44938,7 +44938,7 @@ function eeSaveNew(){
   var trw=g('ee-new-travelrel'),tr=g('ee-travel-related');
   if(trw&&tr&&trw.style.display!=='none')e.travelLabel=tr.value||'Reizen - Overig';
   var mt=g('ee-multi-toggle');
-  e.extraCursistIds=(mt&&mt.checked&&MULTI_CONTACT_CATS.indexOf(e.categorie)>=0)?Array.prototype.map.call(document.querySelectorAll('.ee-multi-cb:checked'),function(cb){return cb.value;}).filter(function(id){return id!==String(e.cursistId);}):[];
+  e.extraCursistIds=(mt&&mt.checked)?Array.prototype.map.call(document.querySelectorAll('.ee-multi-cb:checked'),function(cb){return cb.value;}).filter(function(id){return id!==String(e.cursistId);}):[];
   var mdBox=g('ee-opt-md'),md=g('ee-md-until');
   e.multiDayUntil=(mdBox&&mdBox.style.display!=='none'&&md&&md.value&&md.value>e.datum)?md.value:'';
   var rem=g('ee-reminder'),rd=g('ee-reminder-date'),rt=g('ee-reminder-time');
@@ -45299,7 +45299,7 @@ function saveEditEntry(entryId){
   // geven (the section is hidden/cleared otherwise by toggleEeMultiVisibility).
   var eeMultiToggleEl=document.getElementById('ee-multi-toggle');
   var eeExistingSiblings=e.groupStudyId?db.entries.filter(function(x){return x.groupStudyId===e.groupStudyId&&x.id!==e.id;}):[];
-  if(MULTI_CONTACT_CATS.indexOf(e.categorie)>=0&&eeMultiToggleEl&&eeMultiToggleEl.checked){
+  if(eeMultiToggleEl&&eeMultiToggleEl.checked){
     var eeCheckedIds=Array.from(document.querySelectorAll('.ee-multi-cb:checked'))
       .map(function(cb){return cb.value;})
       .filter(function(id){return id!==String(e.cursistId);});
@@ -45419,7 +45419,8 @@ function toggleEeMultiVisibility(){
   var cat=document.getElementById('ee-cat');
   var sec=document.getElementById('ee-multi-section');
   if(!cat||!sec)return;
-  var isMulti=MULTI_CONTACT_CATS.indexOf(cat.value)>=0;
+  var _mt0=document.getElementById('ee-multi-toggle');
+  var isMulti=MULTI_CONTACT_CATS.indexOf(cat.value)>=0||!!(_mt0&&_mt0.checked);
   sec.style.display=isMulti?'block':'none';
   // Keep the label/hint wording in sync with whichever multi-eligible
   // category is now selected (Bible study keeps "students" wording, every
@@ -45442,6 +45443,14 @@ function toggleEeMultiVisibility(){
   try{eeNewOnCat();}catch(_x){}
   var gemChip=document.getElementById('ee-chip-gem'),gemBox=document.getElementById('ee-opt-gem');
   if(gemChip&&gemBox)gemChip.style.display=(categoryNeedsGemeente(cat.value)&&gemBox.style.display==='none')?'inline-flex':'none';
+}
+// The "+" next to Contact: shows the list of extra contacts (any category) and switches it on.
+function eeMultiPlus(){
+  var sec=document.getElementById('ee-multi-section'),cb=document.getElementById('ee-multi-toggle'),wrap=document.getElementById('ee-multi-wrap');
+  if(!sec||!cb||!wrap)return;
+  sec.style.display='block';cb.checked=true;wrap.style.display='block';
+  var si=document.getElementById('ee-multi-search');if(si)si.focus();
+  try{sec.scrollIntoView({block:'nearest',behavior:'smooth'});}catch(e){}
 }
 function toggleEeMultiStudent(){
   var cb=document.getElementById('ee-multi-toggle'),wrap=document.getElementById('ee-multi-wrap');
