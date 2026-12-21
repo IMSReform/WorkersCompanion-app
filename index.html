@@ -13279,11 +13279,27 @@ setInterval(function(){
 // per-screen dispatch setLanguage() uses, minus the language-specific bits.
 // Used after a manual refresh (button or pull-to-refresh) so the pulled-down
 // data actually shows up wherever the user is looking, not just on Home.
+// A background sync re-draws Rapport; remember which per-category lists were open so they do not snap shut.
+function rpSnapshotOpen(){
+  var out=[];
+  try{Array.prototype.forEach.call(document.querySelectorAll('#s-rapport [id^="rp-"]'),function(el){
+    if(!/^rp-(km-cat|cat-sub)-\d+$/.test(el.id))return;
+    if(el.style.display==='')out.push(el.id);
+  });}catch(e){}
+  return out;
+}
+function rpRestoreOpen(ids){
+  (ids||[]).forEach(function(id){
+    var el=document.getElementById(id);if(!el||el.style.display!=='none')return;
+    if(/^rp-cat-sub-/.test(id)&&typeof rpCatRowToggle==='function'){try{rpCatRowToggle(id);return;}catch(e){}}
+    el.style.display='';var ar=document.getElementById(id+'-arrow');if(ar)ar.style.transform='rotate(90deg)';
+  });
+}
 function rerenderCurrentScreen(){
   var screen=typeof currentScreen!=='undefined'?currentScreen:'home';
   if(screen==='log'){renderSubbar('log');populateLogMonths();renderLog();}
   else if(screen==='cursisten')renderCursisten();
-  else if(screen==='rapport'){renderRapport();buildChartTypeSelect();}
+  else if(screen==='rapport'){var _rpOpen=rpSnapshotOpen();renderRapport();buildChartTypeSelect();rpRestoreOpen(_rpOpen);}
   else if(screen==='bijbelstudies')renderBijbelstudies();
   else if(screen==='settings'){applySettings();renderCategorySettings();renderDriveStatus();}
   else renderHome();
