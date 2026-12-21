@@ -20301,31 +20301,49 @@ function kmBreakdownSuffix(kmHeen,kmRetour){
 // phrasings piling up. Opens on focus (tap into the field), refreshes as you
 // type, and closes on Escape/blur/outside click (that last part already
 // handled inside ssOpenCellSuggest itself).
+function wizApplySuggestedCategory(inputId){
+  var map={'ee-omschrijving':'ee-cat','plan-omschrijving':'plan-cat'};
+  var sel=document.getElementById(map[inputId]),inp=document.getElementById(inputId);
+  if(!sel||!inp)return;
+  var v=normNameForMatch(inp.value);if(!v)return;
+  var best=null;
+  (db.entries||[]).concat(db.planned||[]).forEach(function(e){
+    if(!e||!e.categorie||normNameForMatch(e.omschrijving||'')!==v)return;
+    if(!best||(e.datum||'')>(best.datum||''))best=e;
+  });
+  if(!best)return;
+  var has=Array.prototype.some.call(sel.options,function(o){return o.value===best.categorie;});
+  if(!has||sel.value===best.categorie)return;
+  sel.value=best.categorie;
+  sel.dispatchEvent(new Event('change',{bubbles:true}));
+}
 function wizAttachSuggest(inputId,field){
   var inp=document.getElementById(inputId);
   if(!inp)return;
   var suggest=null;
+  // Picking an earlier description also selects the category that went with it (edit and plan forms).
+  var picked=function(){if(field==='omschrijving'){try{wizApplySuggestedCategory(inputId);}catch(_e){}}};
   inp.addEventListener('focus',function(){
-    if(!suggest)suggest=ssOpenCellSuggest(inp,field,function(){});
+    if(!suggest)suggest=ssOpenCellSuggest(inp,field,picked);
   });
   inp.addEventListener('input',function(){
     // The field may already have focus when this is attached (e.g. the new
     // activity form after the stopwatch), so no 'focus' event ever fires —
     // open the list on first typing instead.
-    if(!suggest)suggest=ssOpenCellSuggest(inp,field,function(){});
+    if(!suggest)suggest=ssOpenCellSuggest(inp,field,picked);
     else suggest.refresh();
   });
   inp.addEventListener('click',function(){
-    if(!suggest)suggest=ssOpenCellSuggest(inp,field,function(){});
+    if(!suggest)suggest=ssOpenCellSuggest(inp,field,picked);
   });
-  if(document.activeElement===inp&&!suggest)suggest=ssOpenCellSuggest(inp,field,function(){});
+  if(document.activeElement===inp&&!suggest)suggest=ssOpenCellSuggest(inp,field,picked);
   inp.addEventListener('keydown',function(ev){
     if(!suggest)return;
     if(ev.key==='Escape'){suggest.close();suggest=null;return;}
     if(ev.key==='ArrowDown'||ev.key==='ArrowUp'){ev.preventDefault();suggest.moveHighlight(ev.key==='ArrowDown'?'down':'up');return;}
     if(ev.key==='Enter'){
       var hi=suggest.highlightedValue();
-      if(hi){ev.preventDefault();inp.value=hi;suggest.close();suggest=null;}
+      if(hi){ev.preventDefault();inp.value=hi;suggest.close();suggest=null;picked();}
     }
   });
   inp.addEventListener('blur',function(){
