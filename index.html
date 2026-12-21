@@ -33773,7 +33773,7 @@ function populateRpCatList(byAard,totalUren,totalKm,allData){
       var dp=(e.datum||'').split('-');
       var dateStr=dp.length===3?(dp[2]+'-'+dp[1]+'-'+dp[0]):(e.datum||'');
       var catLbl=getCatLabel(e.categorie);
-      var who=activityTitle(e);
+      var who=entryCompanions(e).length?entryContactNames(e):activityTitle(e);
       var whoBit=who&&who!==e.categorie?(' · '+who):'';
       return '<div onclick="rpJumpToDay(\''+(e.datum||'')+'\')" style="display:flex;justify-content:space-between;gap:8px;font-size:12px;padding:6px 4px 6px 15px;cursor:pointer;color:var(--text2)" title="'+(LANG==='en'?'Jump to this day':LANG==='es'?'Ir a este día':LANG==='fr'?'Aller à ce jour':LANG==='de'?'Zu diesem Tag springen':LANG==='it'?'Vai a questo giorno':LANG==='ro'?'Mergi la această zi':LANG==='pt'?'Ir para este dia':'Ga naar deze dag')+'">'
         +'<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+dateStr+' &middot; '+(e.isAutoTravel&&e._srcDesc?escapeHtml(e._srcDesc):catLbl+whoBit)+'</span>'
