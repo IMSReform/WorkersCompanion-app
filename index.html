@@ -20673,7 +20673,9 @@ function filterContactChecklist(searchId,wrapId){
       el.style.display='none';
     } else if(el.hasAttribute&&el.hasAttribute('data-cname')){
       var match=!q||el.getAttribute('data-cname').indexOf(q)>=0;
-      el.style.display=match?'':'none';
+      // Remember the row's own display (the checkbox rows are display:flex): clearing it made the labels collapse into running text.
+      if(el.dataset.d0===undefined)el.dataset.d0=(el.style.display&&el.style.display!=='none')?el.style.display:'';
+      el.style.display=match?el.dataset.d0:'none';
       if(match&&lastHdr)lastHdr.style.display='';
     }
   });
