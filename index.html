@@ -26276,7 +26276,7 @@ function _buildRapportInner(){
       const g=byTypeG[k],id='rp-kt-'+i,lab=k==='none'?rpNoType:kostenTypeLabel(k);
       const subs=g.list.slice().sort((a,b)=>(a.datum||'').localeCompare(b.datum||'')).map(e=>{
         const dp=(e.datum||'').split('-');const ds=dp.length===3?(dp[2]+'-'+dp[1]+'-'+dp[0]):(e.datum||'');
-        const who=activityTitle(e);
+        const who=entryCompanions(e).length?entryContactNames(e):activityTitle(e);
         return '<div onclick="rpJumpToDay(\''+(e.datum||'')+'\')" style="display:flex;justify-content:space-between;gap:8px;font-size:12px;padding:6px 4px 6px 17px;cursor:pointer;color:var(--text2)"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+ds+(who?' &middot; '+escapeHtml(who):'')+'</span><span style="font-weight:600;flex-shrink:0;color:var(--text)">'+rpFmt(parseFloat(e.kosten))+'</span></div>';
       }).join('');
       return '<div style="margin-bottom:2px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;padding:5px 0;color:var(--text2);cursor:pointer" onclick="var s=document.getElementById(\''+id+'\');var sh=s.style.display===\'none\';s.style.display=sh?\'\':\'none\';document.getElementById(\''+id+'-a\').style.transform=sh?\'rotate(90deg)\':\'rotate(0deg)\';">'
@@ -27009,7 +27009,7 @@ function _buildRapportInner(){
         const subRows=kmEntries.map(e=>{
           const dp=(e.datum||'').split('-');
           const dateStr=dp.length===3?(dp[2]+'-'+dp[1]+'-'+dp[0]):(e.datum||'');
-          const who=activityTitle(e);
+          const who=entryCompanions(e).length?entryContactNames(e):activityTitle(e);
           const whoBit=who&&who!==e.categorie?(' &middot; '+who):'';
           const bits=[];
           if(parseFloat(e.km))bits.push(Math.round(parseFloat(e.km))+distUnit());
