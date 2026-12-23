@@ -2444,7 +2444,7 @@ function hideBootSplash(){
     </label>
     <div id="c-andere-werker-hint" style="display:none;font-size:11px;color:var(--text3);margin:-6px 0 10px" data-i18n="andere_werker_hint">Verschijnt niet als achterstallig in de opvolging, maar bezoeken die je registreert tellen gewoon mee.</div>
     <div class="field-row"><div><span class="form-label" data-i18n="form_firstname_lbl">Voornaam</span><input id="c-voornaam" type="text"></div><div><span class="form-label" data-i18n="form_lastname_lbl">Achternaam</span><input id="c-achternaam" type="text"></div></div>
-    <span class="form-label" data-i18n="form_address_lbl">Adres</span><input id="c-adres" type="text" name="address-line1" autocomplete="street-address" placeholder="Straat en huisnummer">
+    <span class="form-label" data-i18n="form_address_lbl">Adres</span><div style="display:flex;gap:6px;align-items:flex-start"><input id="c-adres" type="text" name="address-line1" autocomplete="street-address" placeholder="Straat en huisnummer" style="flex:1;min-width:0"><span id="c-addr2-btn"></span></div>
     <div class="field-row">
       <div><span class="form-label" data-i18n="form_postcode_lbl">Postcode</span><input id="c-postcode" type="text" name="postal-code" autocomplete="postal-code" placeholder="1234 AB"></div>
       <div><span class="form-label" data-i18n="form_city_lbl">Woonplaats</span><input id="c-plaats" type="text" name="address-level2" autocomplete="address-level2" placeholder="Stad/dorp"></div>
@@ -2457,6 +2457,7 @@ function hideBootSplash(){
       <div><span class="form-label" style="display:flex;justify-content:space-between;align-items:center"><span id="c-tel2-lbl">Telefoon 2</span><span id="c-wa2"></span></span><div style="display:flex;gap:6px;align-items:center"><input id="c-tel2" type="tel" placeholder="+31..." style="flex:1;min-width:0"><span id="c-minus2"></span></div></div>
       <div></div>
     </div>
+    <div id="c-addr2-slot"></div>
     <span class="form-label" data-i18n="contact_freq_lbl">Contactfrequentie</span>
     <select id="c-freq" style="width:100%;padding:8px;border:none;border-radius:var(--r-sm);font-size:13px;background:var(--surface2);color:var(--text);font-family:inherit;margin-bottom:10px">
       <option value="" data-i18n="freq_none">Niet ingesteld</option>
@@ -19957,12 +19958,37 @@ function readVehicle(prefix){
 // Travel addresses (from / to) - needed to justify reimbursed kilometres. The two text fields offer
 // saved places (home address, contacts with an address, addresses used before) through one shared <datalist>.
 function addrHome(){var s0=db.settings||{};return [s0.myAdres,s0.myAdresPostcode,s0.myAdresCity,s0.myAdresCountry].filter(Boolean).join(', ');}
+// A contact can have a second address (adres2, postcode2, plaats2, land2); the "+" next to Adres shows the fields.
+function addrOfContact2(cu){if(!cu)return '';if(parseCoordAddr(cu.adres2))return String(cu.adres2).trim();return [cu.adres2,cu.postcode2,cu.plaats2,cu.land2].filter(Boolean).join(', ');}
+function addr2Title(){return tMap({nl:'Tweede adres',en:'Second address',es:'Segunda dirección',fr:'Deuxième adresse',de:'Zweite Adresse',ro:'A doua adresă',it:'Secondo indirizzo',pt:'Segundo endereço'});}
+function addr2PlusBtnHtml(p,cu){
+  var has=!!(cu&&(cu.adres2||cu.postcode2||cu.plaats2||cu.land2));
+  return '<button type="button" class="btn sm" id="'+p+'addr2-plus" onclick="addr2Show(\''+p+'\')" title="'+escapeHtml(addr2Title())+'" aria-label="'+escapeHtml(addr2Title())+'" style="padding:8px 14px;font-weight:800;font-size:15px;line-height:1;'+(has?'display:none':'')+'">+</button>';
+}
+function addr2BlockHtml(p,cu){
+  cu=cu||{};var has=!!(cu.adres2||cu.postcode2||cu.plaats2||cu.land2);
+  var lab='font-size:11px;font-weight:600;color:var(--text3);margin-bottom:3px',inp='width:100%;padding:8px;font-size:13px;border:none;border-radius:8px;font-family:inherit;background:var(--surface2)';
+  var f=function(id,val,lbl,ac){return '<div><div style="'+lab+'">'+lbl+'</div><input id="'+p+id+'" type="text" autocomplete="'+ac+'" value="'+escapeHtml(val||'')+'" style="'+inp+'"></div>';};
+  return '<div id="'+p+'addr2-wrap" style="display:'+(has?'block':'none')+';margin-bottom:8px"><div style="'+lab+';text-transform:uppercase;letter-spacing:.06em">'+addr2Title()+'</div>'
+    +'<div style="margin-bottom:8px"><input id="'+p+'adres2" type="text" autocomplete="off" value="'+escapeHtml(cu.adres2||'')+'" placeholder="'+escapeHtml(tMap({nl:'Straat en huisnummer',en:'Street and number',es:'Calle y número',fr:'Rue et numéro',de:'Straße und Hausnummer',ro:'Stradă și număr',it:'Via e numero',pt:'Rua e número'}))+'" style="'+inp+'"></div>'
+    +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">'+f('postcode2',cu.postcode2,t('postcode_lbl'),'off')+f('plaats2',cu.plaats2,t('city_lbl'),'off')+'</div>'
+    +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'+f('land2',cu.land2,t('country_lbl'),'off')+'<div></div></div></div>';
+}
+function addr2Show(p){
+  var w=document.getElementById(p+'addr2-wrap'),b=document.getElementById(p+'addr2-plus');
+  if(w)w.style.display='block';if(b)b.style.display='none';
+  var i=document.getElementById(p+'adres2');if(i)i.focus();
+}
+function readAddr2(p){
+  var g=function(id){var el=document.getElementById(p+id);return el?el.value.trim():'';};
+  return {adres2:g('adres2'),postcode2:g('postcode2'),plaats2:g('plaats2'),land2:g('land2')};
+}
 function addrOfContact(cu){if(parseCoordAddr(cu.adres))return String(cu.adres).trim();return [cu.adres,cu.postcode,cu.plaats,cu.land].filter(Boolean).join(', ');}
 function addrPlacesRefresh(){
   var seen={},o='';
   function add(v,l){v=String(v||'').trim();if(!v||seen[v])return;seen[v]=1;o+='<option value="'+escapeHtml(v)+'" label="'+escapeHtml(l||'')+'"></option>';}
   var home=addrHome();if(home)add(home,tMap({nl:'Mijn adres (thuis)',en:'My address (home)',es:'Mi dirección (casa)',fr:'Mon adresse (domicile)',de:'Meine Adresse (zu Hause)',ro:'Adresa mea (acasă)',it:'Il mio indirizzo (casa)',pt:'O meu endereço (casa)'}));
-  (db.cursisten||[]).forEach(function(c){if(c&&c.adres)add(addrOfContact(c),c.naam||'');});
+  (db.cursisten||[]).forEach(function(c){if(c&&c.adres)add(addrOfContact(c),c.naam||'');if(c&&addrOfContact2(c))add(addrOfContact2(c),(c.naam||'')+' (2)');});
   var used=[];(db.entries||[]).slice(-200).forEach(function(e){if(e.vanAdres)used.push(e.vanAdres);if(e.naarAdres)used.push(e.naarAdres);});
   used.forEach(function(a){add(a,tMap({nl:'Eerder gebruikt',en:'Used before',es:'Usado antes',fr:'Déjà utilisé',de:'Schon verwendet',ro:'Folosit anterior',it:'Già usato',pt:'Usado antes'}));});
   var dl=document.getElementById('addr-places');
@@ -20036,6 +20062,8 @@ function kmAddrCalc(prefix,leg){
 // When someone types a contact's name (or picks it), swap it for that contact's address.
 function kmAddrPicked(inp){
   var v=(inp.value||'').trim().toLowerCase();if(!v)return;
+  var m2=/^(.*?)\s*\(2\)$/.exec(v);
+  if(m2){var c2=(db.cursisten||[]).find(function(c){return c&&addrOfContact2(c)&&String(c.naam||'').trim().toLowerCase()===m2[1];});if(c2){inp.value=addrOfContact2(c2);return;}}
   var cu=(db.cursisten||[]).find(function(c){return c&&c.adres&&String(c.naam||'').trim().toLowerCase()===v;});
   if(!cu&&v.length>=3){
     var m=(db.cursisten||[]).filter(function(c){return c&&c.adres&&String(c.naam||'').toLowerCase().indexOf(v)>-1;});
@@ -24774,6 +24802,7 @@ function renderCursistenArchiveAccordion(){
 }
 
 function showAddCursist(){
+  try{var _b2=document.getElementById('c-addr2-btn'),_s2=document.getElementById('c-addr2-slot');if(_b2)_b2.innerHTML=addr2PlusBtnHtml('c-',null);if(_s2)_s2.innerHTML=addr2BlockHtml('c-',null);}catch(_e){}
   setTimeout(function(){var a=document.getElementById('c-wa1'),b=document.getElementById('c-wa2'),h=document.getElementById('c-wa');if(h)h.value='';if(a)a.innerHTML=waToggleHtml('c-','tel',true);if(b)b.innerHTML=waToggleHtml('c-','tel2',false);var m1=document.getElementById('c-minus1'),m2=document.getElementById('c-minus2');if(m1)m1.innerHTML=telClearHtml('c-','tel')+' '+telAddHtml('c-',false);var r2=document.getElementById('c-tel2-row');if(r2)r2.style.display='none';if(m2)m2.innerHTML=telClearHtml('c-','tel2');},0);
   setTimeout(function(){var l=document.getElementById('c-tel2-lbl');if(l)l.textContent=tMap({nl:'Telefoon 2',en:'Phone 2',es:'Teléfono 2',fr:'Téléphone 2',de:'Telefon 2',ro:'Telefon 2',it:'Telefono 2',pt:'Telefone 2'});},0);
   document.getElementById('modal-cursist').classList.add('show');
@@ -25067,10 +25096,10 @@ function saveCursist(){
   // the Members group (see migrateLidPersonType() for why this matters).
   const cuType=(newCursistType==='lid'||personTypes.indexOf('lid')>=0)?'lid':'cursist';
   const gemeente=(document.getElementById('c-gemeente')&&document.getElementById('c-gemeente').value.trim())||'';
-  var newCursist={id:genUniqueId(db.cursisten),naam,voornaam,achternaam,type:cuType,adres:document.getElementById('c-adres').value,postcode:(document.getElementById('c-postcode')&&document.getElementById('c-postcode').value)||'',plaats:document.getElementById('c-plaats').value,land:(document.getElementById('c-land')&&document.getElementById('c-land').value)||'',tel:document.getElementById('c-tel').value,tel2:(document.getElementById('c-tel2')&&document.getElementById('c-tel2').value.trim())||'',waField:(document.getElementById('c-wa')&&document.getElementById('c-wa').value)||'',contactFrequency:(document.getElementById('c-freq')&&document.getElementById('c-freq').value)||'',extraZorg:!!(document.getElementById('c-extra-zorg')&&document.getElementById('c-extra-zorg').checked),andereWerker:!!(document.getElementById('c-andere-werker')&&document.getElementById('c-andere-werker').checked),geloof:(document.getElementById('c-geloof')&&document.getElementById('c-geloof').value)||'',niveau:(document.getElementById('c-niveau')&&document.getElementById('c-niveau').value)||'',highlightsGeschiedenis:(document.getElementById('c-highlights')&&document.getElementById('c-highlights').value.trim())||'',opmerking:document.getElementById('c-opmerking').value,doopkandidaat:!!(document.getElementById('c-doop')&&document.getElementById('c-doop').checked),personTypes,personType:personTypes[0],gemeente,status:'actief'};
+  var newCursist={...readAddr2('c-'),id:genUniqueId(db.cursisten),naam,voornaam,achternaam,type:cuType,adres:document.getElementById('c-adres').value,postcode:(document.getElementById('c-postcode')&&document.getElementById('c-postcode').value)||'',plaats:document.getElementById('c-plaats').value,land:(document.getElementById('c-land')&&document.getElementById('c-land').value)||'',tel:document.getElementById('c-tel').value,tel2:(document.getElementById('c-tel2')&&document.getElementById('c-tel2').value.trim())||'',waField:(document.getElementById('c-wa')&&document.getElementById('c-wa').value)||'',contactFrequency:(document.getElementById('c-freq')&&document.getElementById('c-freq').value)||'',extraZorg:!!(document.getElementById('c-extra-zorg')&&document.getElementById('c-extra-zorg').checked),andereWerker:!!(document.getElementById('c-andere-werker')&&document.getElementById('c-andere-werker').checked),geloof:(document.getElementById('c-geloof')&&document.getElementById('c-geloof').value)||'',niveau:(document.getElementById('c-niveau')&&document.getElementById('c-niveau').value)||'',highlightsGeschiedenis:(document.getElementById('c-highlights')&&document.getElementById('c-highlights').value.trim())||'',opmerking:document.getElementById('c-opmerking').value,doopkandidaat:!!(document.getElementById('c-doop')&&document.getElementById('c-doop').checked),personTypes,personType:personTypes[0],gemeente,status:'actief'};
   db.cursisten.push(newCursist);
   save();closeModals();renderCursisten();
-  ['c-voornaam','c-achternaam','c-adres','c-postcode','c-plaats','c-land','c-tel','c-opmerking','c-gemeente','c-highlights'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  ['c-voornaam','c-achternaam','c-adres','c-postcode','c-plaats','c-land','c-adres2','c-postcode2','c-plaats2','c-land2','c-tel','c-opmerking','c-gemeente','c-highlights'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
   var freqSel=document.getElementById('c-freq');if(freqSel)freqSel.value='';
   var geloofSel=document.getElementById('c-geloof');if(geloofSel)geloofSel.value='';
   var niveauSel=document.getElementById('c-niveau');if(niveauSel)niveauSel.value='';
@@ -25364,7 +25393,7 @@ function openCursistDetail(id){
     +'<button type="button" class="btn full sm" onclick="importPhoneContact(\'edit-\')" style="display:'+(importBtnShown()?'flex':'none')+';margin-bottom:8px;align-items:center;justify-content:center;gap:6px"><svg width="14" height="14"><use href="#ico-user"/></svg><span>'+importBtnLabel()+'</span></button>'
     +'<div style="margin-bottom:8px">'    +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">'    +'<div><div style="font-size:11px;font-weight:600;color:var(--text3);margin-bottom:3px">'+t('form_firstname_lbl')+'</div>'    +'<input id="edit-c-voornaam" type="text" value="'+fallbackVoornaam(cu)+'" style="width:100%;padding:8px;font-size:13px;border:none;border-radius:8px;font-family:inherit;background:var(--surface)"></div>'    +'<div><div style="font-size:11px;font-weight:600;color:var(--text3);margin-bottom:3px">'+t('form_lastname_lbl')+'</div>'    +'<input id="edit-c-achternaam" type="text" value="'+fallbackAchternaam(cu)+'" style="width:100%;padding:8px;font-size:13px;border:none;border-radius:8px;font-family:inherit;background:var(--surface)"></div>'    +'</div>'    +'</div>'
     +'<div style="margin-bottom:8px"><div style="font-size:11px;font-weight:600;color:var(--text3);margin-bottom:3px">'+t('address_lbl')+'</div>'
-    +'<input id="edit-c-adres" type="text" name="address-line1" autocomplete="street-address" value="'+(cu.adres||'')+'" style="width:100%;padding:8px;font-size:13px;border:none;border-radius:8px;font-family:inherit;background:var(--surface)"></div>'
+    +'<div style="display:flex;gap:6px;align-items:flex-start"><input id="edit-c-adres" type="text" name="address-line1" autocomplete="street-address" value="'+(cu.adres||'')+'" style="flex:1;min-width:0;padding:8px;font-size:13px;border:none;border-radius:8px;font-family:inherit;background:var(--surface)">'+addr2PlusBtnHtml('edit-c-',cu)+'</div></div>'
     +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">'
     +'<div><div style="font-size:11px;font-weight:600;color:var(--text3);margin-bottom:3px">'+t('postcode_lbl')+'</div>'
     +'<input id="edit-c-postcode" type="text" name="postal-code" autocomplete="postal-code" value="'+(cu.postcode||'')+'" style="width:100%;padding:8px;font-size:13px;border:none;border-radius:8px;font-family:inherit;background:var(--surface)"></div>'
@@ -25380,6 +25409,7 @@ function openCursistDetail(id){
     +'<div id="edit-c-tel2-row" style="display:'+(cu.tel2?'':'none')+'"><div style="font-size:11px;font-weight:600;color:var(--text3);margin-bottom:3px;display:flex;justify-content:space-between;align-items:center"><span>'+tMap({nl:'Telefoon 2',en:'Phone 2',es:'Teléfono 2',fr:'Téléphone 2',de:'Telefon 2',ro:'Telefon 2',it:'Telefono 2',pt:'Telefone 2'})+'</span>'+'<span style="display:inline-flex;gap:6px;align-items:center">'+waToggleHtml('edit-c-','tel2',cu.waField==='tel2')+'</span></div>'
     +'<div style="display:flex;gap:6px;align-items:center"><input id="edit-c-tel2" type="tel" value="'+escapeHtml(cu.tel2||'')+'" style="flex:1;min-width:0;padding:8px;font-size:13px;border:none;border-radius:8px;font-family:inherit;background:var(--surface)">'+telClearHtml('edit-c-','tel2')+'</div></div>'
     +'</div>'
+    +addr2BlockHtml('edit-c-',cu)
     +'<div style="margin-bottom:8px"><div style="font-size:11px;font-weight:600;color:var(--text3);margin-bottom:3px">'+t('contact_freq_lbl')+'</div>'
     +'<select id="edit-c-freq" style="width:100%;padding:8px;font-size:13px;border:none;border-radius:8px;font-family:inherit;background:var(--surface)">'
     +'<option value="" '+(!cu.contactFrequency?'selected':'')+'>'+t('freq_none')+'</option>'
@@ -25697,7 +25727,7 @@ function openLidDetail(id){
     +'<button type="button" class="btn full sm" onclick="importPhoneContact(\'edit-\')" style="display:'+(importBtnShown()?'flex':'none')+';margin-bottom:8px;align-items:center;justify-content:center;gap:6px"><svg width="14" height="14"><use href="#ico-user"/></svg><span>'+importBtnLabel()+'</span></button>'
     +'<div style="margin-bottom:8px">'    +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">'    +'<div><div style="font-size:11px;font-weight:600;color:var(--text3);margin-bottom:3px">'+t('form_firstname_lbl')+'</div>'    +'<input id="edit-c-voornaam" type="text" value="'+fallbackVoornaam(cu)+'" style="width:100%;padding:8px;font-size:13px;border:none;border-radius:8px;font-family:inherit;background:var(--surface)"></div>'    +'<div><div style="font-size:11px;font-weight:600;color:var(--text3);margin-bottom:3px">'+t('form_lastname_lbl')+'</div>'    +'<input id="edit-c-achternaam" type="text" value="'+fallbackAchternaam(cu)+'" style="width:100%;padding:8px;font-size:13px;border:none;border-radius:8px;font-family:inherit;background:var(--surface)"></div>'    +'</div>'    +'</div>'
     +'<div style="margin-bottom:8px"><div style="font-size:11px;font-weight:600;color:var(--text3);margin-bottom:3px">'+t('address_lbl')+'</div>'
-    +'<input id="edit-c-adres" type="text" name="address-line1" autocomplete="street-address" value="'+(cu.adres||'')+'" style="width:100%;padding:8px;font-size:13px;border:none;border-radius:8px;font-family:inherit;background:var(--surface)"></div>'
+    +'<div style="display:flex;gap:6px;align-items:flex-start"><input id="edit-c-adres" type="text" name="address-line1" autocomplete="street-address" value="'+(cu.adres||'')+'" style="flex:1;min-width:0;padding:8px;font-size:13px;border:none;border-radius:8px;font-family:inherit;background:var(--surface)">'+addr2PlusBtnHtml('edit-c-',cu)+'</div></div>'
     +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">'
     +'<div><div style="font-size:11px;font-weight:600;color:var(--text3);margin-bottom:3px">'+t('postcode_lbl')+'</div>'
     +'<input id="edit-c-postcode" type="text" name="postal-code" autocomplete="postal-code" value="'+(cu.postcode||'')+'" style="width:100%;padding:8px;font-size:13px;border:none;border-radius:8px;font-family:inherit;background:var(--surface)"></div>'
@@ -25713,6 +25743,7 @@ function openLidDetail(id){
     +'<div id="edit-c-tel2-row" style="display:'+(cu.tel2?'':'none')+'"><div style="font-size:11px;font-weight:600;color:var(--text3);margin-bottom:3px;display:flex;justify-content:space-between;align-items:center"><span>'+tMap({nl:'Telefoon 2',en:'Phone 2',es:'Teléfono 2',fr:'Téléphone 2',de:'Telefon 2',ro:'Telefon 2',it:'Telefono 2',pt:'Telefone 2'})+'</span>'+'<span style="display:inline-flex;gap:6px;align-items:center">'+waToggleHtml('edit-c-','tel2',cu.waField==='tel2')+'</span></div>'
     +'<div style="display:flex;gap:6px;align-items:center"><input id="edit-c-tel2" type="tel" value="'+escapeHtml(cu.tel2||'')+'" style="flex:1;min-width:0;padding:8px;font-size:13px;border:none;border-radius:8px;font-family:inherit;background:var(--surface)">'+telClearHtml('edit-c-','tel2')+'</div></div>'
     +'</div>'
+    +addr2BlockHtml('edit-c-',cu)
     +'<div style="margin-bottom:8px"><div style="font-size:11px;font-weight:600;color:var(--text3);margin-bottom:3px">'+t('contact_freq_lbl')+'</div>'
     +'<select id="edit-c-freq" style="width:100%;padding:8px;font-size:13px;border:none;border-radius:8px;font-family:inherit;background:var(--surface)">'
     +'<option value="" '+(!cu.contactFrequency?'selected':'')+'>'+t('freq_none')+'</option>'
@@ -28425,6 +28456,7 @@ function saveCursistEdit(id){
   cu.adres=(document.getElementById('edit-c-adres')&&document.getElementById('edit-c-adres').value.trim())||'';
   cu.postcode=(document.getElementById('edit-c-postcode')&&document.getElementById('edit-c-postcode').value.trim())||'';
   cu.land=(document.getElementById('edit-c-land')&&document.getElementById('edit-c-land').value.trim())||'';
+  Object.assign(cu,readAddr2('edit-c-'));
   var doopEl=document.getElementById('edit-c-doop');if(doopEl)cu.doopkandidaat=doopEl.checked;
   // Always write personTypes from whatever is checked right now, even if
   // that's zero boxes (falls back to 'contact') — previously this only
