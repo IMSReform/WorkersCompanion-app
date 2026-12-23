@@ -670,6 +670,8 @@ textarea{resize:vertical;min-height:68px;line-height:1.5}
    fields. */
 input[type="checkbox"]{width:16px;height:16px;padding:0;flex-shrink:0;border-radius:4px;position:relative;cursor:pointer;border:1.5px solid var(--border2);background:var(--surface)}
 input[type="checkbox"]:checked{background:var(--brand);border-color:var(--brand)}
+.no-flex-gap label>input[type="checkbox"],.no-flex-gap label>input[type="radio"]{margin-right:8px}
+.no-flex-gap label{margin-right:4px}
 input[type="checkbox"]:checked::after{content:'\2713';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:700;line-height:1}
 /* Same problem as checkboxes above, but for radio buttons (first used by
    the Encryptie mode picker) - without this, the global input rule's
@@ -45647,6 +45649,8 @@ try{var _lastLogMode=localStorage.getItem('zda_last_logmode');if(_lastLogMode===
 // on their own - see deserializeDb/decryptSensitiveFieldsInPlace - so it
 // doesn't need to block the whole app just to protect those two fields).
 function finishBoot(){
+// Older Safari (before 14.1) ignores "gap" in flex rows, so checkboxes sit against their text: detect it and add spacing by margin instead.
+try{var _fg=document.createElement('div');_fg.style.cssText='display:flex;flex-direction:column;row-gap:1px;position:absolute;visibility:hidden';var _a=document.createElement('div'),_b=document.createElement('div');_a.style.height=_b.style.height='1px';_fg.appendChild(_a);_fg.appendChild(_b);document.body.appendChild(_fg);if(_fg.scrollHeight!==3)document.documentElement.classList.add('no-flex-gap');document.body.removeChild(_fg);}catch(e){}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
 migrateLocalStorage();
 loadLocal().then(function(){
