@@ -22625,7 +22625,34 @@ function fcYdToggle(key){
   if(!el)return;
   el.style.display=el.style.display==='none'?'block':'none';
 }
+// "Activiteit herhalen" now opens the SAME full edit form as a new activity
+// (consistent header, km layout, addresses...), pre-filled from the source.
 function openQuickRepeatModal(last, prefillDate){
+  if(!last)return;
+  try{
+    dropNewEntryDrafts();
+    var companions=(typeof entryCompanions==='function')?entryCompanions(last):[];
+    var e=Object.assign({},last,{
+      id:genEntryId(),
+      datum:prefillDate||ymdLocal(),
+      tijd:'',
+      opmerking:'',
+      notitiePrive:false,
+      isManual:true,
+      _newDraft:true
+    });
+    ['groupStudyId','groupStudyPrimaryId','foto','fotos','reminder','reminderDate','reminderTime','multiDayUntil','extraCursistIds','_cnt'].forEach(function(k){delete e[k];});
+    e._preExtraIds=companions.map(function(x){return String(x.cursistId);}).filter(Boolean);
+    resetReceiptPhotoWidget(null);
+    touch(e);
+    db.entries.push(e);
+    openEditEntryModal(e.id,true);
+  }catch(err){
+    console.error('repeat form failed, falling back',err);
+    openQuickRepeatModalLegacy(last,prefillDate);
+  }
+}
+function openQuickRepeatModalLegacy(last, prefillDate){
   // Gabriel: "when repeating an entry I don't have the option to add a
   // picture.. I can only do it when I saved it and then I open it again in
   // the saved/registered entry..." - this popup (and the full repeat-wizard
@@ -44679,6 +44706,7 @@ function openEditEntryModal(entryId,skipSummary){
   // membership instead of starting blank every time.
   var eeGroupSiblings=e.groupStudyId?db.entries.filter(function(x){return x.groupStudyId===e.groupStudyId&&x.id!==e.id;}):[];
   var eeExtraIds=eeGroupSiblings.map(function(x){return String(x.cursistId);}).filter(Boolean);
+  if(e._preExtraIds&&e._preExtraIds.length){e._preExtraIds.forEach(function(x){if(eeExtraIds.indexOf(x)<0)eeExtraIds.push(x);});}
   var eeMultiChecked=eeExtraIds.length>0;
   var eeMultiLbl=multiContactLabel(e.categorie);
   var eeMultiHint=multiContactHint(e.categorie);
@@ -45833,7 +45861,7 @@ function showAppUpdateBar(j){
 // Same check as the Bible apps: version.json on the server says which release is newest; when it is newer than the code that is running, the banner appears.
 var APP_BUILD=CHANGELOG.length;
 // Stamped by make-version.js on every commit: any change to this file gives a new id, so every new release shows the banner (not only releases with a new changelog batch).
-var APP_BUILD_ID='20261224-972d4791';
+var APP_BUILD_ID='20261224-6ccca8bc';
 function checkAppUpdate(){
   if(!navigator.onLine||document.getElementById('app-update-bar'))return;
   fetch('version.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){
