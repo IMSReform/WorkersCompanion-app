@@ -14790,6 +14790,8 @@ var REMINDER_REPEAT_PAGE_MORE=50;
 var reminderRepeatShown=REMINDER_REPEAT_PAGE;
 var reminderRepeatPrefillDate=null;
 function openReminderRepeatList(prefillDate){
+  closeModals();startWizard(prefillDate||null,true);return;
+  /* old list kept below (unused): */
   reminderRepeatShown=REMINDER_REPEAT_PAGE;
   reminderRepeatPrefillDate=prefillDate||null;
   var titleLbl=tMap({nl:'Kies een activiteit om te herhalen',en:'Choose an entry to repeat',es:'Elige una entrada para repetir',fr:'Choisissez une entrée à répéter',de:'Wähle einen Eintrag zum Wiederholen',ro:'Alege o înregistrare de repetat',it:'Scegli una voce da ripetere',pt:'Escolha uma entrada para repetir'});
@@ -19750,7 +19752,7 @@ function renderWizGate(){
   var banner=document.getElementById('wiz-autofill-banner');if(banner)banner.style.display='none';
   var c=document.getElementById('wiz-content');
   if(!c)return;
-  if(!(db.entries&&db.entries.length)){ startWizardFresh(); return; }
+  startWizardFresh(); return;
   c.innerHTML=`<div class="wiz-q">${t('wizard_gate_title')}</div>
     <div class="wiz-hint">${t('wizard_gate_hint')}</div>
     <div class="wiz-gate-grid">
@@ -19767,9 +19769,7 @@ function renderWizGate(){
 // re-render (shared by every other place it's called from) lands back on
 // whatever screen the user actually started from once they hit Save.
 function wizPickRepeat(){
-  var gateDate=draft&&draft.datum;
-  cancelWiz();
-  openReminderRepeatList(gateDate);
+  startWizardFresh();
 }
 function cancelWiz(){navTo(currentScreen==='wizard'?'home':currentScreen);}
 
@@ -20347,7 +20347,37 @@ function kmBreakdownSuffix(kmHeen,kmRetour){
 // phrasings piling up. Opens on focus (tap into the field), refreshes as you
 // type, and closes on Escape/blur/outside click (that last part already
 // handled inside ssOpenCellSuggest itself).
+// Picking an earlier description in a NEW activity form = "repeat": besides the
+// category, also take contact, hours, km, addresses, theme... from the most
+// recent entry with that same description (only while the draft is still blank).
+function eeApplyRepeatFromDesc(){
+  var id=window._eeCurId;if(!id)return false;
+  var isNewForm=(id==='__new__');
+  var e=isNewForm?_eeNew:db.entries.find(function(x){return x.id==id;});
+  var inp=document.getElementById('ee-omschrijving');
+  if(!e||!inp||(!isNewForm&&!e._newDraft))return false;
+  if((parseFloat(e.uren)||0)>0||(parseFloat(e.km)||0)>0||e.cursistId||e.vanAdres||e.naarAdres)return false;
+  var v=normNameForMatch(inp.value);if(!v)return false;
+  var best=null;
+  (db.entries||[]).forEach(function(x){
+    if(!x||x.id===e.id||x._newDraft||x===e||(typeof isHiddenCompanion==='function'&&isHiddenCompanion(x)))return;
+    if(normNameForMatch(x.omschrijving||'')!==v)return;
+    if(!best||(x.datum||'')>(best.datum||''))best=x;
+  });
+  if(!best)return false;
+  var dt=document.getElementById('ee-datum');
+  var keep={datum:dt&&dt.value?dt.value:e.datum,omschrijving:inp.value,id:e.id};
+  var comps=(typeof entryCompanions==='function')?entryCompanions(best):[];
+  Object.assign(e,best,{tijd:isNewForm?(e.tijd||''):'',opmerking:'',notitiePrive:false,isManual:true});
+  if(!isNewForm)e._newDraft=true;
+  ['groupStudyId','groupStudyPrimaryId','foto','fotos','reminder','reminderDate','reminderTime','multiDayUntil','extraCursistIds','_cnt'].forEach(function(k){delete e[k];});
+  e.id=keep.id;e.datum=keep.datum;e.omschrijving=keep.omschrijving;
+  e._preExtraIds=comps.map(function(x){return String(x.cursistId);}).filter(Boolean);
+  openEditEntryModal(e.id,true);
+  return true;
+}
 function wizApplySuggestedCategory(inputId){
+  if(inputId==='ee-omschrijving'){try{if(eeApplyRepeatFromDesc())return;}catch(_r){console.error(_r);}}
   var map={'ee-omschrijving':'ee-cat','plan-omschrijving':'plan-cat'};
   var sel=document.getElementById(map[inputId]),inp=document.getElementById(inputId);
   if(!sel||!inp)return;
@@ -44660,6 +44690,7 @@ function saveStudyEntry(cursistId){
 
 
 function openEditEntryModal(entryId,skipSummary){
+  window._eeCurId=entryId;
   skipSummary=true; // the short read-only summary was dropped: the form itself is now compact enough
   var isNew=(entryId==='__new__');
   var e=isNew?_eeNew:db.entries.find(function(x){return x.id==entryId;});
@@ -45861,7 +45892,7 @@ function showAppUpdateBar(j){
 // Same check as the Bible apps: version.json on the server says which release is newest; when it is newer than the code that is running, the banner appears.
 var APP_BUILD=CHANGELOG.length;
 // Stamped by make-version.js on every commit: any change to this file gives a new id, so every new release shows the banner (not only releases with a new changelog batch).
-var APP_BUILD_ID='20261224-6ccca8bc';
+var APP_BUILD_ID='20261224-fb0f04ef';
 function checkAppUpdate(){
   if(!navigator.onLine||document.getElementById('app-update-bar'))return;
   fetch('version.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){
