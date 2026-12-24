@@ -45053,6 +45053,18 @@ function eeNewInit(){
   if(tm)tm.addEventListener('change',eeNewOnDate);
   if(cu)cu.addEventListener('change',function(){eeNewOnCat();});
   var u=g('ee-uren');if(u)u.addEventListener('input',function(){delete u.dataset.auto;});
+  // Typing the duration fills an empty start time: now minus the hours (today only); a time the user picks stays.
+  var tmH=g('ee-tijd');
+  var autoT=function(){
+    var uu=g('ee-uren'),dd=g('ee-datum'),tt=g('ee-tijd');if(!uu||!dd||!tt)return;
+    if(tt.value&&!tt.dataset.auto)return;
+    var ai=autoStartInfo(uu.value,dd.value);if(!ai||ai.datum!==dd.value)return;
+    ppSetTime('ee-tijd',ai.tijd);tt.dataset.auto='1';
+    try{eeNewOnDate();}catch(_e){}
+  };
+  if(u){u.addEventListener('input',autoT);u.addEventListener('change',autoT);}
+  if(d)d.addEventListener('change',autoT);
+  ['ee-tijd_h','ee-tijd_m','ee-tijd_ap'].forEach(function(id){var el=g(id);if(el)el.addEventListener('change',function(ev){if(ev.isTrusted&&tmH)delete tmH.dataset.auto;});});
   var ca=g('ee-cat');
   // hint holders right under the category select
   if(ca&&!g('ee-autofill-hint')){ca.insertAdjacentHTML('afterend','<div id="ee-autofill-hint" style="display:none;font-size:11px;color:var(--text3);margin:-4px 0 8px"></div><div id="ee-lesson-hint" style="display:none"></div>');}
@@ -45914,7 +45926,7 @@ function showAppUpdateBar(j){
 // Same check as the Bible apps: version.json on the server says which release is newest; when it is newer than the code that is running, the banner appears.
 var APP_BUILD=CHANGELOG.length;
 // Stamped by make-version.js on every commit: any change to this file gives a new id, so every new release shows the banner (not only releases with a new changelog batch).
-var APP_BUILD_ID='20261224-087d14eb';
+var APP_BUILD_ID='20261224-1c831765';
 function checkAppUpdate(){
   if(!navigator.onLine||document.getElementById('app-update-bar'))return;
   fetch('version.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){
