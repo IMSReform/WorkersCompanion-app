@@ -19878,7 +19878,7 @@ function calcKmDistance(fromAddr, toAddr, callback){
       fetch('https://router.project-osrm.org/route/v1/driving/'+from.lon+','+from.lat+';'+to.lon+','+to.lat+'?overview=false')
         .then(function(r){return r.json();})
         .then(function(j){
-          if(j&&j.routes&&j.routes[0]&&j.routes[0].distance>0){callback(Math.round(j.routes[0].distance/1000));}
+          if(j&&j.routes&&j.routes[0]&&j.routes[0].distance>0){callback(Math.round(j.routes[0].distance/1000),(j.routes[0].duration>0?j.routes[0].duration/60:null));}
           else straight();
         })
         .catch(function(){straight();});
@@ -19891,7 +19891,7 @@ function calcKmDistance(fromAddr, toAddr, callback){
         Math.cos(from.lat*Math.PI/180)*Math.cos(to.lat*Math.PI/180)*
         Math.sin(dLon/2)*Math.sin(dLon/2);
       var km=R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
-      callback(Math.round(km)); // one way - user does return trip themselves
+      callback(Math.round(km),km*1.3/50*60); // one way - user does return trip themselves (minutes = rough estimate at 50 km/h)
       }
     });
   });
@@ -20037,14 +20037,21 @@ function kmAddrBlockHtml(prefix,van,naar,extra){
 }
 // Total driving distance over several points in order (van, via stops..., naar).
 function calcKmRoute(points,cb){
-  var sum=0;
+  var sum=0,mins=0;
   (function next(i){
-    if(i>=points.length-1){cb(sum);return;}
-    calcKmDistance(points[i],points[i+1],function(km){
+    if(i>=points.length-1){cb(sum,mins);return;}
+    calcKmDistance(points[i],points[i+1],function(km,m){
       if(km==null){cb(null);return;}
-      sum+=km;next(i+1);
+      sum+=km;mins+=(m||0);next(i+1);
     });
   })(0);
+}
+// Fills a drive-time (hours) input from calculated minutes, rounded to a quarter hour - never over a value the user typed.
+function kmFillDriveTime(el,mins){
+  if(!el||!(mins>0))return;
+  if(el.value!==''&&parseFloat(el.value)>0&&!el.dataset.auto)return;
+  var h=Math.max(0.25,Math.round(mins/15)/4);
+  el.value=h;el.dispatchEvent(new Event('input',{bubbles:true}));el.dataset.auto='1';
 }
 // Looks up the driving distance between the two addresses and fills the km field (one way).
 function kmAddrCalc(prefix,leg){
@@ -20059,13 +20066,15 @@ function kmAddrCalc(prefix,leg){
   var pts=[van];
   if(!r)Array.prototype.forEach.call(document.querySelectorAll('#'+prefix+'-via-list input'),function(i){kmAddrPicked(i);var v=i.value.trim();if(v)pts.push(v);});
   pts.push(naar);
-  calcKmRoute(pts,function(k0){done(k0==null?null:k0);});
-  function done(km){
+  calcKmRoute(pts,function(k0,m0){done(k0==null?null:k0,m0);});
+  function done(km,mins){
     if(km==null){say(tMap({nl:'Niet gelukt: controleer de adressen',en:'Could not calculate: check the addresses',es:'No se pudo: revisa las direcciones',fr:'Échec : vérifiez les adresses',de:'Nicht möglich: Adressen prüfen',ro:'Nu s-a putut: verifică adresele',it:'Non riuscito: controlla gli indirizzi',pt:'Não foi possível: verifique os endereços'}));return;}
     if(kmEl){var prevKm=parseFloat(kmEl.value)||0;kmEl.value=km;kmEl.dispatchEvent(new Event('input',{bubbles:true}));kmEl.dataset.auto='1';
       var rw=document.getElementById(prefix+'-retour-wrap'),re=document.getElementById(prefix+'-km-retour');
       if(!r&&rw&&rw.style.display!=='none'&&re&&(!re.value||parseFloat(re.value)===prevKm))re.value=km; // the way back is the same route
     }
+    try{kmFillDriveTime(document.getElementById(prefix+(r?'-reisuren-r':'-reisuren')),mins);}catch(eT){}
+    try{if(!r){var rw2=document.getElementById(prefix+'-retour-wrap'),rt2=document.getElementById(prefix+'-reisuren-r');if(rw2&&rw2.style.display!=='none'&&rt2&&!(parseFloat(rt2.value)>0))kmFillDriveTime(rt2,mins);}}catch(eT2){}
     try{kmTotalUpdate(prefix);}catch(e0){}
     say('≈ '+km+' '+distUnit()+' '+tMap({nl:'(enkele reis, route)',en:'(one way, by road)',es:'(solo ida, por carretera)',fr:'(aller simple, par la route)',de:'(einfache Fahrt, Straße)',ro:'(dus, pe șosea)',it:'(solo andata, su strada)',pt:'(só ida, por estrada)'}));
   }
@@ -20165,10 +20174,11 @@ function kmLegCalc(btn){
   kmAddrPicked(a);kmAddrPicked(b);
   if(!a.value.trim()||!b.value.trim())return;
   var old=btn.textContent;btn.textContent='…';
-  calcKmDistance(a.value.trim(),b.value.trim(),function(km){
+  calcKmDistance(a.value.trim(),b.value.trim(),function(km,mins){
     btn.textContent=old;
     if(km==null){k.value='';k.placeholder='?';return;}
     k.value=km;k.dispatchEvent(new Event('input',{bubbles:true}));k.dataset.auto='1';
+    try{kmFillDriveTime(row.querySelector('.leg-h'),mins);}catch(eT){}
   });
 }
 function kmViaAdd(prefix){
@@ -45891,7 +45901,7 @@ function showAppUpdateBar(j){
 // Same check as the Bible apps: version.json on the server says which release is newest; when it is newer than the code that is running, the banner appears.
 var APP_BUILD=CHANGELOG.length;
 // Stamped by make-version.js on every commit: any change to this file gives a new id, so every new release shows the banner (not only releases with a new changelog batch).
-var APP_BUILD_ID='20261224-8d470cec';
+var APP_BUILD_ID='20261224-d405db94';
 function checkAppUpdate(){
   if(!navigator.onLine||document.getElementById('app-update-bar'))return;
   fetch('version.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){
