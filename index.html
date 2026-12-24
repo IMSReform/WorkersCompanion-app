@@ -45799,6 +45799,7 @@ function showAppUpdateBar(j){
   var L=(typeof LANG!=='undefined'&&LANG)||'nl';
   var notes=[];
   try{(j&&j.log||[]).filter(function(e){return e.v>APP_BUILD;}).sort(function(a,b){return b.v-a.v;}).forEach(function(e){var tx=e.notes&&(e.notes[L]||e.notes.en||e.notes.nl);if(tx)notes.push(tx);});}catch(e0){}
+  if(!notes.length)notes.push(tMap({nl:'• Verbeteringen en reparaties.',en:'• Improvements and fixes.',es:'• Mejoras y correcciones.',fr:'• Améliorations et corrections.',de:'• Verbesserungen und Fehlerbehebungen.',ro:'• Îmbunătățiri și remedieri.',it:'• Miglioramenti e correzioni.',pt:'• Melhorias e correções.'}));
   var title=tMap({nl:'Nieuwe versie beschikbaar',en:'New version available',es:'Nueva versión disponible',fr:'Nouvelle version disponible',de:'Neue Version verfügbar',ro:'Versiune nouă disponibilă',it:'Nuova versione disponibile',pt:'Nova versão disponível'});
   var btnLbl=tMap({nl:'Nu bijwerken',en:'Update now',es:'Actualizar ahora',fr:'Mettre à jour',de:'Jetzt aktualisieren',ro:'Actualizează acum',it:'Aggiorna ora',pt:'Atualizar agora'});
   var whatsNew=tMap({nl:'Wat is nieuw',en:'What’s new',es:'Novedades',fr:'Nouveautés',de:'Neuigkeiten',ro:'Noutăți',it:'Novità',pt:'Novidades'});
@@ -45821,10 +45822,12 @@ function showAppUpdateBar(j){
 }
 // Same check as the Bible apps: version.json on the server says which release is newest; when it is newer than the code that is running, the banner appears.
 var APP_BUILD=CHANGELOG.length;
+// Stamped by make-version.js on every commit: any change to this file gives a new id, so every new release shows the banner (not only releases with a new changelog batch).
+var APP_BUILD_ID='20261224-6d2d19e3';
 function checkAppUpdate(){
   if(!navigator.onLine||document.getElementById('app-update-bar'))return;
   fetch('version.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){
-    if(j&&j.v>APP_BUILD)showAppUpdateBar(j);
+    if(j&&((j.id&&j.id!==APP_BUILD_ID)||j.v>APP_BUILD))showAppUpdateBar(j);
   }).catch(function(){});
 }
 setTimeout(checkAppUpdate,6000);
