@@ -19752,12 +19752,9 @@ function renderWizGate(){
   var banner=document.getElementById('wiz-autofill-banner');if(banner)banner.style.display='none';
   var c=document.getElementById('wiz-content');
   if(!c)return;
-  startWizardFresh(); return;
   c.innerHTML=`<div class="wiz-q">${t('wizard_gate_title')}</div>
-    <div class="wiz-hint">${t('wizard_gate_hint')}</div>
     <div class="wiz-gate-grid">
-    <button class="btn primary" onclick="wizPickRepeat()">${t('wizard_gate_repeat')}</button>
-    <button class="btn" onclick="startWizardFresh()">${t('wizard_gate_new')}</button>
+    <button class="btn primary" onclick="startWizardFresh()">${t('wizard_gate_new')}</button>
     <button class="btn" onclick="openVoiceEntry()">${tMap({nl:'Met stem invoeren',en:'Enter by voice',es:'Introducir por voz',fr:'Saisir à la voix',de:'Per Sprache eingeben',ro:'Introdu cu vocea',it:'Inserisci a voce',pt:'Inserir por voz'})}</button>
     </div>
     <div class="btn-row wiz-gate-cancel-row"><button class="btn" onclick="cancelWiz()">${t('wizard_cancel')}</button></div>`;
@@ -45892,7 +45889,7 @@ function showAppUpdateBar(j){
 // Same check as the Bible apps: version.json on the server says which release is newest; when it is newer than the code that is running, the banner appears.
 var APP_BUILD=CHANGELOG.length;
 // Stamped by make-version.js on every commit: any change to this file gives a new id, so every new release shows the banner (not only releases with a new changelog batch).
-var APP_BUILD_ID='20261224-fb0f04ef';
+var APP_BUILD_ID='20261224-cbaf8b2a';
 function checkAppUpdate(){
   if(!navigator.onLine||document.getElementById('app-update-bar'))return;
   fetch('version.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){
