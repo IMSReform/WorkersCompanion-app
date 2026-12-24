@@ -36630,7 +36630,8 @@ function planAutoTimeInit(){
 }
 function openPlanModal(planId, prefillDate){
   // A new item on a day that is already over is not a plan but a registration: open the normal new-activity form for that date.
-  if(!planId&&prefillDate&&prefillDate<ymdLocal()){startWizard(prefillDate,true);return;}
+  // A NEW item (any date) opens the same full activity form; the form itself files it as planned when the date/time is still ahead.
+  if(!planId){closeModals();startWizard(prefillDate||ymdLocal(),true);return;}
   ensurePlanned();
   var p = planId ? db.planned.find(function(x){return x.id===planId;}) : null;
   var datum = p ? p.datum : (prefillDate||ymdLocal());
@@ -45901,7 +45902,7 @@ function showAppUpdateBar(j){
 // Same check as the Bible apps: version.json on the server says which release is newest; when it is newer than the code that is running, the banner appears.
 var APP_BUILD=CHANGELOG.length;
 // Stamped by make-version.js on every commit: any change to this file gives a new id, so every new release shows the banner (not only releases with a new changelog batch).
-var APP_BUILD_ID='20261224-d405db94';
+var APP_BUILD_ID='20261224-25ec5267';
 function checkAppUpdate(){
   if(!navigator.onLine||document.getElementById('app-update-bar'))return;
   fetch('version.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){
