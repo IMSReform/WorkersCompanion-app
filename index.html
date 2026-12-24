@@ -44987,6 +44987,7 @@ function openEditEntryModal(entryId,skipSummary){
   showModalCentered(h,isNew?{wide:true,noOutsideClose:true}:{wide:true});
   try{wizAttachSuggest('ee-omschrijving','omschrijving');wizAttachSuggest('ee-opmerking','opmerking');}catch(_x){}
   if(isNew)eeNewInit();
+  try{eeMoveOptsDown();}catch(_m){console.error(_m);}
 }
 
 // Copy the quick-edit fields of the summary view into the full form's
@@ -45033,6 +45034,17 @@ function eeNewExtraHtml(e){
   var calLbl=tMap({nl:'Ook toevoegen aan agenda-app (Apple/Google/Windows) met herinnering 30 min. van tevoren',en:'Also add to Calendar app (Apple/Google/Windows) with a 30-min reminder',es:'También añadir a la app de calendario (Apple/Google/Windows) con recordatorio 30 min. antes',fr:'Ajouter aussi à l\'app calendrier (Apple/Google/Windows) avec rappel 30 min. avant',de:'Auch zur Kalender-App hinzufügen (Apple/Google/Windows) mit Erinnerung 30 Min. vorher',ro:'Adaugă și în aplicația de calendar (Apple/Google/Windows) cu memento cu 30 min. înainte',it:'Aggiungi anche all\'app calendario (Apple/Google/Windows) con promemoria 30 min. prima',pt:'Também adicionar à app de calendário (Apple/Google/Windows) com lembrete 30 min. antes'});
   h+='<div id="ee-new-cal" style="display:'+(future?'block':'none')+';margin-bottom:12px"><label style="display:flex;align-items:flex-start;gap:8px;font-size:13px;color:var(--text2);cursor:pointer;line-height:1.4"><input type="checkbox" id="ee-add-to-cal" '+(getCalExportPref()?'checked':'')+' style="width:16px;height:16px;flex-shrink:0;margin-top:1px">'+calLbl+'</label></div>';
   return h;
+}
+// The optional chips (+ Gemeente, + Thema, ...), their panels and the "also add to calendar" tick sit
+// right above Annuleren/Opslaan, below the trip card.
+function eeMoveOptsDown(){
+  var tc=document.getElementById('ee-trip-card');if(!tc)return;
+  var btns=tc.nextElementSibling;if(!btns||!btns.parentNode)return;
+  var wrap=document.createElement('div');wrap.id='ee-opts-bottom';
+  ['ee-opt-gem','ee-opt-thema','ee-opt-react','ee-opt-note','ee-opt-repeat','ee-opt-md','ee-opt-rem','ee-chips','ee-new-cal'].forEach(function(id){
+    var el=document.getElementById(id);if(el)wrap.appendChild(el);
+  });
+  if(wrap.children.length)btns.parentNode.insertBefore(wrap,btns);
 }
 function eeNewInit(){
   var g=function(i){return document.getElementById(i);};
@@ -45902,7 +45914,7 @@ function showAppUpdateBar(j){
 // Same check as the Bible apps: version.json on the server says which release is newest; when it is newer than the code that is running, the banner appears.
 var APP_BUILD=CHANGELOG.length;
 // Stamped by make-version.js on every commit: any change to this file gives a new id, so every new release shows the banner (not only releases with a new changelog batch).
-var APP_BUILD_ID='20261224-25ec5267';
+var APP_BUILD_ID='20261224-087d14eb';
 function checkAppUpdate(){
   if(!navigator.onLine||document.getElementById('app-update-bar'))return;
   fetch('version.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){
